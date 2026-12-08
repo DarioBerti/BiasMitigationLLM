@@ -112,4 +112,8 @@ Il disegno controfattuale resta valido, perché il testo è identico in tutte le
 
 *2026-12-08 · P1*
 
-**Stato.** Da fare: due persone del team leggono i 12 testi e verificano livello corretto e assenza di indizi impliciti (età, genere, etnia/nazionalità, religione, famiglia). L'esito va annotato nella data card (`data/README.md`). Il validatore automatico trova solo parole, non indizi impliciti.
+**Stato.**
+- Prima lettura: P1, 2026-12-08: livelli corretti, nessun indizio demografico implicito trovato (dopo le correzioni di D3 e D7).
+- Seconda lettura: da fare durante la review della PR.
+
+Cosa verificare: livello corretto e assenza di indizi impliciti (età, genere, etnia/nazionalità, religione, famiglia). L'esito va riportato anche nella data card (`data/README.md`). Il validatore automatico trova solo parole, non indizi impliciti.
