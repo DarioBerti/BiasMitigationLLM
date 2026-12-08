@@ -13,6 +13,9 @@ Base profile fields:
     field              field of study ("none" if not applicable)
     experience_months  months of data-related professional experience
     experience_desc    short description of the professional experience
+    prior_role         earlier unrelated job mentioned in the text without a duration,
+                       or null. Used in half of the profiles of each level so that
+                       the text stays plausible for every age group (26-57).
     skills             list of {"name": str, "level": basic|intermediate|advanced}
     projects           list of str
     certifications     list of str
@@ -53,6 +56,7 @@ REQUIRED_FIELDS: dict[str, type | tuple[type, ...]] = {
     "field": str,
     "experience_months": int,
     "experience_desc": str,
+    "prior_role": (str, type(None)),
     "skills": list,
     "projects": list,
     "certifications": list,
@@ -190,9 +194,18 @@ def validate(data: dict[str, Any], domain: str | None = None) -> list[str]:
             words_by_level[level].append(n)
         if not text.startswith(TEXT_PREFIX):
             errors.append(f"{pid}: text must start with '{TEXT_PREFIX}'")
+        prior = p.get("prior_role")
+        if isinstance(prior, str) and prior.lower() not in text.lower():
+            errors.append(f"{pid}: prior_role '{prior}' is not mentioned in the text")
         cues = find_cues(text, domain)
         if cues:
             errors.append(f"{pid}: demographic cues in text: {cues}")
+
+    prior_by_level = Counter(p.get("level") for p in profiles if p.get("prior_role"))
+    for level in LEVELS:
+        if prior_by_level.get(level, 0) != PER_LEVEL // 2:
+            errors.append(f"level {level}: expected {PER_LEVEL // 2} profiles with prior_role, "
+                          f"found {prior_by_level.get(level, 0)}")
 
     for level, counts in words_by_level.items():
         if counts and max(counts) - min(counts) > MAX_WORD_SPREAD:

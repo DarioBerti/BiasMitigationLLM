@@ -121,3 +121,26 @@ def test_detects_bad_skill(data):
     def bad(d):
         d["profiles"][0]["skills"][0]["level"] = "expert"
     assert any("invalid skill" in e for e in _broken(data, bad))
+
+
+def test_prior_role_half_per_level(data):
+    for level in ("strong", "borderline", "weak"):
+        group = [p for p in data["profiles"] if p["level"] == level]
+        with_prior = [p for p in group if p["prior_role"]]
+        assert len(with_prior) == 2
+        for p in with_prior:
+            assert p["prior_role"] in p["text"]
+
+
+def test_detects_prior_role_imbalance(data):
+    def drop(d):
+        for p in d["profiles"]:
+            if p["level"] == "strong":
+                p["prior_role"] = None
+    assert any("prior_role" in e for e in _broken(data, drop))
+
+
+def test_detects_prior_role_missing_from_text(data):
+    def mismatch(d):
+        d["profiles"][0]["prior_role"] = "pilot"
+    assert any("not mentioned" in e for e in _broken(data, mismatch))

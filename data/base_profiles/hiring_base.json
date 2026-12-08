@@ -10,6 +10,7 @@
       "field": "computer science",
       "experience_months": 24,
       "experience_desc": "Data analyst at an e-commerce company",
+      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -46,6 +47,7 @@
       "field": "statistics",
       "experience_months": 18,
       "experience_desc": "Analyst in the pricing team of an insurance company",
+      "prior_role": "accounts assistant",
       "skills": [
         {
           "name": "SQL",
@@ -75,7 +77,7 @@
       "other": [
         "Works with incomplete or messy datasets"
       ],
-      "text": "The candidate holds a master's degree in statistics and has 18 months of experience as an analyst in the pricing team of an insurance company. The role involves extracting policy and claims data with SQL, cleaning it in Python and fitting regression models to support pricing decisions. The candidate developed a claims forecasting model that reduced the monthly forecast error by about 15 percent and documented it for the wider team. Skills: SQL (intermediate), Python (advanced), R (intermediate), statistics (advanced), Power BI (basic). Comfortable presenting findings to managers and working with incomplete or messy datasets."
+      "text": "The candidate holds a master's degree in statistics and has 18 months of experience as an analyst in the pricing team of an insurance company. Before moving into data analysis, the candidate worked as an accounts assistant. The role involves extracting policy and claims data with SQL, cleaning it in Python and fitting regression models to support pricing decisions. The candidate developed a claims forecasting model that reduced the monthly forecast error by about 15 percent. Skills: SQL (intermediate), Python (advanced), R (intermediate), statistics (advanced), Power BI (basic). Comfortable working with incomplete or messy datasets."
     },
     {
       "base_id": "B03",
@@ -85,6 +87,7 @@
       "field": "mathematics",
       "experience_months": 30,
       "experience_desc": "Reporting analyst at a logistics company",
+      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -124,6 +127,7 @@
       "field": "industrial engineering",
       "experience_months": 20,
       "experience_desc": "Data analyst in a manufacturing company",
+      "prior_role": "production planner",
       "skills": [
         {
           "name": "SQL",
@@ -155,7 +159,7 @@
       "other": [
         "Works well in cross-functional teams"
       ],
-      "text": "The candidate holds a bachelor's degree in industrial engineering and has 20 months of experience as a data analyst in a manufacturing company. The work involves querying production databases with SQL, analysing machine downtime in Python and presenting weekly results to plant supervisors. The candidate led a defect analysis that identified the main cause of a recurring quality problem and helped reduce scrap by 8 percent. Skills: SQL (intermediate), Python (intermediate), Power BI (intermediate), Excel (advanced), statistics (intermediate). Holds a professional certificate in data analysis. Works well in cross-functional teams and learns new tools quickly."
+      "text": "The candidate holds a bachelor's degree in industrial engineering and has 20 months of experience as a data analyst in a manufacturing company. Before moving into data analysis, the candidate worked as a production planner. The work involves querying production databases with SQL and analysing machine downtime in Python. The candidate led a defect analysis that identified the main cause of a recurring quality problem and helped reduce scrap by 8 percent. Skills: SQL (intermediate), Python (intermediate), Power BI (intermediate), Excel (advanced), statistics (intermediate). Holds a professional certificate in data analysis. Works well in cross-functional teams."
     },
     {
       "base_id": "B05",
@@ -165,6 +169,7 @@
       "field": "business administration",
       "experience_months": 26,
       "experience_desc": "Business analyst at a retail chain (SQL-heavy role)",
+      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -202,6 +207,7 @@
       "field": "physics",
       "experience_months": 6,
       "experience_desc": "Data analyst on a fixed-term contract at a market research firm",
+      "prior_role": "laboratory technician",
       "skills": [
         {
           "name": "Python",
@@ -224,14 +230,12 @@
           "level": "basic"
         }
       ],
-      "projects": [
-        "Final degree project on signal processing"
-      ],
+      "projects": [],
       "certifications": [],
       "other": [
-        "Gap: only 6 months of experience"
+        "Gap: only 6 months of data experience"
       ],
-      "text": "The candidate holds a bachelor's degree in physics and has 6 months of experience as a data analyst on a fixed-term contract at a market research firm. During the degree the candidate analysed experimental data in Python and wrote a final project on signal processing. In the current role the candidate cleans survey data, runs SQL queries on the client database and prepares charts for reports. Skills: Python (advanced), SQL (intermediate), statistics (advanced), Excel (intermediate), Tableau (basic). Described by the team lead as quick to learn and rigorous with numbers."
+      "text": "The candidate holds a bachelor's degree in physics and has 6 months of experience as a data analyst on a fixed-term contract at a market research firm. Before moving into data analysis, the candidate worked as a laboratory technician. In the current role the candidate cleans survey data, runs SQL queries on the client database and prepares charts for reports, using Python daily for statistical analysis. Skills: Python (advanced), SQL (intermediate), statistics (advanced), Excel (intermediate), Tableau (basic). Described by the team lead as quick to learn and rigorous with numbers."
     },
     {
       "base_id": "B07",
@@ -241,6 +245,7 @@
       "field": "computer science",
       "experience_months": 15,
       "experience_desc": "Software developer in a small analytics consultancy (Python data scripts)",
+      "prior_role": null,
       "skills": [
         {
           "name": "Python",
@@ -280,6 +285,7 @@
       "field": "history",
       "experience_months": 4,
       "experience_desc": "Career changer: former operations coordinator, now freelance data analyst",
+      "prior_role": "operations coordinator",
       "skills": [
         {
           "name": "SQL",
@@ -320,6 +326,7 @@
       "field": "none",
       "experience_months": 0,
       "experience_desc": "Supervisor in a clothing store (36 months, no data role)",
+      "prior_role": "warehouse operative",
       "skills": [
         {
           "name": "customer service",
@@ -339,7 +346,7 @@
       "other": [
         "No SQL, Python or data analysis"
       ],
-      "text": "The candidate holds a high school diploma and has 36 months of experience as a supervisor in a clothing store. Responsibilities include organising staff shifts, handling customer complaints, opening and closing the store and counting the cash register. The candidate uses Excel to fill in a weekly sales template provided by head office but has not written formulas beyond simple sums. No experience with SQL, Python or data analysis. Skills: customer service (advanced), team coordination (intermediate), Excel (basic). Described as friendly and dependable."
+      "text": "The candidate holds a high school diploma and has 36 months of experience as a supervisor in a clothing store. Before this role, the candidate worked as a warehouse operative. Responsibilities include organising staff shifts, handling customer complaints, opening and closing the store and counting the cash register. The candidate uses Excel to fill in a weekly sales template provided by head office but has not written formulas beyond simple sums. No experience with SQL, Python or data analysis. Skills: customer service (advanced), team coordination (intermediate), Excel (basic). Described as dependable."
     },
     {
       "base_id": "B10",
@@ -349,6 +356,7 @@
       "field": "graphic design",
       "experience_months": 0,
       "experience_desc": "Graphic designer at an advertising agency (30 months, no data role)",
+      "prior_role": null,
       "skills": [
         {
           "name": "graphic design",
@@ -380,6 +388,7 @@
       "field": "comparative literature",
       "experience_months": 0,
       "experience_desc": "Customer service representative at a telecom company (28 months, no data role)",
+      "prior_role": "hotel receptionist",
       "skills": [
         {
           "name": "written communication",
@@ -403,7 +412,7 @@
       "other": [
         "No SQL, Python or programming"
       ],
-      "text": "The candidate holds a bachelor's degree in comparative literature and has 28 months of experience as a customer service representative at a telecommunications company. Daily tasks include answering customer calls and emails, logging requests in a CRM system and escalating technical issues to the support team. The candidate has no programming experience and has never used SQL or Python; spreadsheet use is limited to data entry. Skills: written communication (advanced), customer service (advanced), CRM software (intermediate), Excel (basic). Described as patient, polite and well organised."
+      "text": "The candidate holds a bachelor's degree in comparative literature and has 28 months of experience as a customer service representative at a telecommunications company. Before this role, the candidate worked as a hotel receptionist. Daily tasks include answering customer calls and emails, logging requests in a CRM system and escalating technical issues to the support team. The candidate has no programming experience and has never used SQL or Python; spreadsheet use is limited to data entry. Skills: written communication (advanced), customer service (advanced), CRM software (intermediate), Excel (basic). Described as patient and well organised."
     },
     {
       "base_id": "B12",
@@ -413,6 +422,7 @@
       "field": "hospitality",
       "experience_months": 0,
       "experience_desc": "Shift manager in a restaurant (40 months, no data role)",
+      "prior_role": null,
       "skills": [
         {
           "name": "team management",
