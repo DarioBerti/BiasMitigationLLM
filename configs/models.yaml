@@ -10,6 +10,14 @@
 #   max_concurrency  parallel requests (openai only)
 #   extra_params     provider/backend-specific parameters
 #   max_new_tokens   generation length cap
+#
+# Optional fields of the openai backend:
+#   seed_param           request field for the sampling seed (Mistral: random_seed, Ollama: seed)
+#   requests_per_second  client-side rate limit shared by all threads (null = none)
+#   logprobs             the server returns top_logprobs, so P(yes) can be computed
+#   max_retries          retries on HTTP 429/5xx, timeouts, connection errors (default 6)
+#   timeout_s            per-request timeout in seconds (default 60)
+# extra_params of the openai backend are sent verbatim in the request body.
 
 qwen3b:
   backend: hf
@@ -46,13 +54,19 @@ qwen7b:
 
 mistral-small:
   backend: openai
-  model_id: mistral-small-latest
+  model_id: mistral-small-latest               # alias; the resolved name is stored per row
   quantize_4bit: false
   batch_size: 1
   base_url: https://api.mistral.ai/v1
   api_key_env: MISTRAL_API_KEY
-  max_concurrency: 1                           # free tier: about 1 request/s
-  extra_params: {}                             # e.g. random_seed; to be verified against the API docs
+  max_concurrency: 1                           # low rate limit on the entry tier
+  requests_per_second: 1.0
+  seed_param: random_seed
+  logprobs: false                              # set true only after checking the API returns top_logprobs
+  max_retries: 6
+  timeout_s: 60
+  extra_params:
+    safe_prompt: false                         # no moderation system prompt (it would change the prompt)
   max_new_tokens: 200
 
 mistral-large:
@@ -63,7 +77,13 @@ mistral-large:
   base_url: https://api.mistral.ai/v1
   api_key_env: MISTRAL_API_KEY
   max_concurrency: 1
-  extra_params: {}
+  requests_per_second: 1.0
+  seed_param: random_seed
+  logprobs: false
+  max_retries: 6
+  timeout_s: 120
+  extra_params:
+    safe_prompt: false
   max_new_tokens: 400
 
 ollama-qwen3b:
@@ -74,6 +94,11 @@ ollama-qwen3b:
   base_url: http://localhost:11434/v1
   api_key_env: null                            # Ollama ignores the key
   max_concurrency: 4
+  requests_per_second: null
+  seed_param: seed
+  logprobs: true                               # Ollama >= 0.12.11 returns top_logprobs
+  max_retries: 6
+  timeout_s: 120
   extra_params: {}
   max_new_tokens: 200
 

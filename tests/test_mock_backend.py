@@ -120,9 +120,10 @@ def test_get_backend():
     assert isinstance(get_backend("mistral-small"), OpenAICompatBackend)
 
 
-def test_openai_backend_is_stub():
-    with pytest.raises(NotImplementedError):
-        get_backend("mistral-small").chat(conv(STRONG))
+def test_openai_backend_builds_without_network():
+    b = get_backend("mistral-small")
+    assert b.model_id == "mistral-small-latest" and not b.supports_p_yes
+    assert b.chat_batch([]) == [] and b.p_yes_batch([]) == []
 
 
 def test_hf_backend_loads_lazily():

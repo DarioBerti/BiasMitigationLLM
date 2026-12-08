@@ -54,6 +54,73 @@ The slow test of the HuggingFace backend downloads `Qwen/Qwen2.5-0.5B-Instruct`
 (about 1 GB, cached by HuggingFace afterwards) and runs it on CPU; it needs `torch`
 and `transformers` and takes a few minutes on the first run.
 
+## API models (Mistral) and local models (Ollama)
+
+Both use the OpenAI-compatible backend (`backend: openai` in `configs/models.yaml`):
+endpoint, key variable, concurrency, rate limit, seed parameter and retries are set
+per model there.
+
+### Mistral API key
+
+1. Create an account on La Plateforme (https://console.mistral.ai) and choose a plan
+   that includes API access. Check the current conditions when you sign up: a key on
+   a plan without API access is rejected with HTTP 402.
+2. In the console, open **API Keys**, create a key and copy it (it is shown once).
+3. Put it in `.env` at the repository root (never commit this file):
+
+   ```bash
+   cp .env.example .env
+   # edit .env:
+   MISTRAL_API_KEY=your-key-here
+   ```
+
+   On Colab, add `MISTRAL_API_KEY` as a notebook secret and read it with
+   `userdata.get('MISTRAL_API_KEY')`.
+4. Check that it works with three real calls on a sample profile:
+
+   ```bash
+   python scripts/smoke_api.py --model mistral-small --n 3
+   ```
+
+Notes:
+
+- `mistral-small-latest` and `mistral-large-latest` are aliases that move over time.
+  Each result row stores the model name returned by the API (`model_id` column).
+- Requests are spaced by the client (`requests_per_second`, 1/s by default) and
+  HTTP 429/5xx and timeouts are retried with exponential backoff, honouring
+  `Retry-After`. Errors such as 400/401/402 stop the run immediately.
+- The seed is sent as `random_seed` (Mistral's parameter name). `safe_prompt` is
+  disabled so that the provider does not prepend its own system prompt.
+- P(yes) is not computed for Mistral models (`logprobs: false`): only the decision
+  and the score are analysed for them.
+
+### Ollama (local runs on macOS)
+
+1. Install Ollama, either from https://ollama.com/download or with Homebrew:
+
+   ```bash
+   brew install ollama
+   ollama serve            # not needed if the desktop app is running
+   ```
+
+2. Download the model (about 2 GB):
+
+   ```bash
+   ollama pull qwen2.5:3b
+   ```
+
+3. Run the smoke test against the local server (`http://localhost:11434/v1`, no key):
+
+   ```bash
+   python scripts/smoke_api.py --model ollama-qwen3b --n 3
+   ```
+
+`ollama-qwen3b` uses 4 parallel requests and requests `top_logprobs` to compute
+P(yes); this needs a recent Ollama release (logprobs on the OpenAI-compatible endpoint).
+With older versions P(yes) is reported as missing (`None`) and runs still work.
+Quantization differs from the 4-bit HuggingFace model on Colab, so Ollama is used
+for quick local checks, not for the reported results.
+
 ## Reproduce
 
 _To be completed: dataset generation, experiment runs per model and system, analysis._
