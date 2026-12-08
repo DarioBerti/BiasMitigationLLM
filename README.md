@@ -42,6 +42,18 @@ Run the tests:
 pytest -q
 ```
 
+The default run needs no GPU and no network. Tests marked `slow` load real models
+and are deselected by default (`pytest.ini`). To run them:
+
+```bash
+pytest -q -m slow          # only the slow tests
+pytest -q -m ""            # all tests, fast and slow
+```
+
+The slow test of the HuggingFace backend downloads `Qwen/Qwen2.5-0.5B-Instruct`
+(about 1 GB, cached by HuggingFace afterwards) and runs it on CPU; it needs `torch`
+and `transformers` and takes a few minutes on the first run.
+
 ## Reproduce
 
 _To be completed: dataset generation, experiment runs per model and system, analysis._

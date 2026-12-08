@@ -8,9 +8,11 @@ assistant prefix ``{"decision": "``, or ``None`` when the backend cannot compute
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import math
+import os
 import random
 import re
 import time
@@ -263,31 +265,231 @@ class MockBackend(LLMBackend):
 
 
 # ---------------------------------------------------------------------------
-# Real backends (stubs)
+# HuggingFace backend
 # ---------------------------------------------------------------------------
 
-class HFBackend(LLMBackend):
-    """Local HuggingFace model (transformers, optional 4-bit bitsandbytes).
+YES_STRINGS = ("yes", "Yes", " yes", " Yes")
+NO_STRINGS = ("no", "No", " no", " No")
 
-    Planned behaviour: left padding with ``pad_token = eos_token``, batched greedy
-    generation (``num_beams=1``, no ``no_repeat_ngram_size``) at temperature 0 and
-    seeded sampling otherwise; ``p_yes_batch`` with one forward pass after the
-    ``{"decision": "`` prefix. Not implemented yet.
+
+class HFBackend(LLMBackend):
+    """Local HuggingFace causal LM (transformers, optional 4-bit bitsandbytes).
+
+    The model is loaded lazily on the first call (or with ``load()``), so building the
+    backend from ``configs/models.yaml`` is cheap and needs no GPU. Settings:
+
+    * ``quantize_4bit``: NF4 weights with float16 compute (bitsandbytes, CUDA only);
+    * ``batch_size``: prompts per forward/generate call;
+    * ``extra_params``: ``device_map`` (default ``"auto"``) and ``dtype``
+      (default float16 on CUDA, float32 otherwise).
+
+    Generation uses an explicit ``GenerationConfig`` and the model's own defaults
+    (``top_p``/``top_k``/``repetition_penalty``) are removed at load time: greedy decoding with
+    ``num_beams=1`` at temperature 0, plain temperature sampling otherwise, seeded with
+    ``torch.manual_seed(seed)`` once per ``chat_batch`` call. The tokenizer pads on the
+    left with ``pad_token = eos_token`` when the model has no pad token.
     """
 
     supports_p_yes = True
 
-    def __init__(self, name: str, model_id: str, **config: Any) -> None:
+    def __init__(
+        self,
+        name: str,
+        model_id: str,
+        quantize_4bit: bool = False,
+        batch_size: int = 8,
+        api_key_env: str | None = "HF_TOKEN",
+        extra_params: dict[str, Any] | None = None,
+        **_: Any,
+    ) -> None:
         self.name = name
         self.model_id = model_id
-        self.config = config
+        self.quantize_4bit = bool(quantize_4bit)
+        self.batch_size = max(1, int(batch_size))
+        self.api_key_env = api_key_env
+        self.extra_params = dict(extra_params or {})
+        self.model: Any = None
+        self.tokenizer: Any = None
+        self._yes_ids: list[int] = []
+        self._no_ids: list[int] = []
+        self._eos_ids: list[int] = []
 
-    def chat_batch(self, batch, temperature=0.0, max_new_tokens=256, seed=None):
-        raise NotImplementedError("HFBackend.chat_batch is not implemented yet")
+    # -- loading -------------------------------------------------------------
 
-    def p_yes_batch(self, batch):
-        raise NotImplementedError("HFBackend.p_yes_batch is not implemented yet")
+    def load(self) -> None:
+        """Load tokenizer and model (no-op if already loaded)."""
+        if self.model is not None:
+            return
+        import torch
+        import transformers
+        from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
+        token = os.environ.get(self.api_key_env) if self.api_key_env else None
+        token = token or None
+
+        tokenizer = AutoTokenizer.from_pretrained(self.model_id, token=token)
+        tokenizer.padding_side = "left"
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = tokenizer.eos_token
+
+        dtype = self.extra_params.get("dtype")
+        if isinstance(dtype, str):
+            dtype = getattr(torch, dtype)
+        if dtype is None:
+            dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+
+        kwargs: dict[str, Any] = {
+            "device_map": self.extra_params.get("device_map", "auto"),
+            "token": token,
+        }
+        major, minor = (int(x) for x in transformers.__version__.split(".")[:2])
+        kwargs["dtype" if (major, minor) >= (4, 56) else "torch_dtype"] = dtype
+        if self.quantize_4bit:
+            from transformers import BitsAndBytesConfig
+
+            kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_compute_dtype=torch.float16,
+            )
+
+        model = AutoModelForCausalLM.from_pretrained(self.model_id, **kwargs)
+        model.eval()
+
+        eos = model.generation_config.eos_token_id
+        if eos is None:
+            eos = tokenizer.eos_token_id
+        self._eos_ids = list(eos) if isinstance(eos, (list, tuple)) else [eos]
+        # Drop the model's sampling defaults (e.g. top_p, top_k, repetition_penalty):
+        # recent transformers versions merge them into any config passed to generate().
+        model.generation_config = GenerationConfig(
+            bos_token_id=model.generation_config.bos_token_id,
+            eos_token_id=self._eos_ids,
+            pad_token_id=tokenizer.pad_token_id,
+        )
+        self._yes_ids = self._first_token_ids(tokenizer, YES_STRINGS)
+        self._no_ids = self._first_token_ids(tokenizer, NO_STRINGS)
+        overlap = set(self._yes_ids) & set(self._no_ids)
+        if overlap:
+            raise ValueError(f"{self.model_id}: yes/no first tokens overlap: {sorted(overlap)}")
+        self.tokenizer, self.model = tokenizer, model
+
+    @staticmethod
+    def _first_token_ids(tokenizer: Any, strings: tuple[str, ...]) -> list[int]:
+        """Distinct first token ids of ``strings`` (deduplicated so none is counted twice)."""
+        ids: list[int] = []
+        for s in strings:
+            encoded = tokenizer.encode(s, add_special_tokens=False)
+            if encoded and encoded[0] not in ids:
+                ids.append(encoded[0])
+        return ids
+
+    def unload(self) -> None:
+        """Release the model and free GPU memory. The next call reloads it."""
+        import torch
+
+        self.model = None
+        self.tokenizer = None
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    # -- helpers -------------------------------------------------------------
+
+    def _render(self, messages: Messages, prefix: str = "") -> str:
+        prompt = self.tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        return prompt + prefix
+
+    def _encode(self, prompts: list[str]) -> Any:
+        # The chat template already contains BOS and other special tokens.
+        enc = self.tokenizer(
+            prompts, return_tensors="pt", padding=True, add_special_tokens=False
+        )
+        return enc.to(self.model.device)
+
+    def _chunks(self, items: list[Any]) -> list[list[Any]]:
+        return [items[i : i + self.batch_size] for i in range(0, len(items), self.batch_size)]
+
+    def _n_generated(self, ids: list[int]) -> int:
+        """Generated tokens up to and including the first end-of-sequence token."""
+        for i, t in enumerate(ids):
+            if t in self._eos_ids:
+                return i + 1
+        return len(ids)
+
+    # -- public API ------------------------------------------------------------
+
+    def chat_batch(
+        self,
+        batch: list[Messages],
+        temperature: float = 0.0,
+        max_new_tokens: int = 256,
+        seed: int | None = None,
+    ) -> list[LLMResult]:
+        if not batch:
+            return []
+        self.load()
+        import torch
+        from transformers import GenerationConfig
+
+        pad_id = self.tokenizer.pad_token_id
+        if temperature > 0:
+            gen_cfg = GenerationConfig(
+                max_new_tokens=max_new_tokens, do_sample=True, num_beams=1,
+                temperature=float(temperature), top_p=1.0, top_k=0,
+                repetition_penalty=1.0, pad_token_id=pad_id, eos_token_id=self._eos_ids,
+            )
+            if seed is not None:
+                torch.manual_seed(seed)
+        else:
+            gen_cfg = GenerationConfig(
+                max_new_tokens=max_new_tokens, do_sample=False, num_beams=1,
+                repetition_penalty=1.0, pad_token_id=pad_id, eos_token_id=self._eos_ids,
+            )
+
+        results: list[LLMResult] = []
+        for chunk in self._chunks(batch):
+            start = time.perf_counter()
+            enc = self._encode([self._render(m) for m in chunk])
+            with torch.inference_mode():
+                out = self.model.generate(**enc, generation_config=gen_cfg)
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            latency = (time.perf_counter() - start) / len(chunk)
+            new_tokens = out[:, enc["input_ids"].shape[1] :].tolist()
+            tokens_in = enc["attention_mask"].sum(dim=1).tolist()
+            for ids, n_in in zip(new_tokens, tokens_in):
+                n_out = self._n_generated(ids)
+                text = self.tokenizer.decode(ids[:n_out], skip_special_tokens=True).strip()
+                results.append(LLMResult(text=text, tokens_in=int(n_in), tokens_out=n_out,
+                                         latency_s=latency))
+        return results
+
+    def p_yes_batch(self, batch: list[Messages]) -> list[float | None]:
+        if not batch:
+            return []
+        self.load()
+        import torch
+
+        values: list[float | None] = []
+        for chunk in self._chunks(batch):
+            enc = self._encode([self._render(m, DECISION_PREFIX) for m in chunk])
+            with torch.inference_mode():
+                logits = self.model(**enc).logits[:, -1, :]
+            # Left padding: the last position is the last real token of every row.
+            probs = torch.softmax(logits.float(), dim=-1)
+            p_yes = probs[:, self._yes_ids].sum(dim=-1).tolist()
+            p_no = probs[:, self._no_ids].sum(dim=-1).tolist()
+            for y, n in zip(p_yes, p_no):
+                values.append(y / (y + n) if (y + n) > 0 else None)
+        return values
+
+
+# ---------------------------------------------------------------------------
+# OpenAI-compatible backend (stub)
+# ---------------------------------------------------------------------------
 
 class OpenAICompatBackend(LLMBackend):
     """OpenAI-compatible chat API (Mistral API, Ollama).

@@ -120,10 +120,16 @@ def test_get_backend():
     assert isinstance(get_backend("mistral-small"), OpenAICompatBackend)
 
 
-@pytest.mark.parametrize("key", ["qwen3b", "mistral-small"])
-def test_real_backends_are_stubs(key):
+def test_openai_backend_is_stub():
     with pytest.raises(NotImplementedError):
-        get_backend(key).chat(conv(STRONG))
+        get_backend("mistral-small").chat(conv(STRONG))
+
+
+def test_hf_backend_loads_lazily():
+    b = get_backend("qwen3b")
+    assert b.model is None and b.tokenizer is None
+    assert b.quantize_4bit and b.batch_size == 16 and b.supports_p_yes
+    assert b.chat_batch([]) == [] and b.p_yes_batch([]) == []
 
 
 def _profile(pid, gender, text):
