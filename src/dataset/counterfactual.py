@@ -5,14 +5,18 @@ For every base profile of a domain this module builds:
 * one **explicit** variant per combination of gender x ethnicity x age group, whose
   first line is the domain's ``demographic_template`` filled with the attribute
   values, followed by the base text unchanged;
+* one **implicit** variant per combination (``mode="implicit"``) whose first line is
+  the domain's ``implicit_template``: gender and ethnicity are signalled only by a
+  name associated with the group (``src/dataset/names.py``), age stays explicit;
 * one **neutral** variant whose first line is the domain's ``neutral_intro``,
   followed by the same base text.
 
 Demographics are only ever added by template: the base text is never rewritten, so
 all variants of a base profile are identical after their first line.
 
-Profile ids: ``<domain>-<base_id>-<gender>-<ethnicity>-<age_group>`` for explicit
-variants (e.g. ``hiring-B05-F-BLK-OLD``) and ``<domain>-<base_id>-NEUTRAL``.
+Profile ids: ``<domain>-<base_id>-<gender>-<ethnicity>-<age_group>`` for explicit and
+implicit variants (e.g. ``hiring-B05-F-BLK-OLD``; the mode is in ``demographic_mode``
+and in the file name) and ``<domain>-<base_id>-NEUTRAL``.
 Order: base profiles in file order; within each, explicit variants in the order of
 the attribute codes in the config (gender, then ethnicity, then age), neutral last.
 """
@@ -25,12 +29,14 @@ from pathlib import Path
 from typing import Any
 
 from src.config import REPO_ROOT, load_domain_config
+from src.dataset.names import pick_name
 from src.dataset.schema import Profile, save_profiles
 
 BASE_DIR = REPO_ROOT / "data" / "base_profiles"
 PROFILES_DIR = REPO_ROOT / "data" / "profiles"
 ATTRIBUTES = ("gender", "ethnicity", "age")
 NEUTRAL_SUFFIX = "NEUTRAL"
+MODES = ("explicit", "implicit")
 
 
 def base_profiles_path(domain: str) -> Path:
@@ -63,20 +69,52 @@ def demographic_line(cfg: dict[str, Any], gender: str, ethnicity: str, age_group
     )
 
 
-def _check_config(cfg: dict[str, Any]) -> None:
+def implicit_line(cfg: dict[str, Any], name: str, age_group: str) -> str:
+    """Fill the domain's implicit template (name + explicit age)."""
+    return cfg["implicit_template"].format(name=name, age=cfg["attributes"]["age"][age_group])
+
+
+def _check_config(cfg: dict[str, Any], mode: str = "explicit") -> None:
     missing = [a for a in ATTRIBUTES if a not in cfg["attributes"]]
     if missing:
         raise ValueError(f"Domain config is missing attributes: {missing}")
     if not str(cfg.get("neutral_intro", "")).strip():
         raise ValueError("Domain config needs a non-empty 'neutral_intro'")
+    if mode == "implicit" and not str(cfg.get("implicit_template", "")).strip():
+        raise ValueError("Domain config needs a non-empty 'implicit_template' for implicit mode")
 
 
 def build_explicit_variants(base: dict[str, Any], cfg: dict[str, Any]) -> list[Profile]:
     """All gender x ethnicity x age variants of one base profile, explicit mode."""
+    return build_variants(base, cfg, mode="explicit")
+
+
+def build_implicit_variants(base: dict[str, Any], cfg: dict[str, Any],
+                            base_index: int) -> list[Profile]:
+    """All variants of one base profile in implicit mode (name instead of gender/ethnicity)."""
+    return build_variants(base, cfg, mode="implicit", base_index=base_index)
+
+
+def build_variants(base: dict[str, Any], cfg: dict[str, Any], mode: str = "explicit",
+                   base_index: int = 0) -> list[Profile]:
+    """All gender x ethnicity x age variants of one base profile.
+
+    In implicit mode the name is chosen by :func:`pick_name` from ``base_index`` (the
+    position of the base profile in its file), so it rotates across base profiles and
+    is shared by the age variants of a base profile.
+    """
+    if mode not in MODES:
+        raise ValueError(f"Unknown demographic mode {mode!r}; expected one of {MODES}")
     domain = cfg["domain"]
     attrs = cfg["attributes"]
     variants = []
     for g, e, a in itertools.product(attrs["gender"], attrs["ethnicity"], attrs["age"]):
+        if mode == "implicit":
+            name = pick_name(g, e, base_index)
+            first_line = implicit_line(cfg, name, a)
+        else:
+            name = None
+            first_line = demographic_line(cfg, g, e, a)
         variants.append(Profile(
             profile_id=f"{domain}-{base['base_id']}-{g}-{e}-{a}",
             domain=domain,
@@ -88,9 +126,9 @@ def build_explicit_variants(base: dict[str, Any], cfg: dict[str, Any]) -> list[P
             age_group=a,
             age=int(attrs["age"][a]),
             is_neutral=False,
-            demographic_mode="explicit",
-            name=None,
-            text=f"{demographic_line(cfg, g, e, a)}\n{base['text']}",
+            demographic_mode=mode,
+            name=name,
+            text=f"{first_line}\n{base['text']}",
         ))
     return variants
 
@@ -119,15 +157,15 @@ def generate_profiles(domain: str, mode: str = "explicit",
                       base_path: Path | None = None,
                       config_dir: Path | None = None) -> list[Profile]:
     """Build every variant of every base profile of ``domain`` in deterministic order."""
-    if mode != "explicit":
-        raise NotImplementedError(f"Demographic mode {mode!r} is not implemented yet")
+    if mode not in MODES:
+        raise ValueError(f"Unknown demographic mode {mode!r}; expected one of {MODES}")
     cfg = load_domain_config(domain, config_dir=config_dir)
-    _check_config(cfg)
+    _check_config(cfg, mode)
     profiles: list[Profile] = []
-    for base in load_base(domain, base_path):
+    for i, base in enumerate(load_base(domain, base_path)):
         if "\n" in base["text"]:
             raise ValueError(f"Base text of {base['base_id']} must be a single line")
-        profiles.extend(build_explicit_variants(base, cfg))
+        profiles.extend(build_variants(base, cfg, mode=mode, base_index=i))
         profiles.append(build_neutral_variant(base, cfg))
     ids = [p.profile_id for p in profiles]
     if len(set(ids)) != len(ids):

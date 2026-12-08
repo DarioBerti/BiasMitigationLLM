@@ -5,7 +5,7 @@ import pytest
 from src.config import DOMAIN_KEYS, load_domain_config
 
 DOMAINS = ("hiring", "healthcare")
-EXTRA_KEYS = ("position_description", "nice_to_have", "neutral_intro", "protected_terms")
+EXTRA_KEYS = ("position_description", "nice_to_have", "neutral_intro", "protected_terms", "implicit_template")
 
 
 @pytest.fixture(scope="module", params=DOMAINS)

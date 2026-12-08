@@ -147,8 +147,8 @@ def test_domain_is_a_parameter(tmp_path):
 def test_unknown_domain_or_mode():
     with pytest.raises(FileNotFoundError):
         generate_profiles("does-not-exist")
-    with pytest.raises(NotImplementedError):
-        generate_profiles("hiring", mode="implicit")
+    with pytest.raises(ValueError):
+        generate_profiles("hiring", mode="nonexistent")
 
 
 def test_missing_base_profiles_for_existing_domain():

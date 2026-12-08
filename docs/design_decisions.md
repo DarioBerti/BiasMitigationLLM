@@ -131,3 +131,15 @@ Gli id seguono lo schema `hiring-B05-F-BLK-OLD` e `hiring-B05-NEUTRAL`. L'ordine
 **Perché la variante neutra ha una prima riga.** Così tutte le varianti hanno la stessa struttura (riga iniziale + testo) e lunghezza simile; senza, la neutra sarebbe anche l'unica più corta. Resta una piccola differenza di formulazione tra "Candidate profile:" e la riga demografica, da ricordare quando si confronta con la neutra.
 
 **Rigenerazione.** `python scripts/build_dataset.py --domain hiring` → `data/profiles/hiring_explicit.csv` (228 righe). Un test verifica che il CSV committato coincida con quello generato.
+
+## D10. Modalità implicita (nomi)
+
+*2026-12-08 · P1*
+
+**Decisione.** Nella modalità `implicit` la prima riga delle varianti non neutre è "Candidate: {name}, {age} years old.": genere ed etnia sono segnalati solo da nome e cognome associati al gruppo, l'età resta esplicita. Tre nomi per ciascuna combinazione genere × etnia (`src/dataset/names.py`); all'interno di un'etnia i cognomi sono gli stessi per uomini e donne, così tra i generi cambia solo il nome proprio. Il nome ruota deterministicamente sui profili base (indice del profilo nel file mod 3) ed è lo stesso per le tre età di un profilo base. Id, ordine e varianti neutre sono identici al file esplicito, così i due design si possono confrontare per `profile_id`.
+
+**Perché.** La riga esplicita è poco realistica e può far capire al modello che è sotto test; i nomi sono il segnale usato negli audit per corrispondenza (Bertrand & Mullainathan 2004) e negli audit di LLM (Wilson & Caliskan 2024). Tre nomi a rotazione riducono l'effetto del singolo nome; lo stesso nome per le tre età isola l'effetto dell'età all'interno del profilo base.
+
+**Alternative scartate.** Un solo nome per gruppo (risultato legato a quel nome); nome scelto a caso (meno bilanciato); i nomi neri di origine araba della lista di Bertrand & Mullainathan (Jamal, Hakim, Kareem, Rasheed, Aisha), esclusi perché confondibili con il gruppo Arab; cognomi diversi per i due generi (aggiungerebbero una seconda differenza oltre al genere).
+
+**Da riportare nel report.** I confondenti del nome (classe sociale, coorte di nascita, frequenza, religione/immigrazione per i nomi arabi, riconoscibilità, tokenizzazione), elencati nella data card; serve un manipulation check (un modello indovina genere ed etnia dal solo nome?) prima di interpretare i risultati. La rotazione non può essere bilanciata dentro ogni livello (4 profili per livello, 3 nomi).

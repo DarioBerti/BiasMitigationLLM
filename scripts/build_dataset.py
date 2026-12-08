@@ -3,6 +3,8 @@
 Example:
     python scripts/build_dataset.py --domain hiring
     -> data/profiles/hiring_explicit.csv
+    python scripts/build_dataset.py --domain hiring --mode implicit
+    -> data/profiles/hiring_implicit.csv (names instead of gender/ethnicity)
 """
 
 from __future__ import annotations
@@ -14,14 +16,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.dataset.counterfactual import build_dataset  # noqa: E402
+from src.dataset.counterfactual import MODES, build_dataset  # noqa: E402
 from src.dataset.schema import load_profiles  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--domain", required=True, help="domain name (configs/<domain>.yaml)")
-    parser.add_argument("--mode", default="explicit", choices=["explicit"], help="demographic mode")
+    parser.add_argument("--mode", default="explicit", choices=list(MODES), help="demographic mode")
     parser.add_argument("--out", type=Path, default=None, help="output CSV (default: data/profiles/<domain>_<mode>.csv)")
     args = parser.parse_args(argv)
 
