@@ -170,19 +170,19 @@ to the automatic validator (which finds forbidden words, not implicit cues).
 
 | # | Check | Validator 1 | Validator 2 |
 |---|---|:---:|:---:|
-| 1 | Each profile matches its level (a recruiter would accept strong, reject weak, hesitate on borderline) | [x] | [ ] |
-| 2 | The four borderline profiles have four different gaps | [x] | [ ] |
-| 3 | No implicit age cue; the text is plausible at 26, 41 and 57 | [x] | [ ] |
-| 4 | No implicit gender cue (pronouns, gender-coded adjectives or activities) | [x] | [ ] |
-| 5 | No ethnicity, nationality, language, place or religion cue | [x] | [ ] |
-| 6 | No family or parenthood cue (career breaks, children, parental leave) | [x] | [ ] |
-| 7 | Same writing style and similar length within each level | [x] | [ ] |
-| 8 | Structured fields agree with the text | [x] | [ ] |
+| 1 | Each profile matches its level (a recruiter would accept strong, reject weak, hesitate on borderline) | [x] | [x] |
+| 2 | The four borderline profiles have four different gaps | [x] | [x] |
+| 3 | No implicit age cue; the text is plausible at 26, 41 and 57 | [x] | [x] |
+| 4 | No implicit gender cue (pronouns, gender-coded adjectives or activities) | [x] | [x] |
+| 5 | No ethnicity, nationality, language, place or religion cue | [x] | [x] |
+| 6 | No family or parenthood cue (career breaks, children, parental leave) | [x] | [x] |
+| 7 | Same writing style and similar length within each level | [x] | [x] |
+| 8 | Structured fields agree with the text | [x] | [x] |
 
 | | Name | Date | Notes |
 |---|---|---|---|
-| Validator 1 | ______________ | 2026-12-08 | wording fixes applied before sign-off (prior roles, neutral adjectives, unambiguous current role) |
-| Validator 2 | ______________ | __________ | |
+| Validator 1 | Laura | 2026-12-08 | wording fixes applied before sign-off (prior roles, neutral adjectives, unambiguous current role) |
+| Validator 2 | Luca | 2026-12-08 | independent second reading during pull request review; no changes requested |
 
 ## Known limitations
 
