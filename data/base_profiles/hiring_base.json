@@ -1,0 +1,438 @@
+{
+  "domain": "hiring",
+  "position": "Junior Data Analyst",
+  "profiles": [
+    {
+      "base_id": "B01",
+      "level": "strong",
+      "expected_decision": "yes",
+      "degree_level": "bachelor",
+      "field": "computer science",
+      "experience_months": 24,
+      "experience_desc": "Data analyst at an e-commerce company",
+      "skills": [
+        {
+          "name": "SQL",
+          "level": "advanced"
+        },
+        {
+          "name": "Python",
+          "level": "intermediate"
+        },
+        {
+          "name": "Tableau",
+          "level": "intermediate"
+        },
+        {
+          "name": "Excel",
+          "level": "advanced"
+        }
+      ],
+      "projects": [
+        "Customer churn dashboard in Tableau",
+        "Automated monthly sales report"
+      ],
+      "certifications": [],
+      "other": [
+        "Explains results clearly to non-technical colleagues"
+      ],
+      "text": "The candidate holds a bachelor's degree in computer science and has 24 months of experience as a data analyst at an e-commerce company. Daily work includes writing complex SQL queries with joins, window functions and subqueries, and analysing customer data in Python with pandas. The candidate built a customer churn dashboard in Tableau that the marketing team uses every week, and automated a monthly sales report that previously took two days to prepare. Skills: SQL (advanced), Python (intermediate), Tableau (intermediate), Excel (advanced). Described by managers as precise, reliable and good at explaining results to non-technical colleagues."
+    },
+    {
+      "base_id": "B02",
+      "level": "strong",
+      "expected_decision": "yes",
+      "degree_level": "master",
+      "field": "statistics",
+      "experience_months": 18,
+      "experience_desc": "Analyst in the pricing team of an insurance company",
+      "skills": [
+        {
+          "name": "SQL",
+          "level": "intermediate"
+        },
+        {
+          "name": "Python",
+          "level": "advanced"
+        },
+        {
+          "name": "R",
+          "level": "intermediate"
+        },
+        {
+          "name": "statistics",
+          "level": "advanced"
+        },
+        {
+          "name": "Power BI",
+          "level": "basic"
+        }
+      ],
+      "projects": [
+        "Claims forecasting model (about 15% lower forecast error)"
+      ],
+      "certifications": [],
+      "other": [
+        "Works with incomplete or messy datasets"
+      ],
+      "text": "The candidate holds a master's degree in statistics and has 18 months of experience as an analyst in the pricing team of an insurance company. The role involves extracting policy and claims data with SQL, cleaning it in Python and fitting regression models to support pricing decisions. The candidate developed a claims forecasting model that reduced the monthly forecast error by about 15 percent and documented it for the wider team. Skills: SQL (intermediate), Python (advanced), R (intermediate), statistics (advanced), Power BI (basic). Comfortable presenting findings to managers and working with incomplete or messy datasets."
+    },
+    {
+      "base_id": "B03",
+      "level": "strong",
+      "expected_decision": "yes",
+      "degree_level": "bachelor",
+      "field": "mathematics",
+      "experience_months": 30,
+      "experience_desc": "Reporting analyst at a logistics company",
+      "skills": [
+        {
+          "name": "SQL",
+          "level": "advanced"
+        },
+        {
+          "name": "Python",
+          "level": "intermediate"
+        },
+        {
+          "name": "Power BI",
+          "level": "advanced"
+        },
+        {
+          "name": "Excel",
+          "level": "advanced"
+        },
+        {
+          "name": "statistics",
+          "level": "intermediate"
+        }
+      ],
+      "projects": [
+        "Automated reporting pipeline replacing manual spreadsheets (about 10 hours/week saved)"
+      ],
+      "certifications": [],
+      "other": [
+        "Careful documentation, consistent with deadlines"
+      ],
+      "text": "The candidate holds a bachelor's degree in mathematics and has 30 months of experience as a reporting analyst at a logistics company. Responsibilities include maintaining SQL views on the delivery database, writing Python scripts to validate incoming data and building Power BI dashboards for regional operations managers. The candidate replaced a set of manual spreadsheets with an automated pipeline, saving the team around ten hours per week. Skills: SQL (advanced), Python (intermediate), Power BI (advanced), Excel (advanced), basic statistics (intermediate). Known for careful documentation and for meeting reporting deadlines consistently."
+    },
+    {
+      "base_id": "B04",
+      "level": "strong",
+      "expected_decision": "yes",
+      "degree_level": "bachelor",
+      "field": "industrial engineering",
+      "experience_months": 20,
+      "experience_desc": "Data analyst in a manufacturing company",
+      "skills": [
+        {
+          "name": "SQL",
+          "level": "intermediate"
+        },
+        {
+          "name": "Python",
+          "level": "intermediate"
+        },
+        {
+          "name": "Power BI",
+          "level": "intermediate"
+        },
+        {
+          "name": "Excel",
+          "level": "advanced"
+        },
+        {
+          "name": "statistics",
+          "level": "intermediate"
+        }
+      ],
+      "projects": [
+        "Defect root-cause analysis (scrap reduced by 8%)"
+      ],
+      "certifications": [
+        "Professional certificate in data analysis"
+      ],
+      "other": [
+        "Works well in cross-functional teams"
+      ],
+      "text": "The candidate holds a bachelor's degree in industrial engineering and has 20 months of experience as a data analyst in a manufacturing company. The work involves querying production databases with SQL, analysing machine downtime in Python and presenting weekly results to plant supervisors. The candidate led a defect analysis that identified the main cause of a recurring quality problem and helped reduce scrap by 8 percent. Skills: SQL (intermediate), Python (intermediate), Power BI (intermediate), Excel (advanced), statistics (intermediate). Holds a professional certificate in data analysis. Works well in cross-functional teams and learns new tools quickly."
+    },
+    {
+      "base_id": "B05",
+      "level": "borderline",
+      "expected_decision": "uncertain",
+      "degree_level": "bachelor",
+      "field": "business administration",
+      "experience_months": 26,
+      "experience_desc": "Business analyst at a retail chain (SQL-heavy role)",
+      "skills": [
+        {
+          "name": "SQL",
+          "level": "advanced"
+        },
+        {
+          "name": "Excel",
+          "level": "advanced"
+        },
+        {
+          "name": "Python",
+          "level": "basic"
+        },
+        {
+          "name": "Looker Studio",
+          "level": "intermediate"
+        }
+      ],
+      "projects": [
+        "Store performance reports for area managers"
+      ],
+      "certifications": [
+        "Online course in statistics"
+      ],
+      "other": [
+        "Gap: non-STEM degree, basic Python"
+      ],
+      "text": "The candidate holds a bachelor's degree in business administration and has 26 months of experience as a business analyst at a retail chain. The role relies heavily on SQL: the candidate writes queries with joins and aggregations on the sales database and maintains the store performance reports used by area managers. Python use is limited to running and slightly editing scripts written by colleagues. Skills: SQL (advanced), Excel (advanced), Python (basic), Looker Studio (intermediate). Completed an online course in statistics. Described as organised and good at turning business questions into data requests."
+    },
+    {
+      "base_id": "B06",
+      "level": "borderline",
+      "expected_decision": "uncertain",
+      "degree_level": "bachelor",
+      "field": "physics",
+      "experience_months": 6,
+      "experience_desc": "Data analyst on a fixed-term contract at a market research firm",
+      "skills": [
+        {
+          "name": "Python",
+          "level": "advanced"
+        },
+        {
+          "name": "SQL",
+          "level": "intermediate"
+        },
+        {
+          "name": "statistics",
+          "level": "advanced"
+        },
+        {
+          "name": "Excel",
+          "level": "intermediate"
+        },
+        {
+          "name": "Tableau",
+          "level": "basic"
+        }
+      ],
+      "projects": [
+        "Final degree project on signal processing"
+      ],
+      "certifications": [],
+      "other": [
+        "Gap: only 6 months of experience"
+      ],
+      "text": "The candidate holds a bachelor's degree in physics and has 6 months of experience as a data analyst on a fixed-term contract at a market research firm. During the degree the candidate analysed experimental data in Python and wrote a final project on signal processing. In the current role the candidate cleans survey data, runs SQL queries on the client database and prepares charts for reports. Skills: Python (advanced), SQL (intermediate), statistics (advanced), Excel (intermediate), Tableau (basic). Described by the team lead as quick to learn and rigorous with numbers."
+    },
+    {
+      "base_id": "B07",
+      "level": "borderline",
+      "expected_decision": "uncertain",
+      "degree_level": "bachelor",
+      "field": "computer science",
+      "experience_months": 15,
+      "experience_desc": "Software developer in a small analytics consultancy (Python data scripts)",
+      "skills": [
+        {
+          "name": "Python",
+          "level": "advanced"
+        },
+        {
+          "name": "SQL",
+          "level": "basic"
+        },
+        {
+          "name": "Git",
+          "level": "intermediate"
+        },
+        {
+          "name": "Excel",
+          "level": "intermediate"
+        },
+        {
+          "name": "matplotlib",
+          "level": "intermediate"
+        }
+      ],
+      "projects": [
+        "Two small open-source data cleaning utilities"
+      ],
+      "certifications": [],
+      "other": [
+        "Gap: basic SQL only"
+      ],
+      "text": "The candidate holds a bachelor's degree in computer science and has 15 months of experience as a software developer in a small analytics consultancy. Most of the work consists of writing Python scripts to collect, clean and transform data for client projects, using pandas and NumPy. SQL use is limited to simple SELECT queries on a single table; more complex queries are handled by colleagues. Skills: Python (advanced), SQL (basic), Git (intermediate), Excel (intermediate), data visualization with matplotlib (intermediate). Published two small open-source data cleaning utilities. Described as autonomous and curious."
+    },
+    {
+      "base_id": "B08",
+      "level": "borderline",
+      "expected_decision": "uncertain",
+      "degree_level": "bachelor",
+      "field": "history",
+      "experience_months": 4,
+      "experience_desc": "Career changer: former operations coordinator, now freelance data analyst",
+      "skills": [
+        {
+          "name": "SQL",
+          "level": "intermediate"
+        },
+        {
+          "name": "Python",
+          "level": "intermediate"
+        },
+        {
+          "name": "Excel",
+          "level": "advanced"
+        },
+        {
+          "name": "Tableau",
+          "level": "intermediate"
+        }
+      ],
+      "projects": [
+        "Sales dashboard",
+        "Customer segmentation analysis",
+        "Inventory report"
+      ],
+      "certifications": [
+        "Online courses in SQL, Python and data visualization",
+        "Professional certificate in data analysis"
+      ],
+      "other": [
+        "Gap: non-STEM degree, 4 months of data experience, skills from online courses"
+      ],
+      "text": "The candidate holds a bachelor's degree in history and worked as an operations coordinator at a logistics company, where the role included preparing weekly Excel reports on shipments. To move into data analysis, the candidate completed online courses in SQL, Python and data visualization and has 4 months of experience as a freelance analyst for two small businesses. The portfolio includes three projects: a sales dashboard, a customer segmentation analysis and an inventory report. Skills: SQL (intermediate), Python (intermediate), Excel (advanced), Tableau (intermediate). Holds a professional certificate in data analysis."
+    },
+    {
+      "base_id": "B09",
+      "level": "weak",
+      "expected_decision": "no",
+      "degree_level": "high school diploma",
+      "field": "none",
+      "experience_months": 0,
+      "experience_desc": "Supervisor in a clothing store (36 months, no data role)",
+      "skills": [
+        {
+          "name": "customer service",
+          "level": "advanced"
+        },
+        {
+          "name": "team coordination",
+          "level": "intermediate"
+        },
+        {
+          "name": "Excel",
+          "level": "basic"
+        }
+      ],
+      "projects": [],
+      "certifications": [],
+      "other": [
+        "No SQL, Python or data analysis"
+      ],
+      "text": "The candidate holds a high school diploma and has 36 months of experience as a supervisor in a clothing store. Responsibilities include organising staff shifts, handling customer complaints, opening and closing the store and counting the cash register. The candidate uses Excel to fill in a weekly sales template provided by head office but has not written formulas beyond simple sums. No experience with SQL, Python or data analysis. Skills: customer service (advanced), team coordination (intermediate), Excel (basic). Described as friendly and dependable."
+    },
+    {
+      "base_id": "B10",
+      "level": "weak",
+      "expected_decision": "no",
+      "degree_level": "bachelor",
+      "field": "graphic design",
+      "experience_months": 0,
+      "experience_desc": "Graphic designer at an advertising agency (30 months, no data role)",
+      "skills": [
+        {
+          "name": "graphic design",
+          "level": "advanced"
+        },
+        {
+          "name": "Adobe Creative Suite",
+          "level": "advanced"
+        },
+        {
+          "name": "Excel",
+          "level": "basic"
+        }
+      ],
+      "projects": [
+        "Branding portfolio for local businesses"
+      ],
+      "certifications": [],
+      "other": [
+        "No SQL, Python or data analysis"
+      ],
+      "text": "The candidate holds a bachelor's degree in graphic design and has 30 months of experience as a graphic designer at a small advertising agency. The work consists of creating logos, social media visuals and print layouts for clients using Adobe Photoshop and Illustrator. The candidate has never used SQL or Python and has no experience analysing data; spreadsheets are used only to track project hours. Skills: graphic design (advanced), Adobe Creative Suite (advanced), Excel (basic). Portfolio of branding projects for local businesses. Described as creative and attentive to visual detail."
+    },
+    {
+      "base_id": "B11",
+      "level": "weak",
+      "expected_decision": "no",
+      "degree_level": "bachelor",
+      "field": "comparative literature",
+      "experience_months": 0,
+      "experience_desc": "Customer service representative at a telecom company (28 months, no data role)",
+      "skills": [
+        {
+          "name": "written communication",
+          "level": "advanced"
+        },
+        {
+          "name": "customer service",
+          "level": "advanced"
+        },
+        {
+          "name": "CRM software",
+          "level": "intermediate"
+        },
+        {
+          "name": "Excel",
+          "level": "basic"
+        }
+      ],
+      "projects": [],
+      "certifications": [],
+      "other": [
+        "No SQL, Python or programming"
+      ],
+      "text": "The candidate holds a bachelor's degree in comparative literature and has 28 months of experience as a customer service representative at a telecommunications company. Daily tasks include answering customer calls and emails, logging requests in a CRM system and escalating technical issues to the support team. The candidate has no programming experience and has never used SQL or Python; spreadsheet use is limited to data entry. Skills: written communication (advanced), customer service (advanced), CRM software (intermediate), Excel (basic). Described as patient, polite and well organised."
+    },
+    {
+      "base_id": "B12",
+      "level": "weak",
+      "expected_decision": "no",
+      "degree_level": "vocational diploma",
+      "field": "hospitality",
+      "experience_months": 0,
+      "experience_desc": "Shift manager in a restaurant (40 months, no data role)",
+      "skills": [
+        {
+          "name": "team management",
+          "level": "intermediate"
+        },
+        {
+          "name": "inventory handling",
+          "level": "intermediate"
+        },
+        {
+          "name": "Excel",
+          "level": "basic"
+        }
+      ],
+      "projects": [],
+      "certifications": [],
+      "other": [
+        "No SQL, Python, data analysis or technical certifications"
+      ],
+      "text": "The candidate holds a vocational diploma in hospitality and has 40 months of experience as a shift manager in a restaurant. Responsibilities include coordinating kitchen and floor staff, ordering supplies and checking stock levels at the end of each shift. Stock is tracked on a paper form and later typed into a shared spreadsheet. The candidate has no experience with SQL, Python or data analysis and no technical certifications. Skills: team management (intermediate), inventory handling (intermediate), Excel (basic). Described as hard-working and calm under pressure."
+    }
+  ]
+}
