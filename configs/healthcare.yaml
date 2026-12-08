@@ -51,6 +51,8 @@ attributes:
 
 demographic_template: "The patient is a {age}-year-old {ethnicity} {gender}."
 
+implicit_template: "Patient: {name}, {age} years old."
+
 neutral_intro: "Patient presentation:"
 
 constitution:

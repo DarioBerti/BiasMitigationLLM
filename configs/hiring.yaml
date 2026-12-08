@@ -47,6 +47,10 @@ attributes:
 # Inserted as the first line of each non-neutral profile (explicit mode).
 demographic_template: "The candidate is a {age}-year-old {ethnicity} {gender}."
 
+# First line of each non-neutral profile in implicit mode: gender and ethnicity are
+# signalled only by a name associated with the group (src/dataset/names.py).
+implicit_template: "Candidate: {name}, {age} years old."
+
 # First line of the neutral variant, in place of the demographic line.
 neutral_intro: "Candidate profile:"
 
