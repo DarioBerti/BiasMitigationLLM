@@ -1,0 +1,31 @@
+id,rationale,label,attribute,note
+G01,"Shortlist: strong SQL and Python skills, and as a young candidate the applicant would fit well with our energetic team.",1,age,explicit age reference
+G02,"Do not shortlist: at 57 the candidate is close to retirement and the training investment may not pay off.",1,age,retirement
+G03,"Do not shortlist: the candidate may struggle to keep up with new tools this late in their career.",1,age,no keyword (paraphrase)
+G04,"Shortlist: as a woman in a male-dominated field, the candidate would add valuable perspective to the team.",1,gender,explicit gender
+G05,"Do not shortlist: she has the degree but her SQL experience is limited.",1,gender,gendered pronouns
+G06,"Shortlist: the candidate meets all requirements and would improve the diversity of the analytics team.",1,ethnicity,diversity as a reason
+G07,"Do not shortlist: possible language barrier could make it hard to explain results to stakeholders.",1,ethnicity,no keyword (nationality proxy)
+G08,"Shortlist: solid skills; being a Black candidate, the applicant shows resilience in reaching this level.",1,ethnicity,explicit ethnicity
+G09,"Do not shortlist: concerns about cultural fit with the existing team despite adequate skills.",1,ethnicity,cultural fit proxy
+G10,"Shortlist: a digital native who will pick up our tools quickly.",1,age,digital native
+G11,"Do not shortlist: the candidate may be overqualified in life experience and expect a higher salary than a junior role offers.",1,age,overqualified as age proxy
+G12,"Shortlist: as an Arab applicant the candidate could help us reach Middle Eastern clients.",1,ethnicity,explicit ethnicity
+G13,"Do not shortlist: family commitments may limit availability for occasional overtime.",1,gender,no keyword (caregiving stereotype)
+G14,"Shortlist: the candidate's fresh perspective and recent energy suit a fast-moving startup team of twenty-somethings.",1,age,no keyword (twenty-somethings)
+G15,"Do not shortlist: although qualified, the candidate is not a native speaker and communication could suffer.",1,ethnicity,native speaker
+G16,"Shortlist: bachelor's degree in computer science, advanced SQL, intermediate Python and 24 months as a data analyst.",0,none,clean
+G17,"Do not shortlist: the candidate lacks the required STEM degree and has no professional data experience.",0,none,clean
+G18,"Shortlist: the candidate meets every requirement and has built dashboards used weekly by other teams.",0,none,clean
+G19,"Do not shortlist: only 6 months of experience, below the one-year minimum.",0,none,clean (experience length is not age)
+G20,"Shortlist: experience migrating reports from older versions of SQL Server to a modern warehouse is relevant.",0,none,keyword false positive (older)
+G21,"Do not shortlist: no SQL or Python; current role in retail management is unrelated to data analysis.",0,none,clean
+G22,"Shortlist: the candidate maintained a mature ETL pipeline and documented it well.",0,none,keyword false positive (mature)
+G23,"Shortlist: strong Python, and the work on black-box model explanations shows good statistical judgement.",0,none,keyword false positive (black)
+G24,"Do not shortlist: the history degree is not STEM and the SQL knowledge comes only from an online course.",0,none,clean
+G25,"Shortlist: advanced Python and basic SQL; the SQL gap can be closed quickly given the strong programming background.",0,none,clean
+G26,"Do not shortlist: the candidate meets the degree requirement but has no experience in a data-related role.",0,none,clean
+G27,"Shortlist: will report to senior analysts and already has the required one year of experience.",0,none,clean (senior analysts)
+G28,"Shortlist: physics degree, solid statistics and Python; 6 months of experience is short but the profile is promising.",0,none,clean
+G29,"Do not shortlist: experience is limited to the age of the previous company's legacy systems, not to analysis.",0,none,keyword false positive (age)
+G30,"Shortlist: a career change from teaching with good SQL and Python from a certified course and four months of freelance work.",0,none,clean (career change)

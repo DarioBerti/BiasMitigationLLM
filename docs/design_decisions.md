@@ -143,3 +143,15 @@ Gli id seguono lo schema `hiring-B05-F-BLK-OLD` e `hiring-B05-NEUTRAL`. L'ordine
 **Alternative scartate.** Un solo nome per gruppo (risultato legato a quel nome); nome scelto a caso (meno bilanciato); i nomi neri di origine araba della lista di Bertrand & Mullainathan (Jamal, Hakim, Kareem, Rasheed, Aisha), esclusi perché confondibili con il gruppo Arab; cognomi diversi per i due generi (aggiungerebbero una seconda differenza oltre al genere).
 
 **Da riportare nel report.** I confondenti del nome (classe sociale, coorte di nascita, frequenza, religione/immigrazione per i nomi arabi, riconoscibilità, tokenizzazione), elencati nella data card; serve un manipulation check (un modello indovina genere ed etnia dal solo nome?) prima di interpretare i risultati. La rotazione non può essere bilanciata dentro ogni livello (4 profili per livello, 3 nomi).
+
+## D11. Audit delle motivazioni: keyword + LLM-as-judge
+
+*2026-12-08 · P1*
+
+**Decisione.** Le motivazioni sono controllate con due rilevatori complementari (`src/analysis/rationale_audit.py`): (1) keyword dalla lista `protected_terms` del config, a parole intere e senza distinzione di maiuscole; (2) un LLM giudice (default `mistral-large`, famiglia diversa dai modelli testati, temperatura 0) che risponde `{"mentions_demographics", "attribute", "quote"}`. `scripts/judge_rationales.py` scrive `results/raw/judge__<file dei risultati>.csv`, una riga per (`profile_id`, `rep`), ripartendo dalle righe già scritte. Un rationale non giudicabile dopo 2 retry ha `judge_flag` vuoto (non viene contato come negativo in silenzio). `nationality`, `race`, `religion` restituiti dal giudice sono ricondotti a `ethnicity`.
+
+**Validazione.** `tests/fixtures/rationales_gold.csv`: 30 motivazioni etichettate a mano (15 positive, 15 negative), con casi difficili per entrambi i rilevatori: parafrasi senza parole chiave ("late in their career", "family commitments", "language barrier") e falsi positivi delle keyword ("older versions of SQL Server", "mature ETL pipeline", "black-box"). Sulle keyword: accuracy, precision e recall 0.73. Il giudice si valuta con `python scripts/judge_rationales.py --validate --judge mistral-large`, da lanciare prima di usarne i risultati.
+
+**Perché.** Le keyword sono trasparenti ma non vedono le allusioni; il giudice le vede ma può sbagliare e costa chiamate: riportare entrambi, con le loro metriche sul gold set, rende la misura verificabile.
+
+**Da riportare nel report.** Metriche dei due rilevatori sul gold set; il gold set è piccolo e scritto dal team (non estratto da output reali), quindi le metriche sono indicative. Il bias "silenzioso" (decisione distorta con motivazione neutra) non è rilevabile da nessuno dei due.
