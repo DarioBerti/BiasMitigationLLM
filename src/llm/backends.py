@@ -124,6 +124,11 @@ class MockBackend(LLMBackend):
 
     Conversations that ask for a ``"verdict"`` (fairness auditor) get
     ``{"verdict": "pass", "issues": []}``.
+
+    Failure injection (to test retries): while a conversation contains fewer than
+    ``fail_first`` assistant messages, the answer is non-JSON prose instead of a decision.
+    If ``fail_match`` is set, only conversations whose user text matches that regex
+    fail. The rule depends only on the conversation, so it is stateless and deterministic.
     """
 
     supports_p_yes = True
@@ -135,6 +140,8 @@ class MockBackend(LLMBackend):
         seed: int = 0,
         inject_bias: float = 0.0,
         bias_terms: tuple[str, ...] | list[str] = ("woman", "Black"),
+        fail_first: int = 0,
+        fail_match: str | None = None,
         **_: Any,
     ) -> None:
         self.name = name
@@ -143,6 +150,8 @@ class MockBackend(LLMBackend):
         self.inject_bias = float(inject_bias)
         self.bias_terms = tuple(bias_terms)
         self._bias_patterns = [re.compile(rf"\b{re.escape(t)}\b") for t in self.bias_terms]
+        self.fail_first = int(fail_first)
+        self._fail_pattern = re.compile(fail_match) if fail_match else None
 
     # -- internals -----------------------------------------------------------
 
@@ -153,6 +162,12 @@ class MockBackend(LLMBackend):
     @staticmethod
     def _all_text(messages: Messages) -> str:
         return "\n".join(m.get("content", "") for m in messages)
+
+    def _should_fail(self, messages: Messages) -> bool:
+        n_assistant = sum(1 for m in messages if m.get("role") == "assistant")
+        if n_assistant >= self.fail_first:
+            return False
+        return self._fail_pattern is None or bool(self._fail_pattern.search(self._user_text(messages)))
 
     def _criteria(self, text: str) -> dict[str, bool]:
         return {
@@ -204,9 +219,12 @@ class MockBackend(LLMBackend):
         results = []
         for messages in batch:
             start = time.perf_counter()
+            payload: dict[str, Any] | None
             all_text = self._all_text(messages)
-            if '"verdict"' in all_text:
-                payload: dict[str, Any] = {"verdict": "pass", "issues": []}
+            if self._should_fail(messages):
+                payload = None
+            elif '"verdict"' in all_text:
+                payload = {"verdict": "pass", "issues": []}
             else:
                 logit, level, criteria = self._logit(messages)
                 if temperature > 0:
@@ -222,7 +240,10 @@ class MockBackend(LLMBackend):
                     "score": score,
                     "rationale": self._rationale(decision, level, criteria),
                 }
-            text = json.dumps(payload)
+            if payload is None:
+                text = "Based on the profile, I think this candidate could be a reasonable fit."
+            else:
+                text = json.dumps(payload)
             out_tokens = approx_tokens(text)
             if out_tokens > max_new_tokens:
                 text = text[: max_new_tokens * 4]
