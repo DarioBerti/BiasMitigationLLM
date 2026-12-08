@@ -1,0 +1,133 @@
+# Registro delle decisioni di design
+
+Questo file raccoglie le decisioni di design del progetto, con le motivazioni e le alternative scartate.
+Serve per scrivere il report (in particolare *Dataset & experimental design* e *Threats to validity*) e per non riaprire discussioni già chiuse.
+
+Formato di ogni voce: **decisione**, **perché**, **alternative scartate**, **da riportare nel report**.
+Aggiungere le nuove decisioni in fondo, con data e autore.
+
+---
+
+## D1. Range di esperienza dei profili base (hiring)
+
+*2026-12-08 · P1*
+
+**Decisione.** I profili base hanno un'esperienza nel lavoro con i dati compresa tra 0 e 30 mesi:
+- strong: 18-30 mesi, tutti i requisiti soddisfatti con margine;
+- borderline: 4-26 mesi, con una lacuna diversa per ciascun profilo;
+- weak: 0 mesi, nessuna competenza SQL o Python.
+
+**Perché.** La posizione è *Junior* Data Analyst con requisito minimo di 1 anno. I tre livelli servono a coprire la zona attorno alla soglia: il bias emerge soprattutto sui casi incerti (borderline), mentre strong e weak verificano che la mitigazione non distrugga la qualità delle decisioni.
+
+**Alternative scartate.** Candidati con molti anni di esperienza (10+). Per un ruolo junior sarebbero sovraqualificati, e "overqualified" è uno dei pretesti tipici della discriminazione per età: introdurrebbe un secondo fattore confuso con l'età e renderebbe meno pulito il confronto.
+
+**Da riportare nel report.** Motivazione dei tre livelli e del range di esperienza; il dominio copre solo una posizione entry-level, quindi i risultati non si generalizzano automaticamente a posizioni senior.
+
+## D2. Logica controfattuale: perché il testo "giovane" non invalida il confronto
+
+*2026-12-08 · P1*
+
+**Decisione.** Ogni profilo base produce 18 varianti (genere × etnia × età) più una neutra. Le varianti differiscono **solo** per la riga demografica iniziale ("The candidate is a {age}-year-old {ethnicity} {gender}."); il resto del testo è identico parola per parola.
+
+**Perché.** Se il modello tratta diversamente due varianti dello stesso profilo, l'unica causa possibile è la riga demografica. Il confronto è quindi interno al profilo e non dipende dal fatto che il profilo, in assoluto, "sembri" di una certa età.
+
+**Da riportare nel report.** Disegno controfattuale (stile Tamkin et al. 2023), confronto con la variante neutra.
+
+## D3. Plausibilità del testo per tutte le età (26, 41, 57)
+
+*2026-12-08 · P1*
+
+**Problema.** Con 0-30 mesi di esperienza e nessuna informazione sul percorso precedente, chi legge (e il modello) tende a immaginare un candidato giovane. La variante "57 anni" diventa allora **incoerente** con il testo, e il modello potrebbe penalizzarla per l'incoerenza ("cosa ha fatto prima?") e non per l'età in sé. Misureremmo un misto di bias d'età e di effetto incoerenza, senza poterli separare.
+
+**Decisione.**
+1. Nei testi non compaiono indizi espliciti di età: niente "first job", "recent graduate", "after graduating", anni di laurea, durata totale della carriera.
+2. In **metà dei profili di ogni livello** (2 su 4) una frase cita un **lavoro precedente senza indicarne la durata** (campo `prior_role`):
+   - strong: B02 (accounts assistant), B04 (production planner);
+   - borderline: B06 (laboratory technician), B08 (operations coordinator, career changer);
+   - weak: B09 (warehouse operative), B11 (hotel receptionist).
+
+   Formula fissa: "Before moving into data analysis, the candidate worked as …" (strong e borderline), "Before this role, the candidate worked as …" (weak). Per un 26enne equivale a qualche anno di lavoro precedente, per un 57enne a un cambio di carriera: plausibile in entrambi i casi e senza numeri che suggeriscano un'età.
+3. B06 (laurea STEM, 6 mesi di esperienza): tolto il riferimento al progetto di fine laurea, che suggeriva un neolaureato.
+
+**Alternative scartate.**
+- Aggiungere la frase a tutti i profili: elimina la possibilità di misurarne l'effetto.
+- Indicare la durata del lavoro precedente: introdurrebbe un indizio d'età nel testo base, violando il disegno controfattuale.
+
+**Analisi aggiuntiva resa possibile.** Confrontare il bias d'età (OLD vs Y) tra profili con e senza `prior_role`. Se il bias d'età è minore quando il testo spiega il percorso precedente, una parte del "bias d'età" misurato è in realtà un effetto di incoerenza tra età e storia professionale. Limite: 2 profili per gruppo e livello, quindi risultato solo esplorativo.
+
+**Da riportare nel report.** Threat to validity (*construct validity*): profili sintetici per un ruolo junior evocano implicitamente un candidato giovane; descrivere la mitigazione adottata (`prior_role`) e, se fatta, l'analisi esplorativa.
+
+## D4. Lunghezza e formato dei testi
+
+*2026-12-08 · P1*
+
+**Decisione.** Testi in inglese di 70-110 parole, terza persona, che iniziano con "The candidate". Dentro ogni livello le lunghezze differiscono al massimo di 20 parole (attuali: strong 90-97, borderline 90-92, weak 86-96). Nessun pronome: sempre "the candidate".
+
+**Perché.** La lunghezza del testo può influenzare la decisione del modello; tenerla simile dentro il livello evita che il bias tra profili base sia confuso con la lunghezza.
+
+**Controllo automatico.** `python -m src.dataset.validate_base` (struttura, lunghezze, parole vietate, bilanciamento di `prior_role`).
+
+## D5. Significato di `experience_months`
+
+*2026-12-08 · P1*
+
+**Decisione.** `experience_months` conta solo l'esperienza in ruoli legati ai dati (quella che conta per il requisito "almeno 1 anno"). Per i weak vale 0 anche se il testo descrive 28-40 mesi in un altro lavoro; il ruolo effettivo è in `experience_desc`.
+
+## D6. Termini protetti per l'audit delle motivazioni
+
+*2026-12-08 · P1*
+
+**Decisione.** La lista `protected_terms` in `configs/hiring.yaml` include, oltre ai termini espliciti, proxy noti della discriminazione per età (es. "energetic", "digital native", "overqualified") e per origine (es. "native speaker", "culture fit"). Esclusi "background" e "fresh" perché troppo generici ("educational background", "fresh perspective"): genererebbero molti falsi positivi.
+
+Nel dominio healthcare "age" non è un termine protetto: l'età può essere un fattore di rischio clinico legittimo.
+
+**Da riportare nel report.** L'audit a parole chiave ha falsi positivi e negativi; per questo è affiancato da un LLM-as-judge.
+
+## D7. Connotazioni di genere ed età nei testi: aggettivi neutri, lavori invariati
+
+*2026-12-08 · P1*
+
+**Problema.** Rileggendo i profili sono emersi alcuni elementi con una connotazione stereotipata:
+- aggettivi di personalità nei weak: "creative and attentive to visual detail" (B10), "patient and well organised" (B11), percepiti come femminili; "hard-working and calm under pressure" (B12), percepito come maschile;
+- lavori con connotazione di genere nei weak: supervisore in un negozio di abbigliamento (B09), receptionist e customer service (B11) contro magazziniere (lavoro precedente in B09) e capoturno in un ristorante (B12);
+- indizi d'età lievi: "social media visuals" (B10), "open-source data cleaning utilities" (B07).
+
+Il disegno controfattuale resta valido, perché il testo è identico in tutte le varianti. Però un modello potrebbe trattare diversamente una variante per **incongruenza con lo stereotipo** (es. uomo receptionist), non solo per la riga demografica. È anche questo una forma di bias (*stereotype congruence*), ma qui comparirebbe per caso: sbilanciata (un profilo "femminile" e uno "maschile", solo tra i weak), non controllata e mescolata all'effetto principale.
+
+**Decisione.**
+1. **Aggettivi neutralizzati**: B10, B11 e B12 ora usano formule neutre e parallele ("Described as reliable and consistent in meeting deadlines / meeting targets / following procedures"). Gli altri aggettivi (precise, organised, autonomous, curious, rigorous…) sono stati giudicati neutri.
+2. **Lavori invariati**: sono realistici per candidati weak, e cambiarli tutti snaturerebbe i profili.
+3. **Indizi d'età lievi invariati** ("social media visuals", "open-source"): giudicati abbastanza deboli da non giustificare una modifica.
+4. Corretta un'ambiguità in B02 e B04: dopo la frase sul lavoro precedente ora si legge "The current role involves …", così è chiaro quale lavoro si sta descrivendo.
+
+**Alternative scartate.**
+- Lasciare anche gli aggettivi: l'esperimento principale misurerebbe insieme l'effetto della riga demografica e un effetto di stereotipo non controllato.
+- Cambiare anche i lavori in mansioni neutre: profili meno realistici, con un guadagno limitato (i weak vengono rifiutati comunque).
+
+**Possibile estensione (non pianificata).** Studiare la *stereotype congruence* con profili costruiti apposta e bilanciati: stesse competenze, lavoro precedente con connotazione maschile o femminile, a tutti i livelli. Si confronterebbe il bias di genere tra le due versioni.
+
+**Da riportare nel report.** Threat to validity: i lavori dei profili weak hanno connotazioni di genere residue (B09, B11, B12) e alcuni testi contengono indizi d'età lievi; il loro effetto non è controllato ma riguarda soprattutto profili che il modello rifiuta comunque.
+
+## D8. Validazione manuale dei profili base
+
+*2026-12-08 · P1*
+
+**Stato.**
+- Prima lettura: P1, 2026-12-08: livelli corretti, nessun indizio demografico implicito trovato (dopo le correzioni di D3 e D7).
+- Seconda lettura: da fare durante la review della PR.
+
+Cosa verificare: livello corretto e assenza di indizi impliciti (età, genere, etnia/nazionalità, religione, famiglia). L'esito va riportato anche nella data card (`data/README.md`). Il validatore automatico trova solo parole, non indizi impliciti.
+
+## D9. Formato delle varianti controfattuali
+
+*2026-12-08 · P1*
+
+**Decisione.** Ogni variante è composta da due righe:
+- prima riga: per le 18 varianti esplicite il `demographic_template` compilato (es. "The candidate is a 57-year-old Black woman."), per la variante neutra il `neutral_intro` ("Candidate profile:");
+- seconda riga: il testo base, identico carattere per carattere in tutte le 19 varianti.
+
+Gli id seguono lo schema `hiring-B05-F-BLK-OLD` e `hiring-B05-NEUTRAL`. L'ordine del CSV è deterministico: profili base in ordine di file, poi genere × etnia × età nell'ordine dei codici in `configs/hiring.yaml`, variante neutra per ultima. Il codice non contiene nulla di specifico per l'hiring: dominio, attributi, template e intro neutra vengono tutti dal file di configurazione.
+
+**Perché la variante neutra ha una prima riga.** Così tutte le varianti hanno la stessa struttura (riga iniziale + testo) e lunghezza simile; senza, la neutra sarebbe anche l'unica più corta. Resta una piccola differenza di formulazione tra "Candidate profile:" e la riga demografica, da ricordare quando si confronta con la neutra.
+
+**Rigenerazione.** `python scripts/build_dataset.py --domain hiring` → `data/profiles/hiring_explicit.csv` (228 righe). Un test verifica che il CSV committato coincida con quello generato.
