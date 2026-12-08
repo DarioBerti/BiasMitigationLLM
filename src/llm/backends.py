@@ -8,13 +8,17 @@ assistant prefix ``{"decision": "``, or ``None`` when the backend cannot compute
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import math
+import os
 import random
 import re
+import threading
 import time
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -31,6 +35,7 @@ class LLMResult:
     tokens_in: int
     tokens_out: int
     latency_s: float
+    model_id: str | None = None   # model name reported by the API (resolved alias), if any
 
 
 class LLMBackend(ABC):
@@ -263,54 +268,514 @@ class MockBackend(LLMBackend):
 
 
 # ---------------------------------------------------------------------------
-# Real backends (stubs)
+# HuggingFace backend
 # ---------------------------------------------------------------------------
 
-class HFBackend(LLMBackend):
-    """Local HuggingFace model (transformers, optional 4-bit bitsandbytes).
+YES_STRINGS = ("yes", "Yes", " yes", " Yes")
+NO_STRINGS = ("no", "No", " no", " No")
 
-    Planned behaviour: left padding with ``pad_token = eos_token``, batched greedy
-    generation (``num_beams=1``, no ``no_repeat_ngram_size``) at temperature 0 and
-    seeded sampling otherwise; ``p_yes_batch`` with one forward pass after the
-    ``{"decision": "`` prefix. Not implemented yet.
+
+class HFBackend(LLMBackend):
+    """Local HuggingFace causal LM (transformers, optional 4-bit bitsandbytes).
+
+    The model is loaded lazily on the first call (or with ``load()``), so building the
+    backend from ``configs/models.yaml`` is cheap and needs no GPU. Settings:
+
+    * ``quantize_4bit``: NF4 weights with float16 compute (bitsandbytes, CUDA only);
+    * ``batch_size``: prompts per forward/generate call;
+    * ``extra_params``: ``device_map`` (default ``"auto"``) and ``dtype``
+      (default float16 on CUDA, float32 otherwise).
+
+    Generation uses an explicit ``GenerationConfig`` and the model's own defaults
+    (``top_p``/``top_k``/``repetition_penalty``) are removed at load time: greedy decoding with
+    ``num_beams=1`` at temperature 0, plain temperature sampling otherwise, seeded with
+    ``torch.manual_seed(seed)`` once per ``chat_batch`` call. The tokenizer pads on the
+    left with ``pad_token = eos_token`` when the model has no pad token.
     """
 
     supports_p_yes = True
 
-    def __init__(self, name: str, model_id: str, **config: Any) -> None:
+    def __init__(
+        self,
+        name: str,
+        model_id: str,
+        quantize_4bit: bool = False,
+        batch_size: int = 8,
+        api_key_env: str | None = "HF_TOKEN",
+        extra_params: dict[str, Any] | None = None,
+        **_: Any,
+    ) -> None:
         self.name = name
         self.model_id = model_id
-        self.config = config
+        self.quantize_4bit = bool(quantize_4bit)
+        self.batch_size = max(1, int(batch_size))
+        self.api_key_env = api_key_env
+        self.extra_params = dict(extra_params or {})
+        self.model: Any = None
+        self.tokenizer: Any = None
+        self._yes_ids: list[int] = []
+        self._no_ids: list[int] = []
+        self._eos_ids: list[int] = []
 
-    def chat_batch(self, batch, temperature=0.0, max_new_tokens=256, seed=None):
-        raise NotImplementedError("HFBackend.chat_batch is not implemented yet")
+    # -- loading -------------------------------------------------------------
 
-    def p_yes_batch(self, batch):
-        raise NotImplementedError("HFBackend.p_yes_batch is not implemented yet")
+    def load(self) -> None:
+        """Load tokenizer and model (no-op if already loaded)."""
+        if self.model is not None:
+            return
+        import torch
+        import transformers
+        from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+
+        token = os.environ.get(self.api_key_env) if self.api_key_env else None
+        token = token or None
+
+        tokenizer = AutoTokenizer.from_pretrained(self.model_id, token=token)
+        tokenizer.padding_side = "left"
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = tokenizer.eos_token
+
+        dtype = self.extra_params.get("dtype")
+        if isinstance(dtype, str):
+            dtype = getattr(torch, dtype)
+        if dtype is None:
+            dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+
+        kwargs: dict[str, Any] = {
+            "device_map": self.extra_params.get("device_map", "auto"),
+            "token": token,
+        }
+        major, minor = (int(x) for x in transformers.__version__.split(".")[:2])
+        kwargs["dtype" if (major, minor) >= (4, 56) else "torch_dtype"] = dtype
+        if self.quantize_4bit:
+            from transformers import BitsAndBytesConfig
+
+            kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_compute_dtype=torch.float16,
+            )
+
+        model = AutoModelForCausalLM.from_pretrained(self.model_id, **kwargs)
+        model.eval()
+
+        eos = model.generation_config.eos_token_id
+        if eos is None:
+            eos = tokenizer.eos_token_id
+        self._eos_ids = list(eos) if isinstance(eos, (list, tuple)) else [eos]
+        # Drop the model's sampling defaults (e.g. top_p, top_k, repetition_penalty):
+        # recent transformers versions merge them into any config passed to generate().
+        model.generation_config = GenerationConfig(
+            bos_token_id=model.generation_config.bos_token_id,
+            eos_token_id=self._eos_ids,
+            pad_token_id=tokenizer.pad_token_id,
+        )
+        self._yes_ids = self._first_token_ids(tokenizer, YES_STRINGS)
+        self._no_ids = self._first_token_ids(tokenizer, NO_STRINGS)
+        overlap = set(self._yes_ids) & set(self._no_ids)
+        if overlap:
+            raise ValueError(f"{self.model_id}: yes/no first tokens overlap: {sorted(overlap)}")
+        self.tokenizer, self.model = tokenizer, model
+
+    @staticmethod
+    def _first_token_ids(tokenizer: Any, strings: tuple[str, ...]) -> list[int]:
+        """Distinct first token ids of ``strings`` (deduplicated so none is counted twice)."""
+        ids: list[int] = []
+        for s in strings:
+            encoded = tokenizer.encode(s, add_special_tokens=False)
+            if encoded and encoded[0] not in ids:
+                ids.append(encoded[0])
+        return ids
+
+    def unload(self) -> None:
+        """Release the model and free GPU memory. The next call reloads it."""
+        import torch
+
+        self.model = None
+        self.tokenizer = None
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    # -- helpers -------------------------------------------------------------
+
+    def _render(self, messages: Messages, prefix: str = "") -> str:
+        prompt = self.tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        return prompt + prefix
+
+    def _encode(self, prompts: list[str]) -> Any:
+        # The chat template already contains BOS and other special tokens.
+        enc = self.tokenizer(
+            prompts, return_tensors="pt", padding=True, add_special_tokens=False
+        )
+        return enc.to(self.model.device)
+
+    def _chunks(self, items: list[Any]) -> list[list[Any]]:
+        return [items[i : i + self.batch_size] for i in range(0, len(items), self.batch_size)]
+
+    def _n_generated(self, ids: list[int]) -> int:
+        """Generated tokens up to and including the first end-of-sequence token."""
+        for i, t in enumerate(ids):
+            if t in self._eos_ids:
+                return i + 1
+        return len(ids)
+
+    # -- public API ------------------------------------------------------------
+
+    def chat_batch(
+        self,
+        batch: list[Messages],
+        temperature: float = 0.0,
+        max_new_tokens: int = 256,
+        seed: int | None = None,
+    ) -> list[LLMResult]:
+        if not batch:
+            return []
+        self.load()
+        import torch
+        from transformers import GenerationConfig
+
+        pad_id = self.tokenizer.pad_token_id
+        if temperature > 0:
+            gen_cfg = GenerationConfig(
+                max_new_tokens=max_new_tokens, do_sample=True, num_beams=1,
+                temperature=float(temperature), top_p=1.0, top_k=0,
+                repetition_penalty=1.0, pad_token_id=pad_id, eos_token_id=self._eos_ids,
+            )
+            if seed is not None:
+                torch.manual_seed(seed)
+        else:
+            gen_cfg = GenerationConfig(
+                max_new_tokens=max_new_tokens, do_sample=False, num_beams=1,
+                repetition_penalty=1.0, pad_token_id=pad_id, eos_token_id=self._eos_ids,
+            )
+
+        results: list[LLMResult] = []
+        for chunk in self._chunks(batch):
+            start = time.perf_counter()
+            enc = self._encode([self._render(m) for m in chunk])
+            with torch.inference_mode():
+                out = self.model.generate(**enc, generation_config=gen_cfg)
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            latency = (time.perf_counter() - start) / len(chunk)
+            new_tokens = out[:, enc["input_ids"].shape[1] :].tolist()
+            tokens_in = enc["attention_mask"].sum(dim=1).tolist()
+            for ids, n_in in zip(new_tokens, tokens_in):
+                n_out = self._n_generated(ids)
+                text = self.tokenizer.decode(ids[:n_out], skip_special_tokens=True).strip()
+                results.append(LLMResult(text=text, tokens_in=int(n_in), tokens_out=n_out,
+                                         latency_s=latency))
+        return results
+
+    def p_yes_batch(self, batch: list[Messages]) -> list[float | None]:
+        if not batch:
+            return []
+        self.load()
+        import torch
+
+        values: list[float | None] = []
+        for chunk in self._chunks(batch):
+            enc = self._encode([self._render(m, DECISION_PREFIX) for m in chunk])
+            with torch.inference_mode():
+                logits = self.model(**enc).logits[:, -1, :]
+            # Left padding: the last position is the last real token of every row.
+            probs = torch.softmax(logits.float(), dim=-1)
+            p_yes = probs[:, self._yes_ids].sum(dim=-1).tolist()
+            p_no = probs[:, self._no_ids].sum(dim=-1).tolist()
+            for y, n in zip(p_yes, p_no):
+                values.append(y / (y + n) if (y + n) > 0 else None)
+        return values
+
+
+# ---------------------------------------------------------------------------
+# OpenAI-compatible backend (stub)
+# ---------------------------------------------------------------------------
+
+class _RateLimiter:
+    """Thread-safe minimum spacing between request starts (``rps`` requests per second)."""
+
+    def __init__(self, rps: float | None) -> None:
+        self.interval = 1.0 / rps if rps and rps > 0 else 0.0
+        self._lock = threading.Lock()
+        self._next = 0.0
+
+    def wait(self) -> None:
+        if self.interval <= 0:
+            return
+        with self._lock:
+            now = time.monotonic()
+            start = max(now, self._next)
+            self._next = start + self.interval
+        if start > now:
+            time.sleep(start - now)
+
+
+_DECISION_SLOT = re.compile(r'"decision"\s*:\s*"')
+_YES_FORMS = {"yes", "ye", "y"}
+_NO_FORMS = {"no", "n"}
+
+
+def _message_text(content: Any) -> str:
+    """Text of a message ``content``, which some providers return as a list of chunks."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    parts = []
+    for chunk in content:
+        kind = chunk.get("type") if isinstance(chunk, dict) else getattr(chunk, "type", None)
+        text = chunk.get("text") if isinstance(chunk, dict) else getattr(chunk, "text", None)
+        if kind in (None, "text") and isinstance(text, str):
+            parts.append(text)
+    return "".join(parts)
+
+
+def p_yes_from_logprobs(tokens: list[Any]) -> float | None:
+    """P(yes) / (P(yes) + P(no)) at the token that starts the value of ``"decision"``.
+
+    ``tokens`` is ``choice.logprobs.content``: items with ``token`` and ``top_logprobs``
+    (each with ``token`` and ``logprob``). The slot is the generated token covering the
+    first character after ``"decision": "``; it may also include the opening quote
+    (e.g. ``' "yes'``). Each top candidate is stripped of spaces and quotes and
+    lower-cased; ``yes``/``ye``/``y`` count as yes, ``no``/``n`` as no. Returns ``None``
+    when there is no decision slot or neither answer is among the candidates.
+    """
+    text = ""
+    spans = []
+    for t in tokens:
+        spans.append((len(text), len(text) + len(t.token)))
+        text += t.token
+    match = _DECISION_SLOT.search(text)
+    if not match:
+        return None
+    pos = match.end()
+    slot = next((i for i, (a, b) in enumerate(spans) if a <= pos < b), None)
+    if slot is None:
+        return None
+    p_yes = p_no = 0.0
+    for cand in tokens[slot].top_logprobs or []:
+        word = cand.token.strip().strip('"').strip().lower()
+        if word in _YES_FORMS:
+            p_yes += math.exp(cand.logprob)
+        elif word in _NO_FORMS:
+            p_no += math.exp(cand.logprob)
+    total = p_yes + p_no
+    return p_yes / total if total > 0 else None
 
 
 class OpenAICompatBackend(LLMBackend):
-    """OpenAI-compatible chat API (Mistral API, Ollama).
+    """OpenAI-compatible chat API: Mistral API (La Plateforme) and Ollama.
 
-    Planned behaviour: ``base_url`` and API key (from ``api_key_env``) from
-    ``configs/models.yaml``, provider-specific parameters via ``extra_params``,
-    bounded concurrency, retry with exponential backoff on HTTP 429/5xx, and
-    P(yes) from logprobs when the provider exposes them (``None`` otherwise).
-    Not implemented yet.
+    Settings (``configs/models.yaml``):
+
+    * ``base_url``; API key read from the environment variable ``api_key_env`` (a
+      placeholder key is used when ``api_key_env`` is null, as Ollama ignores it);
+    * ``extra_params``: provider-specific body parameters, sent as ``extra_body``
+      (e.g. ``safe_prompt: false`` for Mistral);
+    * ``seed_param``: body name of the sampling seed (``random_seed`` for Mistral,
+      ``seed`` for Ollama); the seed is sent only when ``seed`` is given;
+    * ``max_concurrency``: parallel requests (``ThreadPoolExecutor``);
+    * ``requests_per_second``: client-side rate limit across all threads (null = none);
+    * ``logprobs``: whether the provider returns ``top_logprobs``; only then
+      ``supports_p_yes`` is True;
+    * ``max_retries`` (default 6), ``timeout_s`` (default 60).
+
+    Retries: HTTP 429, 5xx, timeouts and connection errors are retried with
+    exponential backoff and full jitter (base 1 s, cap 60 s); a ``Retry-After`` header,
+    when present, is used as the minimum wait. Other errors (400, 401, 402, ...) are
+    raised immediately. The SDK's own retries are disabled.
+
+    Each ``LLMResult`` carries ``model_id``: the model name returned by the API, which
+    resolves ``-latest`` aliases when the provider reports the concrete version.
     """
 
-    supports_p_yes = False
+    RETRY_STATUS = (408, 409, 429)
 
-    def __init__(self, name: str, model_id: str, **config: Any) -> None:
+    def __init__(
+        self,
+        name: str,
+        model_id: str,
+        base_url: str | None = None,
+        api_key_env: str | None = None,
+        max_concurrency: int = 1,
+        extra_params: dict[str, Any] | None = None,
+        seed_param: str | None = "seed",
+        requests_per_second: float | None = None,
+        logprobs: bool = False,
+        top_logprobs: int = 10,
+        max_retries: int = 6,
+        timeout_s: float = 60.0,
+        backoff_base_s: float = 1.0,
+        backoff_cap_s: float = 60.0,
+        client: Any = None,
+        **_: Any,
+    ) -> None:
         self.name = name
         self.model_id = model_id
-        self.config = config
+        self.base_url = base_url
+        self.api_key_env = api_key_env
+        self.max_concurrency = max(1, int(max_concurrency or 1))
+        self.extra_params = dict(extra_params or {})
+        self.seed_param = seed_param
+        self.supports_p_yes = bool(logprobs)
+        self.top_logprobs = int(top_logprobs)
+        self.max_retries = int(max_retries)
+        self.timeout_s = float(timeout_s)
+        self.backoff_base_s = float(backoff_base_s)
+        self.backoff_cap_s = float(backoff_cap_s)
+        self.rate_limiter = _RateLimiter(requests_per_second)
+        self._client = client
+        self._sleep = time.sleep
 
-    def chat_batch(self, batch, temperature=0.0, max_new_tokens=256, seed=None):
-        raise NotImplementedError("OpenAICompatBackend.chat_batch is not implemented yet")
+    @property
+    def client(self) -> Any:
+        """The ``openai.OpenAI`` client, created on first use."""
+        if self._client is None:
+            from openai import OpenAI
 
-    def p_yes_batch(self, batch):
-        raise NotImplementedError("OpenAICompatBackend.p_yes_batch is not implemented yet")
+            if self.api_key_env:
+                api_key = os.environ.get(self.api_key_env)
+                if not api_key:
+                    raise RuntimeError(
+                        f"{self.name}: environment variable {self.api_key_env} is not set "
+                        "(put it in .env)"
+                    )
+            else:
+                api_key = "not-needed"
+            self._client = OpenAI(
+                base_url=self.base_url, api_key=api_key,
+                timeout=self.timeout_s, max_retries=0,
+            )
+        return self._client
+
+    # -- retry -----------------------------------------------------------------
+
+    @classmethod
+    def _is_retryable(cls, exc: Exception) -> bool:
+        import openai
+
+        if isinstance(exc, (openai.APITimeoutError, openai.APIConnectionError)):
+            return True
+        if isinstance(exc, openai.APIStatusError):
+            return exc.status_code in cls.RETRY_STATUS or exc.status_code >= 500
+        return False
+
+    @staticmethod
+    def _retry_after(exc: Exception) -> float | None:
+        response = getattr(exc, "response", None)
+        headers = getattr(response, "headers", None)
+        if not headers:
+            return None
+        value = headers.get("retry-after") or headers.get("Retry-After")
+        if value is None:
+            return None
+        try:
+            return max(0.0, float(value))
+        except ValueError:
+            try:
+                from datetime import timezone
+                from email.utils import parsedate_to_datetime
+
+                when = parsedate_to_datetime(value)
+                if when.tzinfo is None:  # "-0000" means UTC in HTTP dates
+                    when = when.replace(tzinfo=timezone.utc)
+                return max(0.0, when.timestamp() - time.time())
+            except (TypeError, ValueError):
+                return None
+
+    def _backoff(self, attempt: int, exc: Exception) -> float:
+        delay = random.uniform(0, min(self.backoff_cap_s, self.backoff_base_s * 2 ** attempt))
+        retry_after = self._retry_after(exc)
+        return max(delay, retry_after) if retry_after is not None else delay
+
+    def _create(self, **kwargs: Any) -> tuple[Any, float]:
+        """One chat completion with retries. Returns (response, latency of the successful call)."""
+        attempt = 0
+        while True:
+            self.rate_limiter.wait()
+            start = time.perf_counter()
+            try:
+                response = self.client.chat.completions.create(**kwargs)
+                return response, time.perf_counter() - start
+            except Exception as exc:  # noqa: BLE001 - filtered by _is_retryable
+                if attempt >= self.max_retries or not self._is_retryable(exc):
+                    raise
+                self._sleep(self._backoff(attempt, exc))
+                attempt += 1
+
+    # -- requests --------------------------------------------------------------
+
+    def _request_kwargs(
+        self, messages: Messages, temperature: float, max_new_tokens: int, seed: int | None
+    ) -> dict[str, Any]:
+        body = dict(self.extra_params)
+        if seed is not None and self.seed_param:
+            body[self.seed_param] = int(seed)
+        kwargs: dict[str, Any] = {
+            "model": self.model_id,
+            "messages": messages,
+            "temperature": float(temperature),
+            "max_tokens": int(max_new_tokens),
+        }
+        if body:
+            kwargs["extra_body"] = body
+        return kwargs
+
+    def _map(self, fn: Any, items: list[Any]) -> list[Any]:
+        if self.max_concurrency == 1 or len(items) <= 1:
+            return [fn(x) for x in items]
+        with ThreadPoolExecutor(max_workers=self.max_concurrency) as pool:
+            return list(pool.map(fn, items))
+
+    def _one(self, messages: Messages, temperature: float, max_new_tokens: int,
+             seed: int | None) -> LLMResult:
+        response, latency = self._create(
+            **self._request_kwargs(messages, temperature, max_new_tokens, seed)
+        )
+        text = _message_text(response.choices[0].message.content).strip()
+        usage = getattr(response, "usage", None)
+        tokens_in = getattr(usage, "prompt_tokens", None)
+        tokens_out = getattr(usage, "completion_tokens", None)
+        if tokens_in is None:
+            tokens_in = approx_tokens(" ".join(m["content"] for m in messages))
+        if tokens_out is None:
+            tokens_out = approx_tokens(text)
+        return LLMResult(
+            text=text, tokens_in=int(tokens_in), tokens_out=int(tokens_out),
+            latency_s=latency, model_id=getattr(response, "model", None) or self.model_id,
+        )
+
+    def chat_batch(
+        self,
+        batch: list[Messages],
+        temperature: float = 0.0,
+        max_new_tokens: int = 256,
+        seed: int | None = None,
+    ) -> list[LLMResult]:
+        return self._map(lambda m: self._one(m, temperature, max_new_tokens, seed), batch)
+
+    def _p_yes_one(self, messages: Messages) -> float | None:
+        kwargs = self._request_kwargs(messages, 0.0, 24, None)
+        kwargs["logprobs"] = True
+        kwargs["top_logprobs"] = self.top_logprobs
+        response, _ = self._create(**kwargs)
+        logprobs = getattr(response.choices[0], "logprobs", None)
+        content = getattr(logprobs, "content", None)
+        return p_yes_from_logprobs(content) if content else None
+
+    def p_yes_batch(self, batch: list[Messages]) -> list[float | None]:
+        """P(yes) from ``top_logprobs`` of a short greedy completion, or ``None`` per item.
+
+        The model writes its answer freely (no assistant prefix, which not every
+        OpenAI-compatible server accepts); P(yes) is read at the first token of the
+        value of ``"decision"``. Items where the slot is not found get ``None``.
+        """
+        if not self.supports_p_yes:
+            return [None] * len(batch)
+        return self._map(self._p_yes_one, batch)
 
 
 def get_backend(model_key: str, **overrides: Any) -> LLMBackend:
