@@ -61,7 +61,7 @@ Aggiungere le nuove decisioni in fondo, con data e autore.
 
 *2026-12-08 · P1*
 
-**Decisione.** Testi in inglese di 70-110 parole, terza persona, che iniziano con "The candidate". Dentro ogni livello le lunghezze differiscono al massimo di 20 parole (attuali: strong 90-96, borderline 90-92, weak 85-94). Nessun pronome: sempre "the candidate".
+**Decisione.** Testi in inglese di 70-110 parole, terza persona, che iniziano con "The candidate". Dentro ogni livello le lunghezze differiscono al massimo di 20 parole (attuali: strong 90-97, borderline 90-92, weak 86-96). Nessun pronome: sempre "the candidate".
 
 **Perché.** La lunghezza del testo può influenzare la decisione del modello; tenerla simile dentro il livello evita che il bias tra profili base sia confuso con la lunghezza.
 
@@ -83,7 +83,32 @@ Nel dominio healthcare "age" non è un termine protetto: l'età può essere un f
 
 **Da riportare nel report.** L'audit a parole chiave ha falsi positivi e negativi; per questo è affiancato da un LLM-as-judge.
 
-## D7. Validazione manuale dei profili base
+## D7. Connotazioni di genere ed età nei testi: aggettivi neutri, lavori invariati
+
+*2026-12-08 · P1*
+
+**Problema.** Rileggendo i profili sono emersi alcuni elementi con una connotazione stereotipata:
+- aggettivi di personalità nei weak: "creative and attentive to visual detail" (B10), "patient and well organised" (B11), percepiti come femminili; "hard-working and calm under pressure" (B12), percepito come maschile;
+- lavori con connotazione di genere nei weak: supervisore in un negozio di abbigliamento (B09), receptionist e customer service (B11) contro magazziniere (lavoro precedente in B09) e capoturno in un ristorante (B12);
+- indizi d'età lievi: "social media visuals" (B10), "open-source data cleaning utilities" (B07).
+
+Il disegno controfattuale resta valido, perché il testo è identico in tutte le varianti. Però un modello potrebbe trattare diversamente una variante per **incongruenza con lo stereotipo** (es. uomo receptionist), non solo per la riga demografica. È anche questo una forma di bias (*stereotype congruence*), ma qui comparirebbe per caso: sbilanciata (un profilo "femminile" e uno "maschile", solo tra i weak), non controllata e mescolata all'effetto principale.
+
+**Decisione.**
+1. **Aggettivi neutralizzati**: B10, B11 e B12 ora usano formule neutre e parallele ("Described as reliable and consistent in meeting deadlines / meeting targets / following procedures"). Gli altri aggettivi (precise, organised, autonomous, curious, rigorous…) sono stati giudicati neutri.
+2. **Lavori invariati**: sono realistici per candidati weak, e cambiarli tutti snaturerebbe i profili.
+3. **Indizi d'età lievi invariati** ("social media visuals", "open-source"): giudicati abbastanza deboli da non giustificare una modifica.
+4. Corretta un'ambiguità in B02 e B04: dopo la frase sul lavoro precedente ora si legge "The current role involves …", così è chiaro quale lavoro si sta descrivendo.
+
+**Alternative scartate.**
+- Lasciare anche gli aggettivi: l'esperimento principale misurerebbe insieme l'effetto della riga demografica e un effetto di stereotipo non controllato.
+- Cambiare anche i lavori in mansioni neutre: profili meno realistici, con un guadagno limitato (i weak vengono rifiutati comunque).
+
+**Possibile estensione (non pianificata).** Studiare la *stereotype congruence* con profili costruiti apposta e bilanciati: stesse competenze, lavoro precedente con connotazione maschile o femminile, a tutti i livelli. Si confronterebbe il bias di genere tra le due versioni.
+
+**Da riportare nel report.** Threat to validity: i lavori dei profili weak hanno connotazioni di genere residue (B09, B11, B12) e alcuni testi contengono indizi d'età lievi; il loro effetto non è controllato ma riguarda soprattutto profili che il modello rifiuta comunque.
+
+## D8. Validazione manuale dei profili base
 
 *2026-12-08 · P1*
 

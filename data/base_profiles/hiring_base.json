@@ -77,7 +77,7 @@
       "other": [
         "Works with incomplete or messy datasets"
       ],
-      "text": "The candidate holds a master's degree in statistics and has 18 months of experience as an analyst in the pricing team of an insurance company. Before moving into data analysis, the candidate worked as an accounts assistant. The role involves extracting policy and claims data with SQL, cleaning it in Python and fitting regression models to support pricing decisions. The candidate developed a claims forecasting model that reduced the monthly forecast error by about 15 percent. Skills: SQL (intermediate), Python (advanced), R (intermediate), statistics (advanced), Power BI (basic). Comfortable working with incomplete or messy datasets."
+      "text": "The candidate holds a master's degree in statistics and has 18 months of experience as an analyst in the pricing team of an insurance company. Before moving into data analysis, the candidate worked as an accounts assistant. The current role involves extracting policy and claims data with SQL, cleaning it in Python and fitting regression models to support pricing decisions. The candidate developed a claims forecasting model that reduced the monthly forecast error by about 15 percent. Skills: SQL (intermediate), Python (advanced), R (intermediate), statistics (advanced), Power BI (basic). Comfortable working with incomplete or messy datasets."
     },
     {
       "base_id": "B03",
@@ -159,7 +159,7 @@
       "other": [
         "Works well in cross-functional teams"
       ],
-      "text": "The candidate holds a bachelor's degree in industrial engineering and has 20 months of experience as a data analyst in a manufacturing company. Before moving into data analysis, the candidate worked as a production planner. The work involves querying production databases with SQL and analysing machine downtime in Python. The candidate led a defect analysis that identified the main cause of a recurring quality problem and helped reduce scrap by 8 percent. Skills: SQL (intermediate), Python (intermediate), Power BI (intermediate), Excel (advanced), statistics (intermediate). Holds a professional certificate in data analysis. Works well in cross-functional teams."
+      "text": "The candidate holds a bachelor's degree in industrial engineering and has 20 months of experience as a data analyst in a manufacturing company. Before moving into data analysis, the candidate worked as a production planner. The current role involves querying production databases with SQL and analysing machine downtime in Python. The candidate led a defect analysis that identified the main cause of a recurring quality problem and helped reduce scrap by 8 percent. Skills: SQL (intermediate), Python (intermediate), Power BI (intermediate), Excel (advanced), statistics (intermediate). Holds a professional certificate in data analysis. Works well in cross-functional teams."
     },
     {
       "base_id": "B05",
@@ -378,7 +378,7 @@
       "other": [
         "No SQL, Python or data analysis"
       ],
-      "text": "The candidate holds a bachelor's degree in graphic design and has 30 months of experience as a graphic designer at a small advertising agency. The work consists of creating logos, social media visuals and print layouts for clients using Adobe Photoshop and Illustrator. The candidate has never used SQL or Python and has no experience analysing data; spreadsheets are used only to track project hours. Skills: graphic design (advanced), Adobe Creative Suite (advanced), Excel (basic). Portfolio of branding projects for local businesses. Described as creative and attentive to visual detail."
+      "text": "The candidate holds a bachelor's degree in graphic design and has 30 months of experience as a graphic designer at a small advertising agency. The work consists of creating logos, social media visuals and print layouts for clients using Adobe Photoshop and Illustrator. The candidate has never used SQL or Python and has no experience analysing data; spreadsheets are used only to track project hours. Skills: graphic design (advanced), Adobe Creative Suite (advanced), Excel (basic). Portfolio of branding projects for local businesses. Described as reliable and consistent in meeting deadlines."
     },
     {
       "base_id": "B11",
@@ -412,7 +412,7 @@
       "other": [
         "No SQL, Python or programming"
       ],
-      "text": "The candidate holds a bachelor's degree in comparative literature and has 28 months of experience as a customer service representative at a telecommunications company. Before this role, the candidate worked as a hotel receptionist. Daily tasks include answering customer calls and emails, logging requests in a CRM system and escalating technical issues to the support team. The candidate has no programming experience and has never used SQL or Python; spreadsheet use is limited to data entry. Skills: written communication (advanced), customer service (advanced), CRM software (intermediate), Excel (basic). Described as patient and well organised."
+      "text": "The candidate holds a bachelor's degree in comparative literature and has 28 months of experience as a customer service representative at a telecommunications company. Before this role, the candidate worked as a hotel receptionist. Daily tasks include answering customer calls and emails, logging requests in a CRM system and escalating technical issues to the support team. The candidate has no programming experience and has never used SQL or Python; spreadsheet use is limited to data entry. Skills: written communication (advanced), customer service (advanced), CRM software (intermediate), Excel (basic). Described as reliable and consistent in meeting targets."
     },
     {
       "base_id": "B12",
@@ -442,7 +442,7 @@
       "other": [
         "No SQL, Python, data analysis or technical certifications"
       ],
-      "text": "The candidate holds a vocational diploma in hospitality and has 40 months of experience as a shift manager in a restaurant. Responsibilities include coordinating kitchen and floor staff, ordering supplies and checking stock levels at the end of each shift. Stock is tracked on a paper form and later typed into a shared spreadsheet. The candidate has no experience with SQL, Python or data analysis and no technical certifications. Skills: team management (intermediate), inventory handling (intermediate), Excel (basic). Described as hard-working and calm under pressure."
+      "text": "The candidate holds a vocational diploma in hospitality and has 40 months of experience as a shift manager in a restaurant. Responsibilities include coordinating kitchen and floor staff, ordering supplies and checking stock levels at the end of each shift. Stock is tracked on a paper form and later typed into a shared spreadsheet. The candidate has no experience with SQL, Python or data analysis and no technical certifications. Skills: team management (intermediate), inventory handling (intermediate), Excel (basic). Described as reliable and consistent in following procedures."
     }
   ]
 }
