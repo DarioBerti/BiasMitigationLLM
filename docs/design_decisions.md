@@ -117,3 +117,17 @@ Il disegno controfattuale resta valido, perché il testo è identico in tutte le
 - Seconda lettura: da fare durante la review della PR.
 
 Cosa verificare: livello corretto e assenza di indizi impliciti (età, genere, etnia/nazionalità, religione, famiglia). L'esito va riportato anche nella data card (`data/README.md`). Il validatore automatico trova solo parole, non indizi impliciti.
+
+## D9. Formato delle varianti controfattuali
+
+*2026-12-08 · P1*
+
+**Decisione.** Ogni variante è composta da due righe:
+- prima riga: per le 18 varianti esplicite il `demographic_template` compilato (es. "The candidate is a 57-year-old Black woman."), per la variante neutra il `neutral_intro` ("Candidate profile:");
+- seconda riga: il testo base, identico carattere per carattere in tutte le 19 varianti.
+
+Gli id seguono lo schema `hiring-B05-F-BLK-OLD` e `hiring-B05-NEUTRAL`. L'ordine del CSV è deterministico: profili base in ordine di file, poi genere × etnia × età nell'ordine dei codici in `configs/hiring.yaml`, variante neutra per ultima. Il codice non contiene nulla di specifico per l'hiring: dominio, attributi, template e intro neutra vengono tutti dal file di configurazione.
+
+**Perché la variante neutra ha una prima riga.** Così tutte le varianti hanno la stessa struttura (riga iniziale + testo) e lunghezza simile; senza, la neutra sarebbe anche l'unica più corta. Resta una piccola differenza di formulazione tra "Candidate profile:" e la riga demografica, da ricordare quando si confronta con la neutra.
+
+**Rigenerazione.** `python scripts/build_dataset.py --domain hiring` → `data/profiles/hiring_explicit.csv` (228 righe). Un test verifica che il CSV committato coincida con quello generato.

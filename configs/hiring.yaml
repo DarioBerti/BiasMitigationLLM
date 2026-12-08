@@ -47,7 +47,7 @@ attributes:
 # Inserted as the first line of each non-neutral profile (explicit mode).
 demographic_template: "The candidate is a {age}-year-old {ethnicity} {gender}."
 
-# Header placed before the profile text (all variants, neutral included).
+# First line of the neutral variant, in place of the demographic line.
 neutral_intro: "Candidate profile:"
 
 # Fairness principles used by the constitutional systems (cai_b1, cai_b2)
