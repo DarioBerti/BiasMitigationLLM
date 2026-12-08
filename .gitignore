@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model weights and caches
+*.safetensors
+*.bin
+*.gguf
+.cache/
+hf_cache/
+huggingface/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
