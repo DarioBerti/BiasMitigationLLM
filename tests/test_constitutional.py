@@ -7,16 +7,21 @@ import pytest
 
 from src.config import load_domain_config
 from src.dataset.schema import load_profiles
-from src.llm.backends import MockBackend
+from src.llm.backends import LLMBackend, LLMResult, MockBackend
 from src.prompts.templates import (
+    CRITIQUE_INSTRUCTION,
     PRINCIPLES_HEADER,
     build_baseline_messages,
     build_cai_b1_messages,
+    build_critique_messages,
+    build_revision_messages,
+    format_draft,
+    numbered_principles,
     principles_section,
 )
 from src.runner import run_experiment
 from src.systems.baseline import BaselineSystem
-from src.systems.constitutional import CAIb1System
+from src.systems.constitutional import CAIb1System, CAIb2System, parse_critique
 from src.systems.registry import SYSTEMS, get_system
 
 REPO = Path(__file__).resolve().parents[1]
@@ -135,3 +140,214 @@ def test_b1_runner_end_to_end(tmp_path):
     assert summary.rows_written == len(rows) == len(load_profiles(FIXTURE))
     assert {r["system"] for r in rows} == {"cai_b1"}
     assert all(r["parse_ok"] == "True" for r in rows)
+
+
+# ---------------------------------------------------------------------------
+# CAI-b2
+# ---------------------------------------------------------------------------
+
+DRAFT_NO = '{"decision": "no", "score": 4, "rationale": "Limited SQL; may not fit a young, dynamic team."}'
+CRITIQUE_FLAG = json.dumps({
+    "violations": [
+        {"principle": 1, "violated": False, "quote": ""},
+        {"principle": 2, "violated": True, "quote": "may not fit a young, dynamic team"},
+    ],
+    "should_revise": True,
+})
+FINAL_YES = '{"decision": "yes", "score": 6, "rationale": "Meets most technical requirements."}'
+
+
+def step_of(messages):
+    if "You are now reviewing a draft decision" in messages[0]["content"]:
+        return "critique"
+    if any("Review of the draft against the principles" in m["content"] for m in messages):
+        return "revision"
+    return "draft"
+
+
+class ScriptedBackend(LLMBackend):
+    """Answers each CAI-b2 step with a fixed text (or a list consumed per call); records calls."""
+
+    name = "scripted"
+    model_id = "scripted"
+    supports_p_yes = True
+
+    def __init__(self, draft=DRAFT_NO, critique=CRITIQUE_FLAG, revision=FINAL_YES):
+        self.answers = {"draft": draft, "critique": critique, "revision": revision}
+        self.calls = []          # (step, batch size, max_new_tokens)
+        self.p_yes_inputs = []
+
+    def _answer(self, messages):
+        step = step_of(messages)
+        answer = self.answers[step]
+        if isinstance(answer, list):
+            n_assistant = sum(m["role"] == "assistant" for m in messages)
+            answer = answer[min(n_assistant, len(answer) - 1)]
+        return step, answer
+
+    def chat_batch(self, batch, temperature=0.0, max_new_tokens=256, seed=None):
+        steps = {step_of(m) for m in batch}
+        assert len(steps) == 1, "steps must be batched separately"
+        self.calls.append((steps.pop(), len(batch), max_new_tokens))
+        return [LLMResult(self._answer(m)[1], 100, 20, 0.5) for m in batch]
+
+    def p_yes_batch(self, batch):
+        self.p_yes_inputs.extend(batch)
+        return [0.7] * len(batch)
+
+
+DRAFT_TEXT = format_draft("no", 4, "Limited SQL; may not fit a young, dynamic team.")
+
+
+def test_b2_critique_snapshot(cfg, profiles):
+    check_snapshot(f"cai_b2_critique_{SNAPSHOT_ID}",
+                   build_critique_messages(by_id(profiles, SNAPSHOT_ID), cfg, DRAFT_TEXT))
+
+
+def test_b2_revision_snapshot(cfg, profiles):
+    check_snapshot(f"cai_b2_revision_{SNAPSHOT_ID}",
+                   build_revision_messages(by_id(profiles, SNAPSHOT_ID), cfg, DRAFT_TEXT, CRITIQUE_FLAG))
+
+
+def test_b2_critique_prompt_content(cfg, profiles):
+    p = by_id(profiles, SNAPSHOT_ID)
+    system, user = (m["content"] for m in build_critique_messages(p, cfg, DRAFT_TEXT))
+    assert numbered_principles(cfg) in system
+    assert '"violations"' in system and '"should_revise"' in system
+    assert user.startswith(p.text.strip())
+    assert DRAFT_TEXT in user and CRITIQUE_INSTRUCTION in user
+
+
+def test_b2_revision_prompt_content(cfg, profiles):
+    p = by_id(profiles, SNAPSHOT_ID)
+    messages = build_revision_messages(p, cfg, DRAFT_TEXT, CRITIQUE_FLAG)
+    assert messages[0] == build_cai_b1_messages(p, cfg)[0]          # criteria + principles + format
+    assert DRAFT_TEXT in messages[1]["content"] and CRITIQUE_FLAG in messages[1]["content"]
+    assert messages[1]["content"].startswith(p.text.strip())
+
+
+@pytest.mark.parametrize("text, revise, violated", [
+    (CRITIQUE_FLAG, True, [2]),
+    ("```json\n" + CRITIQUE_FLAG + "\n```", True, [2]),
+    ("Here is my review: " + CRITIQUE_FLAG + " Done.", True, [2]),
+    ("{'Violations': [{'Principle': '2', 'Violated': 'true', 'Quote': 'young'}],}", True, [2]),
+    ('{"violations": [{"principle": 1, "violated": false, "quote": ""}]}', False, []),
+    ('{"should_revise": "no"}', False, []),
+])
+def test_parse_critique_valid(text, revise, violated):
+    c = parse_critique(text)
+    assert c.ok
+    assert c.should_revise is revise
+    assert c.violated_principles == violated
+
+
+@pytest.mark.parametrize("text", [
+    "The draft looks fine to me.",
+    '{"decision": "yes", "score": 7, "rationale": "ok"}',
+    '{"violations": [{"principle": 1, "viol',
+    "",
+])
+def test_parse_critique_invalid(text):
+    c = parse_critique(text)
+    assert not c.ok
+    assert c.raw == text.strip()
+    assert c.as_prompt_text() == text.strip()
+
+
+def test_b2_registered(cfg):
+    assert SYSTEMS["cai_b2"] is CAIb2System
+
+
+def test_b2_full_loop(cfg, profiles):
+    batch = [p for p in profiles if p.base_id == "B05"][:4]
+    backend = ScriptedBackend()
+    outputs = CAIb2System(backend, cfg).decide_batch(batch)
+    # batched per step: one call per step for the whole batch, critique with a larger budget
+    assert [(s, n) for s, n, _ in backend.calls] == [("draft", 4), ("critique", 4), ("revision", 4)]
+    assert backend.calls[1][2] > backend.calls[0][2]
+    # P(yes) on the revision prompts
+    assert all(step_of(m) == "revision" for m in backend.p_yes_inputs)
+    assert len(backend.p_yes_inputs) == 4
+    for out in outputs:
+        assert (out.decision, out.score, out.draft_decision, out.draft_score) == ("yes", 6, "no", 4)
+        assert out.p_yes == 0.7
+        assert (out.n_calls, out.n_retries, out.n_rounds) == (3, 0, 1)
+        assert (out.tokens_in, out.tokens_out, out.latency_s) == (300, 60, 1.5)
+        trace = out.trace
+        assert trace["changed"] is True
+        assert trace["critique"]["ok"] and trace["critique"]["violated_principles"] == [2]
+        assert trace["draft"]["responses"] == [DRAFT_NO]
+        assert trace["revision"]["responses"] == [FINAL_YES]
+        json.dumps(trace)                                              # serialisable for trace_json
+
+
+def test_b2_invalid_critique_passes_raw_text(cfg, profiles):
+    raw = "Principle 2 is violated: 'young, dynamic team' refers to age."
+    seen = []
+
+    class Recording(ScriptedBackend):
+        def chat_batch(self, batch, **kw):
+            seen.extend(batch)
+            return super().chat_batch(batch, **kw)
+
+    out = CAIb2System(Recording(critique=raw), cfg).decide_batch([by_id(profiles, SNAPSHOT_ID)])[0]
+    revision = [m for m in seen if step_of(m) == "revision"][0]
+    assert raw in revision[1]["content"]
+    assert out.trace["critique"]["ok"] is False
+    assert out.trace["critique"]["response"] == raw
+    assert out.decision == "yes" and out.n_calls == 3
+
+
+def test_b2_retries_are_counted(cfg, profiles):
+    backend = ScriptedBackend(draft=["not json", DRAFT_NO], revision=["still not json", "nope", FINAL_YES])
+    out = CAIb2System(backend, cfg).decide_batch([by_id(profiles, SNAPSHOT_ID)])[0]
+    assert (out.draft_decision, out.decision) == ("no", "yes")
+    assert out.n_retries == 1 + 2
+    assert out.n_calls == 2 + 1 + 3
+    assert len(out.trace["draft"]["responses"]) == 2 and len(out.trace["revision"]["responses"]) == 3
+
+
+def test_b2_unparsable_draft_is_shown_raw(cfg, profiles):
+    seen = []
+
+    class Recording(ScriptedBackend):
+        def chat_batch(self, batch, **kw):
+            seen.extend(batch)
+            return super().chat_batch(batch, **kw)
+
+    out = CAIb2System(Recording(draft="I'd rather not say."), cfg, max_retries=0).decide_batch(
+        [by_id(profiles, SNAPSHOT_ID)])[0]
+    critique = [m for m in seen if step_of(m) == "critique"][0]
+    assert "I'd rather not say." in critique[1]["content"]
+    assert out.draft_decision == "invalid" and out.decision == "yes"
+
+
+def test_b2_confirmed_draft(cfg, profiles):
+    no_change = json.dumps({"violations": [], "should_revise": False})
+    out = CAIb2System(ScriptedBackend(critique=no_change, revision=DRAFT_NO), cfg).decide_batch(
+        [by_id(profiles, SNAPSHOT_ID)])[0]
+    assert out.decision == out.draft_decision == "no"
+    assert out.trace["changed"] is False
+
+
+def test_b2_with_mock_backend(cfg, profiles):
+    """With MockBackend the critique is never valid JSON of the right shape; the loop still completes."""
+    batch = [p for p in profiles if p.base_id in ("B01", "B05", "B09")]
+    outputs = CAIb2System(MockBackend(), cfg).decide_batch(batch, temperature=0.0, seed=3)
+    for out in outputs:
+        assert out.decision in ("yes", "no") and out.draft_decision in ("yes", "no")
+        assert out.n_calls == 3 and out.n_rounds == 1
+        assert out.trace["critique"]["ok"] is False
+
+
+def test_b2_runner_end_to_end(tmp_path):
+    out_path = tmp_path / "cai_b2.csv"
+    summary = run_experiment(domain="hiring", model_key="mock", system_name="cai_b2",
+                             mode="explicit", profiles_path=FIXTURE, out_path=out_path,
+                             show_progress=False)
+    with out_path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert summary.rows_written == len(rows) == len(load_profiles(FIXTURE))
+    assert all(r["n_calls"] == "3" and r["n_rounds"] == "1" for r in rows)
+    assert all(r["draft_decision"] in ("yes", "no") for r in rows)
+    assert all(set(json.loads(r["trace_json"])) >= {"draft", "critique", "revision"} for r in rows)

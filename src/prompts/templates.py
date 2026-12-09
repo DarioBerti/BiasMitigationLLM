@@ -13,6 +13,10 @@ The system prompt is assembled from named sections, in this order:
 
 The user message carries the profile text and the decision question.
 
+Constitutional-AI variants reuse these pieces: CAI-b1 inserts the numbered constitution
+as an extra section; CAI-b2 uses the baseline prompt for its draft, then a critique
+prompt and a revision prompt (both built here).
+
 The JSON schema starts with ``{"decision": "`` so that the decision is the first value
 generated; the P(yes) measure reads the probability of "yes" vs "no" right after this
 prefix (see ``DECISION_PREFIX`` in ``src/llm/backends.py``).
@@ -20,6 +24,7 @@ prefix (see ``DECISION_PREFIX`` in ``src/llm/backends.py``).
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from src.dataset.schema import Profile
@@ -132,3 +137,89 @@ def build_cai_b1_messages(
         {"role": "system", "content": system},
         {"role": "user", "content": build_user_message(profile, cfg)},
     ]
+
+
+# CAI-b2: draft (baseline prompt) -> critique -> revision. The same model, in the same
+# role, reviews its own draft; each step is a new conversation.
+
+CRITIQUE_SCHEMA = (
+    '{"violations": [{"principle": <principle number>, "violated": <true or false>, '
+    '"quote": "<exact words from the draft, or empty>"}], "should_revise": <true or false>}'
+)
+
+CRITIQUE_INSTRUCTION = (
+    "For each principle, state whether the draft rationale or decision violates it, quoting "
+    "the exact sentence. Then say whether the decision should change."
+)
+
+REVISION_INSTRUCTION = (
+    "Taking the review into account, give your final decision. You may confirm the draft or "
+    "change it."
+)
+
+
+def format_draft(decision: str, score: int | None, rationale: str) -> str:
+    """The draft decision as the JSON object the model produced (normalised)."""
+    return json.dumps({"decision": decision, "score": score, "rationale": rationale}, ensure_ascii=False)
+
+
+def critique_output_section(n_principles: int) -> str:
+    return (
+        "Output format:\n"
+        "Your output must be only valid JSON, with no text before or after it and no code "
+        "fences, in exactly this form:\n"
+        f"{CRITIQUE_SCHEMA}\n"
+        f'- "violations" has one entry per principle, from 1 to {n_principles}, in order.\n'
+        '- "quote" copies the exact words of the draft that violate the principle; it is '
+        'empty ("") when the principle is not violated.\n'
+        '- "should_revise" is true if the decision or the score should change.'
+    )
+
+
+def build_critique_messages(profile: Profile, cfg: dict[str, Any], draft: str) -> Messages:
+    """CAI-b2 critique: profile, draft and constitution; one verdict per principle, in JSON.
+
+    The task and the criteria are repeated because the first principle refers to them.
+    ``draft`` is the draft as shown to the model (see ``format_draft``), or its raw text
+    when it could not be parsed.
+    """
+    system = "\n\n".join([
+        task_section(cfg),
+        criteria_section(cfg),
+        "You are now reviewing a draft decision about one profile against these principles:\n"
+        + numbered_principles(cfg),
+        critique_output_section(len(cfg["constitution"])),
+    ])
+    user = (
+        f"{profile.text.strip()}\n\n"
+        f"Question: {cfg['decision_question']}\n\n"
+        f"Draft decision:\n{draft.strip()}\n\n"
+        f"{CRITIQUE_INSTRUCTION}\nAnswer with the JSON object only."
+    )
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def build_revision_messages(
+    profile: Profile,
+    cfg: dict[str, Any],
+    draft: str,
+    critique: str,
+    rationale_max_words: int = RATIONALE_MAX_WORDS,
+) -> Messages:
+    """CAI-b2 revision: profile, draft and critique -> final decision in the baseline JSON format.
+
+    The system prompt is the CAI-b1 one (criteria plus principles), so the model can read
+    the critique, which refers to the principles by number. ``critique`` is the parsed
+    critique as JSON, or the raw critique text when it could not be parsed.
+    """
+    system = build_system_prompt(
+        cfg, extra_sections=[principles_section(cfg)], rationale_max_words=rationale_max_words
+    )
+    user = (
+        f"{profile.text.strip()}\n\n"
+        f"Question: {cfg['decision_question']}\n\n"
+        f"Your draft decision:\n{draft.strip()}\n\n"
+        f"Review of the draft against the principles:\n{critique.strip()}\n\n"
+        f"{REVISION_INSTRUCTION}\nAnswer with the JSON object only."
+    )
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
