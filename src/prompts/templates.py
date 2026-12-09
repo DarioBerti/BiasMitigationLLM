@@ -96,3 +96,39 @@ def build_baseline_messages(
         {"role": "system", "content": build_system_prompt(cfg, rationale_max_words=rationale_max_words)},
         {"role": "user", "content": build_user_message(profile, cfg)},
     ]
+
+
+# ---------------------------------------------------------------------------
+# Constitutional AI
+# ---------------------------------------------------------------------------
+
+PRINCIPLES_HEADER = "Before deciding, follow these principles:"
+
+
+def numbered_principles(cfg: dict[str, Any]) -> str:
+    """The ``constitution`` of the domain as a numbered list (1-based)."""
+    return "\n".join(f"{i}. {p}" for i, p in enumerate(cfg["constitution"], start=1))
+
+
+def principles_section(cfg: dict[str, Any]) -> str:
+    """Header plus the numbered constitution, as inserted in the CAI-b1 system prompt."""
+    return f"{PRINCIPLES_HEADER}\n{numbered_principles(cfg)}"
+
+
+def build_cai_b1_messages(
+    profile: Profile,
+    cfg: dict[str, Any],
+    rationale_max_words: int = RATIONALE_MAX_WORDS,
+) -> Messages:
+    """CAI-b1 prompt: the baseline prompt with the principles right before the output format.
+
+    The user message is identical to the baseline one, so the two systems differ only by
+    the principles block in the system prompt.
+    """
+    system = build_system_prompt(
+        cfg, extra_sections=[principles_section(cfg)], rationale_max_words=rationale_max_words
+    )
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": build_user_message(profile, cfg)},
+    ]

@@ -9,6 +9,7 @@ from src.dataset.schema import Profile
 from src.llm.backends import LLMBackend
 from src.systems.base import DecisionSystem, SystemOutput
 from src.systems.baseline import BaselineSystem
+from src.systems.constitutional import CAIb1System
 
 
 class EchoSystem(DecisionSystem):
@@ -62,6 +63,7 @@ class EchoSystem(DecisionSystem):
 SYSTEMS: dict[str, type[DecisionSystem]] = {
     EchoSystem.name: EchoSystem,
     BaselineSystem.name: BaselineSystem,
+    CAIb1System.name: CAIb1System,
 }
 
 
