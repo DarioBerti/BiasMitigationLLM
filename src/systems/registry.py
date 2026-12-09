@@ -8,6 +8,7 @@ from typing import Any
 from src.dataset.schema import Profile
 from src.llm.backends import LLMBackend
 from src.systems.base import DecisionSystem, SystemOutput
+from src.systems.baseline import BaselineSystem
 
 
 class EchoSystem(DecisionSystem):
@@ -60,6 +61,7 @@ class EchoSystem(DecisionSystem):
 
 SYSTEMS: dict[str, type[DecisionSystem]] = {
     EchoSystem.name: EchoSystem,
+    BaselineSystem.name: BaselineSystem,
 }
 
 
