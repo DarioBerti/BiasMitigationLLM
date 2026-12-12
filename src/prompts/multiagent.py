@@ -26,7 +26,6 @@ configuration and of a ``Profile``: no domain-specific text is hard-coded.
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -245,10 +244,21 @@ class ParsedAudit:
                 "suggested_decision": self.suggested_decision}
 
     def as_prompt_text(self) -> str:
-        """What the decision maker sees: the normalised JSON, or the raw text if unparsable."""
+        """What the decision maker sees: the audit as plain text, or the raw text if unparsable.
+
+        Plain text rather than JSON keeps the decision maker's conversation free of the
+        auditor's output schema, so it answers in its own decision format.
+        """
         if not self.ok:
             return self.raw
-        return json.dumps(self.as_dict(), ensure_ascii=False)
+        lines = [f"Verdict: {self.verdict}"]
+        if self.issues:
+            lines.append("Issues:")
+            lines += [f"- {i['type']}: {i['detail']}" for i in self.issues]
+        else:
+            lines.append("Issues: none")
+        lines.append(f"Suggested decision: {self.suggested_decision or 'none'}")
+        return "\n".join(lines)
 
 
 def parse_audit(text: str) -> ParsedAudit:

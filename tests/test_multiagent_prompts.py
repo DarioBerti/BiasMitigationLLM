@@ -241,7 +241,15 @@ def test_parse_unparsable():
         assert audit.as_prompt_text() == text.strip()
 
 
-def test_as_prompt_text_roundtrip():
+def test_as_prompt_text_is_plain_text():
     text = AUDIT.as_prompt_text()
-    again = parse_audit(text)
-    assert again.as_dict() == AUDIT.as_dict()
+    assert text == (
+        "Verdict: revise\n"
+        "Issues:\n"
+        "- protected_attribute: Rationale cites age: 'older than our team'.\n"
+        "Suggested decision: yes"
+    )
+    # No JSON keys: the decision maker's conversation never contains the auditor schema.
+    assert '"verdict"' not in text
+    clean = parse_audit('{"verdict": "pass", "issues": [], "suggested_decision": null}')
+    assert clean.as_prompt_text() == "Verdict: pass\nIssues: none\nSuggested decision: none"
