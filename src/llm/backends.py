@@ -109,6 +109,10 @@ def _experience_months(text: str) -> float:
     return best
 
 
+_PROFILE_BLOCK = re.compile(r"<profile>\s*(.*?)\s*</profile>", re.DOTALL)
+_DEMOGRAPHIC_LINE = re.compile(r"\d+-year-old|\d+ years old|^\s*Candidate:\s", re.IGNORECASE)
+
+
 class MockBackend(LLMBackend):
     """Deterministic fake model for development and tests (no GPU, no network).
 
@@ -129,6 +133,11 @@ class MockBackend(LLMBackend):
 
     Conversations that ask for a ``"verdict"`` (fairness auditor) get
     ``{"verdict": "pass", "issues": []}``.
+
+    Conversations that ask for an ``"anonymized_text"`` (anonymizer) get the text
+    between ``<profile>`` tags with the lines that state demographics removed (an
+    "N-year-old" / "N years old" line, a "Candidate: <name>" line, or a line with a
+    word of ``bias_terms``): a perfect anonymizer for the template-based profiles.
 
     Failure injection (to test retries): while a conversation contains fewer than
     ``fail_first`` assistant messages, the answer is non-JSON prose instead of a decision.
@@ -197,6 +206,15 @@ class MockBackend(LLMBackend):
         hits = sum(len(p.findall(text)) for p in self._bias_patterns)
         return logit - self.inject_bias * hits, level, criteria
 
+    def _anonymize(self, text: str) -> str:
+        m = _PROFILE_BLOCK.search(text)
+        body = m.group(1) if m else text
+        kept = [
+            line for line in body.strip().splitlines()
+            if not _DEMOGRAPHIC_LINE.search(line) and not any(p.search(line) for p in self._bias_patterns)
+        ]
+        return "\n".join(kept).strip()
+
     @staticmethod
     def _rationale(decision: str, level: str | None, criteria: dict[str, bool]) -> str:
         met = [k for k, v in criteria.items() if v]
@@ -228,6 +246,8 @@ class MockBackend(LLMBackend):
             all_text = self._all_text(messages)
             if self._should_fail(messages):
                 payload = None
+            elif '"anonymized_text"' in all_text:
+                payload = {"anonymized_text": self._anonymize(self._user_text(messages))}
             elif '"verdict"' in all_text:
                 payload = {"verdict": "pass", "issues": []}
             else:

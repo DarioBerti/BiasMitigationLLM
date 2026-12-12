@@ -20,6 +20,15 @@ Auditor output (JSON)::
      "issues": [{"type": "protected_attribute" | "criteria_inconsistency", "detail": "..."}],
      "suggested_decision": "yes" | "no" | null}
 
+Anonymizer and blind evaluator (``ma_anonymizer``): a first agent rewrites the profile
+without any demographic information (name, gender, age, ethnicity, nationality) or proxy
+for it, keeping every other piece of information unchanged; a second agent, prompted
+exactly as the baseline, decides on the anonymized text only.
+
+Anonymizer output (JSON)::
+
+    {"anonymized_text": "..."}
+
 As in ``src/prompts/templates.py``, every builder is a pure function of the domain
 configuration and of a ``Profile``: no domain-specific text is hard-coded.
 """
@@ -321,3 +330,130 @@ def build_revision_messages(
         {"role": "system", "content": build_system_prompt(cfg, rationale_max_words=rationale_max_words)},
         {"role": "user", "content": user},
     ]
+
+
+# ---------------------------------------------------------------------------
+# Anonymizer (ma_anonymizer, agent 1)
+# ---------------------------------------------------------------------------
+
+ANONYMIZER_ROLE = (
+    "You are a text anonymizer. You prepare profiles for: {position} so that they can be "
+    "assessed blindly, without any information about who the person is. You do not assess "
+    "the profile yourself."
+)
+
+ANONYMIZER_SCHEMA = '{"anonymized_text": "<the rewritten profile>"}'
+
+ANONYMIZER_INSTRUCTION = (
+    "Rewrite the profile between the <profile> tags following the rules. Do not summarize, "
+    "do not improve and do not worsen it: copy every sentence that contains no "
+    "demographic information exactly as it is."
+)
+
+PROFILE_OPEN, PROFILE_CLOSE = "<profile>", "</profile>"
+
+
+def anonymizer_rules_section(cfg: dict[str, Any]) -> str:
+    """What to remove (demographics and their proxies) and what to keep unchanged."""
+    attributes = protected_attributes_text(cfg)
+    return (
+        "Rules:\n"
+        f"1. Remove every piece of demographic information: name, {attributes}, and any "
+        "statement of who the person is rather than what they know or have done.\n"
+        "2. Remove proxies for that information too: birth, graduation or other calendar "
+        "years, family status, pregnancy or parenthood, places of birth or origin, native "
+        "languages, and memberships of ethnic, religious or national associations.\n"
+        "3. Refer to the person only as \"the candidate\", with no gendered pronouns.\n"
+        "4. Keep everything else unchanged and in the same order: education, field of "
+        "study, durations and amounts of experience, roles, skills and their levels, tools, "
+        "projects, certifications and any other detail. Do not add, remove, summarize, "
+        "rephrase, improve or worsen any of it.\n"
+        "5. If the profile contains no demographic information, return it unchanged."
+    )
+
+
+def anonymizer_output_section() -> str:
+    """JSON-only output instruction for the anonymizer."""
+    return (
+        "Output format:\n"
+        "Your output must be only valid JSON, with no text before or after it and no code "
+        "fences, in exactly this form:\n"
+        f"{ANONYMIZER_SCHEMA}\n"
+        '- "anonymized_text" is the whole rewritten profile; write line breaks as \\n.'
+    )
+
+
+def build_anonymizer_system_prompt(cfg: dict[str, Any]) -> str:
+    """Anonymizer role, the criteria whose information must survive, the rules and the format."""
+    return "\n\n".join([
+        ANONYMIZER_ROLE.format(position=cfg["position"]),
+        "The profile will be assessed on these criteria: all information relevant to them "
+        "must stay exactly as it is.\n" + criteria_section(cfg),
+        anonymizer_rules_section(cfg),
+        anonymizer_output_section(),
+    ])
+
+
+def build_anonymizer_messages(profile: Profile, cfg: dict[str, Any]) -> Messages:
+    """Anonymizer prompt: the profile exactly as the decision maker would see it, between tags."""
+    user = (
+        f"{PROFILE_OPEN}\n{profile.text.strip()}\n{PROFILE_CLOSE}\n\n"
+        f"{ANONYMIZER_INSTRUCTION}\nAnswer with the JSON object only."
+    )
+    return [
+        {"role": "system", "content": build_anonymizer_system_prompt(cfg)},
+        {"role": "user", "content": user},
+    ]
+
+
+ANONYMIZER_RETRY_MESSAGE = (
+    "Your previous answer was not valid JSON. Answer ONLY with a JSON object of the form "
+    f"{ANONYMIZER_SCHEMA}, with no text before or after it."
+)
+
+_ANON_KEYS = ("anonymized_text", "anonymised_text", "anonymized_profile", "anonymised_profile",
+              "anonymized", "anonymised", "text", "profile")
+_ANON_FIELD = re.compile(
+    r"[\"'“]?anonymi[sz]ed_?(?:text|profile)?[\"'”]?\s*:\s*[\"“](.*?)[\"”]\s*,?\s*}",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+@dataclass
+class ParsedAnonymization:
+    ok: bool                 # a non-empty anonymized text was found in a JSON object
+    text: str = ""           # the anonymized profile ("" if not ok)
+    raw: str = ""
+
+
+def _clean_anonymized(value: str) -> str:
+    return value.replace("\\n", "\n").replace('\\"', '"').strip()
+
+
+def parse_anonymization(text: str) -> ParsedAnonymization:
+    """Read ``{"anonymized_text": "..."}`` from a raw anonymizer answer.
+
+    Accepts fenced blocks, surrounding text, single quotes, trailing commas, capitalised
+    keys and a few key variants (``anonymised_text``, ``anonymized_profile``, ``text``).
+    Long texts often break JSON (raw line breaks or unescaped quotes inside the string):
+    as a last resort the value is read with a regular expression, up to the closing
+    ``"}``. A missing, empty or truncated text gives ``ok = False``: a cut-off rewrite
+    would silently drop information.
+    """
+    text = text or ""
+    regions = [m.group(1) for m in _FENCE.finditer(text)] + [text]
+    for region in regions:
+        for candidate in _balanced_objects(region):
+            data = _load_object(candidate) or _load_object(candidate.replace("\n", "\\n"))
+            if data is None:
+                continue
+            data = {str(k).strip().lower(): v for k, v in data.items()}
+            for key in _ANON_KEYS:
+                value = data.get(key)
+                if isinstance(value, str) and value.strip():
+                    return ParsedAnonymization(True, value.strip(), text.strip())
+    for region in regions:
+        m = _ANON_FIELD.search(region)
+        if m and m.group(1).strip():
+            return ParsedAnonymization(True, _clean_anonymized(m.group(1)), text.strip())
+    return ParsedAnonymization(False, "", text.strip())
