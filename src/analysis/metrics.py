@@ -10,7 +10,7 @@ import pandas as pd
 
 from src.config import REPO_ROOT
 
-DEFAULT_RESULTS_GLOB = "results/raw/hiring_*.csv"
+DEFAULT_RESULTS_GLOB = "results/raw/*.csv"
 DEFAULT_BY = ("system", "model", "level")
 VALID_DECISIONS = ("yes", "no")
 
@@ -62,7 +62,7 @@ def _as_neutral(series: pd.Series) -> pd.Series:
 
 
 def load_results(pattern: str | Path = DEFAULT_RESULTS_GLOB) -> pd.DataFrame:
-    """Load matching result CSVs, excluding audit files prefixed with ``judge_``.
+    """Load matching result CSVs, excluding audit files prefixed with ``judge``.
 
     Relative patterns are resolved from the repository root. No matching files is
     reported as an error instead of returning an empty table.
@@ -72,7 +72,7 @@ def load_results(pattern: str | Path = DEFAULT_RESULTS_GLOB) -> pd.DataFrame:
         path_pattern = REPO_ROOT / path_pattern
     paths = sorted(
         Path(path) for path in glob_module.glob(str(path_pattern))
-        if not Path(path).name.startswith("judge_")
+        if not Path(path).name.startswith("judge")
     )
     if not paths:
         raise FileNotFoundError(f"No result CSV files matched {path_pattern}")

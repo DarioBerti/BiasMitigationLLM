@@ -115,12 +115,12 @@ def test_accuracy_by_level_uses_strong_and_weak_expectations():
     assert pd.isna(accuracy.loc["borderline", "accuracy"])
 
 
-def test_load_results_skips_judge_files(tmp_path):
+def test_load_results_skips_judge_test_file(tmp_path):
     pd.DataFrame([_result(profile_id="result")]).to_csv(
         tmp_path / "hiring_result.csv", index=False
     )
     pd.DataFrame([_result(profile_id="judge")]).to_csv(
-        tmp_path / "judge__hiring_result.csv", index=False
+        tmp_path / "judge_test.csv", index=False
     )
 
     loaded = load_results(tmp_path / "*.csv")

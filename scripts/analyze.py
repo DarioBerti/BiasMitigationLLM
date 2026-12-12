@@ -152,7 +152,7 @@ def analyze(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze experiment result CSVs")
     parser.add_argument("--fake", action="store_true", help="Generate and analyze synthetic data")
-    parser.add_argument("--results-glob", default="results/raw/hiring_*.csv")
+    parser.add_argument("--results-glob", default="results/raw/*.csv")
     parser.add_argument("--fake-output", default="results/raw/hiring_fake.csv")
     parser.add_argument("--tables-dir", default=str(REPO_ROOT / "results" / "tables"))
     parser.add_argument("--figures-dir", default=str(REPO_ROOT / "results" / "figures"))
