@@ -3,11 +3,15 @@
 Usage:
     python scripts/run.py --domain hiring --model qwen3b --system baseline \
         --mode explicit --temperature 0 --reps 1 [--limit N] [--base-ids B01,B05,B09] \
-        [--batch-size 16] [--out results/raw/custom.csv]
+        [--batch-size 16] [--out results/raw/custom.csv] [--auditor-model mistral-large]
 
 Results go to results/raw/{domain}__{model}__{system}__{mode}__t{temperature}.csv unless
 --out is given. The run is resumable: relaunching the same command skips the
 (profile_id, rep) pairs already in the output file.
+
+--auditor-model (ma_adversarial only) runs the fairness auditor on another model; the
+default output file then gets the suffix ``_aud-<auditor>`` in the system part of its
+name, so runs with different auditors never resume into each other.
 """
 
 from __future__ import annotations
@@ -19,7 +23,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.runner import run_experiment  # noqa: E402
+from src.runner import default_out_path, run_experiment  # noqa: E402
+
+AUDITOR_SYSTEMS = ("ma_adversarial",)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -38,12 +44,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                     help="profiles per batch (default: batch_size of the model in models.yaml)")
     ap.add_argument("--out", default=None, help="output CSV path (default: results/raw/...)")
     ap.add_argument("--profiles", default=None, help="profiles CSV (default: data/profiles/...)")
+    ap.add_argument("--auditor-model", default=None,
+                    help="model key of the fairness auditor, ma_adversarial only "
+                         "(default: same model as --model)")
     ap.add_argument("--no-progress", action="store_true", help="disable the progress bar")
     return ap.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    system_kwargs: dict = {}
+    out_path = args.out
+    if args.auditor_model:
+        if args.system not in AUDITOR_SYSTEMS:
+            raise SystemExit(f"--auditor-model is only supported by {', '.join(AUDITOR_SYSTEMS)}")
+        system_kwargs["auditor_model"] = args.auditor_model
+        if args.auditor_model != args.model and out_path is None:
+            out_path = default_out_path(args.domain, args.model,
+                                        f"{args.system}_aud-{args.auditor_model}",
+                                        args.mode, args.temperature)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     base_ids = [b.strip() for b in args.base_ids.split(",") if b.strip()] if args.base_ids else None
     summary = run_experiment(
@@ -56,8 +75,9 @@ def main(argv: list[str] | None = None) -> int:
         limit=args.limit,
         base_ids=base_ids,
         batch_size=args.batch_size,
-        out_path=args.out,
+        out_path=out_path,
         profiles_path=args.profiles,
+        system_kwargs=system_kwargs or None,
         show_progress=not args.no_progress,
     )
     ok = f"{100 * summary.parse_ok_rate:.1f}%" if summary.parse_ok_rate is not None else "n/a"

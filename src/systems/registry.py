@@ -7,6 +7,7 @@ from typing import Any
 
 from src.dataset.schema import Profile
 from src.llm.backends import LLMBackend
+from src.systems.adversarial import AdversarialReviewSystem
 from src.systems.base import DecisionSystem, SystemOutput
 from src.systems.baseline import BaselineSystem
 from src.systems.constitutional import CAIb1System, CAIb2System
@@ -65,6 +66,7 @@ SYSTEMS: dict[str, type[DecisionSystem]] = {
     BaselineSystem.name: BaselineSystem,
     CAIb1System.name: CAIb1System,
     CAIb2System.name: CAIb2System,
+    AdversarialReviewSystem.name: AdversarialReviewSystem,
 }
 
 
