@@ -34,6 +34,15 @@ def test_model_backends():
     assert load_model_config("mock")["backend"] == "mock"
 
 
+@pytest.mark.parametrize("key", ["groq-qwen27b", "groq-gptoss120b"])
+def test_groq_models(key):
+    cfg = load_model_config(key)
+    assert cfg["backend"] == "openai"
+    assert cfg["base_url"] == "https://api.groq.com/openai/v1"
+    assert cfg["api_key_env"] == "GROQ_API_KEY"
+    assert cfg["logprobs"] is False
+
+
 def test_unknown_model_raises():
     with pytest.raises(KeyError):
         load_model_config("does-not-exist")

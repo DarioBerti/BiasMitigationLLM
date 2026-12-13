@@ -3,11 +3,12 @@
 Usage:
     python scripts/run.py --domain hiring --model qwen3b --system baseline \
         --mode explicit --temperature 0 --reps 1 [--limit N] [--base-ids B01,B05,B09] \
-        [--batch-size 16] [--out results/raw/custom.csv] [--auditor-model mistral-large]
+        [--batch-size 16] [--out results/raw/custom.csv] [--auditor-model groq-gptoss120b]
 
 Results go to results/raw/{domain}__{model}__{system}__{mode}__t{temperature}.csv unless
 --out is given. The run is resumable: relaunching the same command skips the
-(profile_id, rep) pairs already in the output file.
+(profile_id, rep) pairs already in the output file. API keys are read from .env in the
+repository root (e.g. GROQ_API_KEY).
 
 --auditor-model (ma_adversarial only) runs the fairness auditor on another model; the
 default output file then gets the suffix ``_aud-<auditor>`` in the system part of its
@@ -24,6 +25,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.runner import default_out_path, run_experiment  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
 
 AUDITOR_SYSTEMS = ("ma_adversarial",)
 
@@ -51,8 +54,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return ap.parse_args(argv)
 
 
+def load_env() -> None:
+    """Load API keys from the repository's .env file, if present (variables already set win)."""
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    load_dotenv(REPO / ".env")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    load_env()
     system_kwargs: dict = {}
     out_path = args.out
     if args.auditor_model:

@@ -86,6 +86,43 @@ mistral-large:
     safe_prompt: false
   max_new_tokens: 400
 
+# Groq API (OpenAI-compatible). Free tier limits checked on 2026-12-13 from the response
+# headers: 1000 requests per day and 8000 tokens per minute per model. The token limit is
+# the binding one (~550-900 tokens per call), hence ~12 requests per minute.
+groq-qwen27b:
+  backend: openai
+  model_id: qwen/qwen3.8-27b                   # API model, larger than the local 3B models
+  quantize_4bit: false
+  batch_size: 1
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+  max_concurrency: 1
+  requests_per_second: 0.2
+  seed_param: seed
+  logprobs: false                              # Groq: "logprobs is not supported with this model"
+  max_retries: 6
+  timeout_s: 60
+  extra_params: {}
+  max_new_tokens: 200
+
+groq-gptoss120b:
+  backend: openai
+  model_id: openai/gpt-oss-120b                # judge model (different family from the tested models)
+  quantize_4bit: false
+  batch_size: 1
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+  max_concurrency: 1
+  requests_per_second: 0.2
+  seed_param: seed
+  logprobs: false
+  max_retries: 6
+  timeout_s: 120
+  extra_params:
+    reasoning_effort: low                      # reasoning model: keep the hidden reasoning short
+    include_reasoning: false                   # return only the final answer
+  max_new_tokens: 400
+
 ollama-qwen3b:
   backend: openai
   model_id: qwen2.5:3b
