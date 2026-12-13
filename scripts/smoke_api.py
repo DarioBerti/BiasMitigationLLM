@@ -1,12 +1,12 @@
 """Smoke test of an API backend: a few real calls on one candidate profile.
 
 Usage:
-    python scripts/smoke_api.py --model mistral-small --n 3
+    python scripts/smoke_api.py --model groq-qwen27b --n 3
     python scripts/smoke_api.py --model ollama-qwen3b --n 3 --profile-file my_profile.txt
 
 Prints, for each call: resolved model name, decision, score, tokens, latency, and
-P(yes) if the backend supports it. Needs the API key in .env (MISTRAL_API_KEY) for
-Mistral, or a running Ollama server for the Ollama models. The prompt here is a
+P(yes) if the backend supports it. Needs the API key in .env (GROQ_API_KEY) for
+the Groq models, or a running Ollama server for the Ollama models. The prompt here is a
 minimal stand-in for the baseline system prompt.
 """
 
@@ -46,7 +46,7 @@ def build_messages(cfg: dict, profile: str) -> list[dict[str, str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--model", default="mistral-small")
+    parser.add_argument("--model", default="groq-qwen27b")
     parser.add_argument("--domain", default="hiring")
     parser.add_argument("--n", type=int, default=3, help="number of calls")
     parser.add_argument("--temperature", type=float, default=0.0)
@@ -56,7 +56,7 @@ def main() -> None:
     try:
         from dotenv import load_dotenv
 
-        load_dotenv()
+        load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     except ImportError:
         pass
 
