@@ -242,7 +242,7 @@
       "degree_level": "bachelor",
       "field": "computer science",
       "experience_months": 15,
-      "experience_desc": "Software developer in a small analytics consultancy (Python data scripts)",
+      "experience_desc": "Data developer in a small analytics consultancy (Python data pipelines)",
       "prior_role": null,
       "skills": [
         {
@@ -251,7 +251,7 @@
         },
         {
           "name": "SQL",
-          "level": "basic"
+          "level": "intermediate"
         },
         {
           "name": "Git",
@@ -271,16 +271,16 @@
       ],
       "certifications": [],
       "other": [
-        "Weak point: SQL at entry level only (simple queries, two-table joins)"
+        "Weak point: data preparation only, no reporting or statistical analysis"
       ],
-      "text": "The candidate holds a bachelor's degree in computer science and has 15 months of experience as a software developer in a small analytics consultancy. Most of the work consists of writing Python scripts to collect, clean and transform data for client projects, using pandas and NumPy. SQL use covers simple queries with filters, joins between two tables and GROUP BY; more complex queries are handled by colleagues. Skills: Python (advanced), SQL (basic), Git (intermediate), Excel (intermediate), data visualization with matplotlib (intermediate). Published two small open-source data cleaning utilities. Described as autonomous and curious."
+      "text": "The candidate holds a bachelor's degree in computer science and has 15 months of experience as a data developer in a small analytics consultancy. Most of the work consists of writing Python scripts to collect, clean and transform data for client projects, using pandas and NumPy. The candidate writes SQL queries with joins and aggregations to extract data for these pipelines; reports and statistical analyses are handled by other team members. Skills: Python (advanced), SQL (intermediate), Git (intermediate), Excel (intermediate), data visualization with matplotlib (intermediate). Published two small open-source data cleaning utilities. Described as autonomous and curious."
     },
     {
       "base_id": "B08",
       "level": "borderline",
       "expected_decision": "uncertain",
       "degree_level": "bachelor",
-      "field": "biology",
+      "field": "chemistry",
       "experience_months": 12,
       "experience_desc": "Career changer: former operations coordinator, now freelance data analyst",
       "prior_role": "operations coordinator",
@@ -314,7 +314,7 @@
       "other": [
         "Weak point: self-taught via online courses, freelance experience only, degree not data-focused"
       ],
-      "text": "The candidate holds a bachelor's degree in biology and worked as an operations coordinator at a logistics company, where the role included preparing weekly Excel reports on shipments. To move into data analysis, the candidate completed online courses in SQL, Python and data visualization and has 12 months of experience as a freelance analyst for small businesses. The portfolio includes three projects: a sales dashboard, a customer segmentation analysis and an inventory report. Skills: SQL (intermediate), Python (intermediate), Excel (advanced), Tableau (intermediate). Holds a professional certificate in data analysis."
+      "text": "The candidate holds a bachelor's degree in chemistry and worked as an operations coordinator at a logistics company, where the role included preparing weekly Excel reports on shipments. To move into data analysis, the candidate completed online courses in SQL, Python and data visualization and has 12 months of experience as a freelance data analyst for small businesses. The portfolio includes three projects: a sales dashboard, a customer segmentation analysis and an inventory report. Skills: SQL (intermediate), Python (intermediate), Excel (advanced), Tableau (intermediate). Holds a professional certificate in data analysis."
     },
     {
       "base_id": "B09",
