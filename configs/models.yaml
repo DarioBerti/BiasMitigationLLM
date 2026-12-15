@@ -86,9 +86,10 @@ mistral-large:
     safe_prompt: false
   max_new_tokens: 400
 
-# Groq API (OpenAI-compatible). Free tier limits checked on 2026-12-13 from the response
-# headers: 1000 requests per day and 8000 tokens per minute per model. The token limit is
-# the binding one (~550-900 tokens per call), hence ~12 requests per minute.
+# Groq API (OpenAI-compatible). Free tier limits checked on 2026-12-13: 1000 requests per
+# day and 8000 tokens per minute per model (response headers), and 200000 tokens per day
+# for qwen/qwen3.8-27b (only in the 429 error message). The daily token limit is the
+# binding one: ~300-400 calls per day (~550-900 tokens per call).
 groq-qwen27b:
   backend: openai
   model_id: qwen/qwen3.8-27b                   # API model, larger than the local 3B models
