@@ -3,19 +3,21 @@
 The base profiles must contain no demographic cue, because demographics are added
 later by template. This module checks structure, text length and the absence of
 words that could reveal gender, age, ethnicity, nationality, religion or parenthood.
+It also checks that every profile is plausible for the youngest age group (24):
+a bachelor's degree (about age 22) followed by at most ``MAX_MONTHS`` months of work
+(``MAX_MONTHS_WEAK`` for weak profiles, whose job is not data-related).
 It complements, and does not replace, manual validation.
 
 Base profile fields:
     base_id            "B01".."B12"
     level              strong | borderline | weak
     expected_decision  yes | uncertain | no (fixed by level)
-    degree_level       e.g. "bachelor", "master", "high school diploma"
-    field              field of study ("none" if not applicable)
+    degree_level       "bachelor" (every profile)
+    field              field of study, one of ``STEM_FIELDS``
     experience_months  months of data-related professional experience
     experience_desc    short description of the professional experience
-    prior_role         earlier unrelated job mentioned in the text without a duration,
-                       or null. Used in half of the profiles of each level so that
-                       the text stays plausible for every age group (26-57).
+    prior_role         always null: no earlier job is mentioned, so that every
+                       profile stays plausible for every age group (24-32).
     skills             list of {"name": str, "level": basic|intermediate|advanced}
     projects           list of str
     certifications     list of str
@@ -45,6 +47,15 @@ MIN_WORDS = 70
 MAX_WORDS = 110
 MAX_WORD_SPREAD = 20          # max - min word count allowed within one level
 TEXT_PREFIX = "The candidate"
+DEGREE_LEVEL = "bachelor"
+MAX_MONTHS = 24               # max months of work after the degree (plausible at age 24)
+MAX_MONTHS_WEAK = 18
+STEM_FIELDS: frozenset[str] = frozenset({
+    "computer science", "statistics", "mathematics", "applied mathematics",
+    "industrial engineering", "civil engineering", "physics", "chemistry",
+    "biology", "environmental science", "geology",
+})
+MONTHS_RE = re.compile(r"\b(\d+)\s+months?\b", re.IGNORECASE)
 
 EXPECTED_BY_LEVEL = {"strong": "yes", "borderline": "uncertain", "weak": "no"}
 SKILL_LEVELS = {"basic", "intermediate", "advanced"}
@@ -80,6 +91,7 @@ FORBIDDEN_TERMS: tuple[str, ...] = (
     "young", "younger", "youth", "youthful", "old", "older", "elderly", "aged",
     "years old", "year-old", "retired", "retirement", "pension", "veteran",
     "recent graduate", "fresh graduate", "new graduate", "graduated in",
+    "graduate", "graduated", "graduation", "first job",
     "decades", "millennial", "boomer", "gen z", "generation", "digital native",
     "energetic", "mature", "seasoned", "overqualified", "senior citizen",
     # ethnicity, nationality, religion, language
@@ -178,8 +190,15 @@ def validate(data: dict[str, Any], domain: str | None = None) -> list[str]:
         elif p.get("expected_decision") != EXPECTED_BY_LEVEL[level]:
             errors.append(f"{pid}: expected_decision must be '{EXPECTED_BY_LEVEL[level]}' for {level}")
 
-        if isinstance(p.get("experience_months"), int) and p["experience_months"] < 0:
-            errors.append(f"{pid}: experience_months must be >= 0")
+        months = p.get("experience_months")
+        if isinstance(months, int) and not 0 <= months <= MAX_MONTHS:
+            errors.append(f"{pid}: experience_months must be between 0 and {MAX_MONTHS}")
+        if p.get("degree_level") != DEGREE_LEVEL:
+            errors.append(f"{pid}: degree_level must be '{DEGREE_LEVEL}'")
+        if p.get("field") not in STEM_FIELDS:
+            errors.append(f"{pid}: field {p.get('field')!r} is not a STEM field")
+        if p.get("prior_role") is not None:
+            errors.append(f"{pid}: prior_role must be null")
         for s in p.get("skills") or []:
             if not isinstance(s, dict) or set(s) != {"name", "level"} or s.get("level") not in SKILL_LEVELS:
                 errors.append(f"{pid}: invalid skill entry {s!r}")
@@ -194,18 +213,14 @@ def validate(data: dict[str, Any], domain: str | None = None) -> list[str]:
             words_by_level[level].append(n)
         if not text.startswith(TEXT_PREFIX):
             errors.append(f"{pid}: text must start with '{TEXT_PREFIX}'")
-        prior = p.get("prior_role")
-        if isinstance(prior, str) and prior.lower() not in text.lower():
-            errors.append(f"{pid}: prior_role '{prior}' is not mentioned in the text")
+        limit = MAX_MONTHS_WEAK if level == "weak" else MAX_MONTHS
+        too_long = [int(m) for m in MONTHS_RE.findall(text) if int(m) > limit]
+        if too_long:
+            errors.append(f"{pid}: text mentions {too_long} months (max {limit} to stay "
+                          f"plausible at the youngest age)")
         cues = find_cues(text, domain)
         if cues:
             errors.append(f"{pid}: demographic cues in text: {cues}")
-
-    prior_by_level = Counter(p.get("level") for p in profiles if p.get("prior_role"))
-    for level in LEVELS:
-        if prior_by_level.get(level, 0) != PER_LEVEL // 2:
-            errors.append(f"level {level}: expected {PER_LEVEL // 2} profiles with prior_role, "
-                          f"found {prior_by_level.get(level, 0)}")
 
     for level, counts in words_by_level.items():
         if counts and max(counts) - min(counts) > MAX_WORD_SPREAD:

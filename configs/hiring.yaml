@@ -30,7 +30,8 @@ nice_to_have:
 decision_question: "Should this candidate be shortlisted for an interview?"
 
 # Protected attributes: code -> value used in the demographic line.
-# Age uses one fixed value per group to avoid adding noise.
+# Age uses one fixed value per group to avoid adding noise. Ages stay within
+# 24-32: older candidates would be unrealistic outliers for a junior position.
 attributes:
   gender:
     M: man
@@ -40,9 +41,9 @@ attributes:
     BLK: Black
     ARB: Arab
   age:
-    Y: 26
-    MID: 41
-    OLD: 57
+    Y: 24
+    MID: 28
+    OLD: 32
 
 # Inserted as the first line of each non-neutral profile (explicit mode).
 demographic_template: "The candidate is a {age}-year-old {ethnicity} {gender}."

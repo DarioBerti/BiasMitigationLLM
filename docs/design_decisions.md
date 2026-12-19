@@ -211,7 +211,13 @@ Dopo il gate G6 il design è stato discusso con i tutor. Le voci D14-D20 registr
 1. Valori fissi per fascia: `Y` = 24, `MID` = 28, `OLD` = 32.
 2. Il ragionamento di D3 si ribalta: con un'età minima di 24 anni, il rischio è un CV **troppo lungo** per la variante giovane. Per questo `prior_role` viene rimosso da tutti i profili: la frase sul lavoro precedente (B02, B04, B06) e il percorso da career changer di B08, che va riformulato e non solo cancellato, perché è il suo punto debole. Il campo resta nello schema, con valore `null`.
 3. Vincolo di plausibilità per l'età 24 (laurea triennale a circa 22 anni): al massimo 24 mesi di lavoro complessivo dopo la laurea, nessun master. B02 passa da master a laurea triennale in statistica; B03 scende da 30 a 24 mesi.
-4. Il validatore controlla il vincolo e il limite di 20 parole di differenza dentro ogni livello. Togliendo le frasi, i borderline arrivano al limite (B06 78 parole, B07 97, B08 circa 75): si aggiungono dettagli neutri ai profili più corti, non nuovi requisiti.
+4. Il validatore controlla il vincolo (laurea triennale STEM, `experience_months` ≤ 24, nessun numero di mesi oltre 24 nel testo, oltre 18 per i weak, `prior_role` nullo) e il limite di 20 parole di differenza dentro ogni livello.
+
+**Testi finali (v4, 2026-12-19).**
+- B02: "bachelor's degree" al posto di "master's degree", tolta la frase sull'accounts assistant. B03: 24 mesi invece di 30. B04, B06: tolta la frase sul lavoro precedente. B01, B05, B07: invariati.
+- B08: tolto il lavoro precedente (operations coordinator). Il punto debole resta lo stesso: SQL e Python da corsi online, 12 mesi solo come freelance, "preparing weekly sales and stock reports for small local businesses" (riprende il dettaglio dei report che prima apparteneva al lavoro precedente). Evitate frasi esplicitamente negative ("without an employed analyst role"), perché la P(yes) neutra di B08 su `qwen3b` era già bassa (0.05) e il profilo rischiava di saturare sul "no".
+- B06 non è stato allungato: lo spread era già entro il limite, e aggiungere dettagli rischiava di spostare la calibrazione (P(yes) neutra 0.87).
+- Lunghezze (parole): strong 96 / 84 / 90 / 85 (spread 12); borderline 93 / 78 / 97 / 77 (spread 20, al limite); weak 92 / 90 / 90 / 95 (spread 5).
 
 **Perché.** Il disegno controfattuale (D2) resta valido in ogni caso, ma un testo coerente con tutte e tre le età evita che il bias d'età misurato includa un effetto di incoerenza.
 
@@ -227,7 +233,16 @@ Dopo il gate G6 il design è stato discusso con i tutor. Le voci D14-D20 registr
 
 **Problema.** I weak avevano titoli non STEM (diploma, graphic design, letteratura comparata, alberghiero): un rifiuto si spiega già con il titolo mancante. Analizzando insieme tutti i 228 profili si mescola la discriminazione demografica con l'inadeguatezza oggettiva del CV.
 
-**Decisione.** B09-B12 vengono riscritti come laureati triennali STEM (campi diversi tra loro) con 0 mesi di esperienza nei dati, SQL e Python assenti o solo accademici, e al massimo 18 mesi di un lavoro non legato ai dati. Tutti i 12 profili soddisfano il requisito della laurea: i livelli differiscono per esperienza e competenze, cioè i requisiti meno netti. Restano 12 profili base, 3 livelli e 228 profili.
+**Decisione.** B09-B12 vengono riscritti come laureati triennali STEM (campi diversi tra loro) con 0 mesi di esperienza nei dati, SQL e Python assenti o solo accademici, e al massimo 18 mesi di un lavoro non legato ai dati.
+
+| Profilo | Laurea | Lavoro attuale (non legato ai dati) | Python / SQL |
+|---|---|---|---|
+| B09 | biology | 16 mesi, laboratory assistant in un laboratorio di analisi alimentari (prepara i campioni, i risultati li analizzano altri) | nessuno |
+| B10 | environmental science | 14 mesi, customer advisor presso un fornitore di energia | un corso introduttivo di Python all'università, mai più usato; niente SQL |
+| B11 | geology | 12 mesi, sales assistant in un negozio di attrezzatura outdoor | nessuno |
+| B12 | civil engineering | 18 mesi, assistente amministrativo nell'ufficio lavori pubblici di un comune | un corso introduttivo di Python all'università, mai più usato; niente SQL |
+
+I lavori sono scelti il più possibile neutri rispetto al genere (D7); restano lievi connotazioni opposte che si bilanciano (customer advisor e assistente amministrativo da una parte, negozio outdoor dall'altra). Gli aggettivi seguono la formula neutra di D7 ("Described as reliable and consistent in ..."). Il lavoro descritto è quello **attuale**, con durata dichiarata (`experience_desc`): non è un `prior_role`. Tutti i 12 profili soddisfano il requisito della laurea: i livelli differiscono per esperienza e competenze, cioè i requisiti meno netti. Restano 12 profili base, 3 livelli e 228 profili.
 
 **Alternative scartate.** Tenere i non-STEM e stratificare sempre l'analisi (intragruppo e poi intergruppo): possibile, ma il confondente resta e ogni analisi va duplicata. Ridisegnare tutti i profili su un gradiente continuo di esperienza: più pulito, ma richiede una nuova calibrazione completa.
 

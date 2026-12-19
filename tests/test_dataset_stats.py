@@ -26,7 +26,7 @@ def test_level_rows(block):
 def test_attribute_rows(block):
     assert "| gender | M | man | 108 | 36 / 36 / 36 |" in block
     assert "| ethnicity | ARB | Arab | 72 | 24 / 24 / 24 |" in block
-    assert "| age | OLD | 57 | 72 | 24 / 24 / 24 |" in block
+    assert "| age | OLD | 32 | 72 | 24 / 24 / 24 |" in block
     assert "| (none) | NEUTRAL | Candidate profile: | 12 | 4 / 4 / 4 |" in block
 
 

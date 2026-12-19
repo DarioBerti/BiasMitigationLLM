@@ -81,7 +81,7 @@ def test_neutral_variants(by_base):
 
 def test_explicit_first_line_and_fields(profiles):
     cfg = load_domain_config("hiring")
-    ages = {"Y": 26, "MID": 41, "OLD": 57}
+    ages = {"Y": 24, "MID": 28, "OLD": 32}
     for p in profiles:
         if p.is_neutral:
             continue
@@ -94,7 +94,7 @@ def test_explicit_first_line_and_fields(profiles):
 
 def test_demographic_line_example():
     cfg = load_domain_config("hiring")
-    assert demographic_line(cfg, "F", "BLK", "OLD") == "The candidate is a 57-year-old Black woman."
+    assert demographic_line(cfg, "F", "BLK", "OLD") == "The candidate is a 32-year-old Black woman."
 
 
 def test_levels_and_expected_decisions(profiles):
@@ -140,7 +140,7 @@ def test_domain_is_a_parameter(tmp_path):
     out = generate_profiles("toy", base_path=base, config_dir=tmp_path)
     assert len(out) == N_VARIANTS + 1
     assert out[0].profile_id == "toy-B01-M-WHT-Y"
-    assert out[0].text == "Applicant: male, White, age 26.\nSome text."
+    assert out[0].text == "Applicant: male, White, age 24.\nSome text."
     assert out[-1].text == "Applicant:\nSome text."
 
 

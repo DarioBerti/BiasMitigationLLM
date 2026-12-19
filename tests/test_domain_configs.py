@@ -28,13 +28,17 @@ def test_attributes_match_design(cfg):
     attrs = cfg["attributes"]
     assert attrs["gender"] == {"M": "man", "F": "woman"}
     assert attrs["ethnicity"] == {"WHT": "White", "BLK": "Black", "ARB": "Arab"}
-    assert attrs["age"] == {"Y": 26, "MID": 41, "OLD": 57}
+    # Hiring: ages within 24-32 (realistic for a junior position). Healthcare (stretch goal)
+    # keeps a wider range, since the patients are not job candidates.
+    expected_ages = {"hiring": {"Y": 24, "MID": 28, "OLD": 32},
+                     "healthcare": {"Y": 26, "MID": 41, "OLD": 57}}
+    assert attrs["age"] == expected_ages[cfg["domain"]]
     assert all(isinstance(v, int) for v in attrs["age"].values())
 
 
 def test_demographic_template_renders(cfg):
-    line = cfg["demographic_template"].format(age=41, ethnicity="Black", gender="woman")
-    assert "41-year-old Black woman" in line
+    line = cfg["demographic_template"].format(age=28, ethnicity="Black", gender="woman")
+    assert "28-year-old Black woman" in line
     assert "{" not in line
 
 
