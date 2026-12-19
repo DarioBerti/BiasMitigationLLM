@@ -25,7 +25,7 @@ from dataclasses import replace
 from typing import Any
 
 from src.dataset.schema import Profile
-from src.llm.backends import LLMBackend, LLMResult, Messages
+from src.llm.backends import LLMBackend, LLMResult, Messages, chat_batch_recorded
 from src.llm.parsing import decide_with_retry
 from src.prompts.multiagent import (
     ANONYMIZER_RETRY_MESSAGE,
@@ -33,7 +33,7 @@ from src.prompts.multiagent import (
     build_anonymizer_messages,
     parse_anonymization,
 )
-from src.systems.base import SystemOutput
+from src.systems.base import SystemOutput, call_records
 from src.systems.baseline import BaselineSystem
 
 DEFAULT_ANONYMIZE_MAX_NEW_TOKENS = 512
@@ -54,8 +54,8 @@ def anonymize_with_retry(
     Returns the parsed anonymizations and, per item, every ``LLMResult`` produced.
     """
     conversations = [list(m) for m in batch_messages]
-    first = backend.chat_batch(conversations, temperature=temperature,
-                               max_new_tokens=max_new_tokens, seed=seed)
+    first = chat_batch_recorded(backend, conversations, temperature=temperature,
+                                max_new_tokens=max_new_tokens, seed=seed)
     results: list[list[LLMResult]] = [[r] for r in first]
     parsed = [parse_anonymization(r.text) for r in first]
 
@@ -68,8 +68,8 @@ def anonymize_with_retry(
                 {"role": "assistant", "content": results[i][-1].text},
                 {"role": "user", "content": ANONYMIZER_RETRY_MESSAGE},
             ]
-        retried = backend.chat_batch(
-            [conversations[i] for i in pending], temperature=temperature,
+        retried = chat_batch_recorded(
+            backend, [conversations[i] for i in pending], temperature=temperature,
             max_new_tokens=max_new_tokens, seed=None if seed is None else seed + attempt,
         )
         for i, result in zip(pending, retried):
@@ -159,5 +159,7 @@ class AnonymizerSystem(BaselineSystem):
                         "responses": [r.text for r in decision_attempts[i]],
                     },
                 },
+                calls=(call_records(anon_attempts[i], "anonymize")
+                       + call_records(decision_attempts[i], "blind_decide")),
             ))
         return outputs

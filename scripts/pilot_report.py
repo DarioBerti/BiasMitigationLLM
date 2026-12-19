@@ -286,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--n-profiles", type=int, default=228, help="profiles in a full run")
     args = ap.parse_args(argv)
     paths = [Path(p) for p in args.csv] if args.csv else sorted(REPO_ROOT.glob(DEFAULT_GLOB))
+    paths = [p for p in paths if not p.stem.endswith("__calls")]   # skip raw call logs
     print(report(paths, args.max_new_tokens, args.n_profiles))
     return 0
 

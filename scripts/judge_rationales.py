@@ -27,6 +27,7 @@ from src.analysis.rationale_audit import (  # noqa: E402
 )
 from src.config import load_domain_config, load_model_config  # noqa: E402
 from src.llm.backends import get_backend  # noqa: E402
+from src.raw_log import is_results_file  # noqa: E402
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -64,8 +65,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"fn={m['fn']} tn={m['tn']} missing={m['n_missing']})")
 
     for path in args.inputs:
-        if path.name.startswith(JUDGE_PREFIX):
-            print(f"skip {path} (already a judge file)")
+        if path.name.startswith(JUDGE_PREFIX) or not is_results_file(path):
+            print(f"skip {path} (not a results file)")
             continue
         out = None if args.out_dir is None else args.out_dir / f"{JUDGE_PREFIX}{path.name}"
         out = audit_file(path, terms, backend, out_path=out, domain=args.domain,

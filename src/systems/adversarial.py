@@ -23,7 +23,7 @@ from __future__ import annotations
 from typing import Any
 
 from src.dataset.schema import Profile
-from src.llm.backends import LLMBackend, LLMResult, Messages, get_backend
+from src.llm.backends import LLMBackend, LLMResult, Messages, chat_batch_recorded, get_backend
 from src.llm.parsing import ParsedDecision, decide_with_retry
 from src.prompts.multiagent import (
     ParsedAudit,
@@ -31,7 +31,7 @@ from src.prompts.multiagent import (
     build_revision_messages,
     parse_audit,
 )
-from src.systems.base import SystemOutput
+from src.systems.base import CallRecord, SystemOutput, call_records
 from src.systems.baseline import BaselineSystem
 
 DEFAULT_MAX_ROUNDS = 2
@@ -126,6 +126,7 @@ class AdversarialReviewSystem(BaselineSystem):
         current_attempts = list(initial_attempts)     # its attempts (for the raw text)
         final_msgs = list(initial_msgs)               # prompt of the latest decision (P(yes))
         calls: list[list[LLMResult]] = [list(a) for a in initial_attempts]
+        records: list[list[CallRecord]] = [call_records(a, "decide", 0) for a in initial_attempts]
         n_retries = [d.n_retries for d in initial]
         n_rounds = [0] * n
         rounds: list[list[dict[str, Any]]] = [[] for _ in range(n)]
@@ -141,8 +142,8 @@ class AdversarialReviewSystem(BaselineSystem):
                 build_auditor_messages(profiles[i], cfg, _shown_decision(current[i], current_attempts[i]))
                 for i in open_ids
             ]
-            audit_results = self.auditor_backend.chat_batch(
-                audit_msgs, temperature=temperature, max_new_tokens=self.audit_max_new_tokens,
+            audit_results = chat_batch_recorded(
+                self.auditor_backend, audit_msgs, temperature=temperature, max_new_tokens=self.audit_max_new_tokens,
                 seed=_step_seed(seed, 100 * (2 * rnd - 1)),
             )
             audits: dict[int, ParsedAudit] = {}
@@ -150,6 +151,7 @@ class AdversarialReviewSystem(BaselineSystem):
                 audit = parse_audit(result.text)
                 audits[i] = audit
                 calls[i].append(result)
+                records[i].extend(call_records([result], "audit", rnd))
                 rounds[i].append({"round": rnd, "audit": _audit_trace(audit, result), "revision": None})
                 if not audit.needs_revision:
                     stop_reason[i] = "pass" if audit.ok else "unparsable_audit"
@@ -174,6 +176,7 @@ class AdversarialReviewSystem(BaselineSystem):
                 rounds[i][-1]["changed"] = decision.decision != current[i].decision
                 current[i], current_attempts[i], final_msgs[i] = decision, attempts, msgs
                 calls[i].extend(attempts)
+                records[i].extend(call_records(attempts, "revision", rnd))
                 n_retries[i] += decision.n_retries
                 n_rounds[i] += 1
             open_ids = revise_ids
@@ -207,5 +210,6 @@ class AdversarialReviewSystem(BaselineSystem):
                     "stop_reason": stop_reason[i] if self.max_rounds > 0 else "no_rounds",
                     "changed": first.decision != final.decision,
                 },
+                calls=records[i],
             ))
         return outputs

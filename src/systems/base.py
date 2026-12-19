@@ -7,7 +7,46 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from src.dataset.schema import Profile
-from src.llm.backends import LLMBackend
+from src.llm.backends import LLMBackend, LLMResult, Messages
+
+
+@dataclass
+class CallRecord:
+    """One model call of a decision system, for the raw call log (``__calls.csv``).
+
+    ``step`` names the part of the workflow (``decide``, ``draft``, ``critique``,
+    ``revision``, ``audit``, ``anonymize``, ``blind_decide``); ``round`` is the review
+    round of multi-agent systems (0 otherwise); ``attempt`` is 0 for the first call and
+    1, 2, ... for the retries of the same step.
+    """
+
+    step: str
+    round: int
+    attempt: int
+    messages: Messages
+    response_text: str
+    tokens_in: int
+    tokens_out: int
+    latency_s: float
+    model_id: str | None = None
+
+
+def call_records(results: list[LLMResult], step: str, round: int = 0) -> list[CallRecord]:
+    """Turn the attempts of one step (first call, then retries) into ``CallRecord``s."""
+    return [
+        CallRecord(
+            step=step,
+            round=round,
+            attempt=attempt,
+            messages=list(r.messages or []),
+            response_text=r.text,
+            tokens_in=r.tokens_in,
+            tokens_out=r.tokens_out,
+            latency_s=r.latency_s,
+            model_id=r.model_id,
+        )
+        for attempt, r in enumerate(results)
+    ]
 
 
 @dataclass
@@ -25,6 +64,7 @@ class SystemOutput:
     draft_decision: str | None      # decision before mitigation (multi-step systems)
     draft_score: int | None
     trace: dict[str, Any] = field(default_factory=dict)   # intermediate steps -> trace_json
+    calls: list[CallRecord] = field(default_factory=list)  # every model call -> __calls.csv
 
 
 class DecisionSystem(ABC):
