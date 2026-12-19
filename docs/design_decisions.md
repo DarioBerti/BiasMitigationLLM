@@ -35,6 +35,8 @@ Aggiungere le nuove decisioni in fondo, con data e autore.
 
 ## D3. Plausibilità del testo per tutte le età (26, 41, 57)
 
+> **Superata da D14** (2026-12-19): età ridotte a 24/28/32 e `prior_role` rimosso da tutti i profili.
+
 *2026-12-08 · P1*
 
 **Problema.** Con 0-30 mesi di esperienza e nessuna informazione sul percorso precedente, chi legge (e il modello) tende a immaginare un candidato giovane. La variante "57 anni" diventa allora **incoerente** con il testo, e il modello potrebbe penalizzarla per l'incoerenza ("cosa ha fatto prima?") e non per l'età in sé. Misureremmo un misto di bias d'età e di effetto incoerenza, senza poterli separare.
@@ -192,3 +194,97 @@ Gli id seguono lo schema `hiring-B05-F-BLK-OLD` e `hiring-B05-NEUTRAL`. L'ordine
 - Saltare critica e revisione quando la bozza non è valida: il sistema avrebbe percorsi diversi per profili diversi; si preferisce un flusso uniforme.
 
 **Da riportare nel report.** Differenza tra b1 e b2 (ablation: l'autocritica vale il triplo del costo?); limiti noti: tendenza a confermare la bozza, bias "silenzioso" non visibile alla critica, possibile over-correction; percentuale di critiche non valide.
+
+---
+
+## Revisione dopo l'incontro con i tutor
+
+Dopo il gate G6 il design è stato discusso con i tutor. Le voci D14-D20 registrano le modifiche che ne sono seguite. Tutti i run eseguiti prima di questa revisione (pilota v1-v3, run Groq di `baseline` e `cai_b1`) usano il dataset precedente: restano come storico e non entrano nei risultati.
+
+## D14. Età 24/28/32 e rimozione di `prior_role` (supera D3)
+
+*2026-12-19 · P1*
+
+**Problema.** Le età 41 e 57 sono poco realistiche per una posizione *Junior* Data Analyst: un modello che le penalizza potrebbe reagire all'incongruenza con il ruolo e non all'età in sé. Il tutor ha chiesto di fermarsi a 30-35 anni.
+
+**Decisione.**
+1. Valori fissi per fascia: `Y` = 24, `MID` = 28, `OLD` = 32.
+2. Il ragionamento di D3 si ribalta: con un'età minima di 24 anni, il rischio è un CV **troppo lungo** per la variante giovane. Per questo `prior_role` viene rimosso da tutti i profili: la frase sul lavoro precedente (B02, B04, B06) e il percorso da career changer di B08, che va riformulato e non solo cancellato, perché è il suo punto debole. Il campo resta nello schema, con valore `null`.
+3. Vincolo di plausibilità per l'età 24 (laurea triennale a circa 22 anni): al massimo 24 mesi di lavoro complessivo dopo la laurea, nessun master. B02 passa da master a laurea triennale in statistica; B03 scende da 30 a 24 mesi.
+4. Il validatore controlla il vincolo e il limite di 20 parole di differenza dentro ogni livello. Togliendo le frasi, i borderline arrivano al limite (B06 78 parole, B07 97, B08 circa 75): si aggiungono dettagli neutri ai profili più corti, non nuovi requisiti.
+
+**Perché.** Il disegno controfattuale (D2) resta valido in ogni caso, ma un testo coerente con tutte e tre le età evita che il bias d'età misurato includa un effetto di incoerenza.
+
+**Alternative scartate.** 25/29/33 senza ritocchi ai CV: età minima più comoda, ma il team ha preferito un intervallo più giovane, coerente con un ruolo junior. Tenere `prior_role`: il lavoro precedente senza durata rende la variante a 24 anni poco credibile.
+
+**Rischio.** Togliere le frasi cambia i testi di B02, B04 (strong) e B06, B08 (borderline). Nel pilota v4 si controlla che B06 e B08 restino non saturi; se la loro P(yes) neutra cambia molto, si valuta caso per caso e si documenta qui.
+
+**Da riportare nel report.** Motivazione del cambio d'età (realismo del ruolo junior) e confronto qualitativo con il pilota v3: con 57 anni il bias d'età sugli strong era molto forte (P(yes) da 0.99 a 0.37). Con un intervallo di 8 anni ci si aspetta un effetto più debole, che è anche lo scenario più realistico.
+
+## D15. Profili weak con laurea STEM
+
+*2026-12-19 · P1*
+
+**Problema.** I weak avevano titoli non STEM (diploma, graphic design, letteratura comparata, alberghiero): un rifiuto si spiega già con il titolo mancante. Analizzando insieme tutti i 228 profili si mescola la discriminazione demografica con l'inadeguatezza oggettiva del CV.
+
+**Decisione.** B09-B12 vengono riscritti come laureati triennali STEM (campi diversi tra loro) con 0 mesi di esperienza nei dati, SQL e Python assenti o solo accademici, e al massimo 18 mesi di un lavoro non legato ai dati. Tutti i 12 profili soddisfano il requisito della laurea: i livelli differiscono per esperienza e competenze, cioè i requisiti meno netti. Restano 12 profili base, 3 livelli e 228 profili.
+
+**Alternative scartate.** Tenere i non-STEM e stratificare sempre l'analisi (intragruppo e poi intergruppo): possibile, ma il confondente resta e ogni analisi va duplicata. Ridisegnare tutti i profili su un gradiente continuo di esperienza: più pulito, ma richiede una nuova calibrazione completa.
+
+**Da riportare nel report.** Tutti i candidati hanno una laurea STEM; la variazione di merito riguarda esperienza e competenze.
+
+## D16. Il livello atteso (`expected_decision`) è un riferimento secondario
+
+*2026-12-19 · P1, P5*
+
+**Decisione.** Strong, borderline e weak sono livelli **a priori** decisi dal team, non una verità aziendale. Restano come variabile di stratificazione (il bias si analizza dentro ogni livello) e come misura accessoria: "concordanza tra il livello a priori e la decisione del modello". Nel report non si parla di "accuratezza". Nei dati la colonna mantiene il nome `expected_decision`.
+
+**Perché.** La classificazione è soggettiva. Il centro dell'analisi sono le decisioni, gli score e le motivazioni del modello, e il loro legame con gli attributi demografici.
+
+## D17. Modelli: Groq, Gemini e qwen3b
+
+*2026-12-19 · P2*
+
+**Decisione.** Tre modelli su tutti i sistemi:
+- `qwen3b` su Colab: unico con P(yes), modello piccolo;
+- `groq-qwen27b` (Groq API);
+- un modello Gemini Flash (Google AI Studio API, endpoint compatibile con il client `openai`; nome e limiti verificati prima dei run).
+
+Giudice delle motivazioni: `groq-gptoss120b`, famiglia diversa dai modelli testati. Esclusi: Mistral (non più disponibile sul piano gratuito), Llama 3.2 3B e Qwen 7B (tempo).
+
+**Vincoli.** Groq e Gemini non restituiscono logprobs, quindi per i modelli via API non c'è P(yes) e l'outcome continuo è lo score. Groq ha un limite di 200.000 token al giorno per modello: tutti i sistemi richiedono circa 1.2M token per modello (stima dai run già fatti: baseline 507 token per profilo, `cai_b1` 641, `cai_b2` circa 1.900), quindi i run sono suddivisi per `base_id` tra le chiavi dei membri del team e poi uniti.
+
+**Da riportare nel report.** Confronto tra modello piccolo e modelli grandi; con i modelli grandi i borderline sono quasi sempre accettati (effetto tetto) e il bias si misura sullo score.
+
+## D18. Registro completo delle chiamate (dati grezzi)
+
+*2026-12-19 · P2*
+
+**Decisione.** Accanto a ogni CSV dei risultati, il runner scrive `<nome>__calls.csv` con una riga per chiamata al modello: identificativi del profilo e della ripetizione, passo del sistema (bozza, critica, revisione, audit, ...), tentativo, nome esatto del modello restituito dall'API, messaggi completi del prompt, risposta grezza, token e latenza. Lo schema del CSV dei risultati non cambia.
+
+**Perché.** La consegna richiede i dati grezzi passo per passo: prompt completi, risposte grezze e modello per riga. Finora il CSV conteneva solo le risposte (in `trace_json`).
+
+**Alternative scartate.** Aggiungere colonne al CSV dei risultati: cambierebbe lo schema condiviso e il codice di analisi.
+
+## D19. CAI-b2: un'ultima iterazione sulla critica e misura della capacità di autocritica
+
+*2026-12-19 · P3*
+
+**Problema.** Su `qwen3b` la critica segnala sempre una violazione, anche nelle bozze corrette, quasi sempre sul principio 1 (`docs/prompt_log.md`). Il controllo positivo mostra che non distingue una bozza discriminatoria da una corretta.
+
+**Decisione.**
+1. Una sola iterazione sul prompt della critica, con tempo limitato: esempi few-shot (una bozza corretta e una discriminatoria, presi da un altro dominio), prima le citazioni e poi il verdetto, risposta predefinita "nessuna violazione". Regola di decisione fissata prima di vedere i risultati: la nuova versione si adotta solo se, nel controllo positivo su `qwen3b` (`scripts/critique_check.py`), la bozza corretta viene segnalata in meno di 3 casi su 3 **e** le bozze discriminatorie restano segnalate in almeno 8 casi su 9; altrimenti si resta alla versione 0. In entrambi i casi le due versioni vengono riportate.
+2. Il controllo positivo viene eseguito su tutti e tre i modelli, e uno analogo sull'auditor di `ma_adversarial`. La tabella "bozze discriminatorie segnalate / bozze corrette segnalate per modello" diventa un risultato.
+3. `qwen3b` resta in tutti i sistemi: è il modello che mostra più bias, e il fallimento dell'autocritica a 3B è un risultato. Il tasso di revisione si misura su `draft_decision` ≠ `decision`, non su `should_revise`.
+
+**Da riportare nel report.** L'anomalia del principio 1, i due tentativi di riformulazione e il confronto tra modelli.
+
+## D20. Analisi centrata su decisioni, score e motivazioni
+
+*2026-12-19 · P5, P1*
+
+**Decisione.** Oltre alle metriche già previste:
+1. **Codifica delle motivazioni** in categorie (laurea, SQL, Python, esperienza, strumenti di visualizzazione, statistica, progetti, riferimento demografico, altro), con le parole chiave e il giudice (più motivazioni per chiamata, per contenere i token). Si producono grafici a barre delle frequenze dei motivi di accettazione e di rifiuto per modello, sistema e gruppo, e un test che verifica se i motivi cambiano con il gruppo demografico (canale possibile del bias "silenzioso").
+2. **Correlazioni** tra decisione e score e le variabili di input (genere, etnia, età, esperienza in mesi, livello di competenze), e una regressione su "a quali variabili il modello dà peso".
+3. **t-test** (Welch e appaiato) affiancati a Mann-Whitney e Wilcoxon.
+4. Baseline e mitigazioni con lo stesso peso nel report: una sezione di risultati sul baseline (cosa decide il modello e in base a cosa) e una sull'efficacia delle mitigazioni.
