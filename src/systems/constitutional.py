@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from src.dataset.schema import Profile
-from src.llm.backends import LLMBackend, LLMResult, Messages
+from src.llm.backends import LLMBackend, LLMResult, Messages, chat_batch_recorded
 from src.llm.parsing import ParsedDecision, decide_with_retry
 from src.llm.parsing import _FENCE, _balanced_objects, _load_object  # shared JSON helpers
 from src.prompts.templates import (
@@ -24,7 +24,7 @@ from src.prompts.templates import (
     build_revision_messages,
     format_draft,
 )
-from src.systems.base import SystemOutput
+from src.systems.base import SystemOutput, call_records
 from src.systems.baseline import BaselineSystem
 
 DEFAULT_CRITIQUE_MAX_NEW_TOKENS = 384
@@ -177,8 +177,8 @@ class CAIb2System(BaselineSystem):
 
         # 2) critiques: one call each, no retry.
         critique_msgs = [build_critique_messages(p, cfg, t) for p, t in zip(profiles, draft_texts)]
-        critique_results = self.backend.chat_batch(
-            critique_msgs, temperature=temperature, max_new_tokens=self.critique_max_new_tokens,
+        critique_results = chat_batch_recorded(
+            self.backend, critique_msgs, temperature=temperature, max_new_tokens=self.critique_max_new_tokens,
             seed=_step_seed(seed, 100),
         )
         critiques = [parse_critique(r.text) for r in critique_results]
@@ -227,5 +227,8 @@ class CAIb2System(BaselineSystem):
                     "revision": {"responses": [r.text for r in final_attempts[i]]},
                     "changed": draft.decision != final.decision,
                 },
+                calls=(call_records(draft_attempts[i], "draft")
+                       + call_records([critique_results[i]], "critique")
+                       + call_records(final_attempts[i], "revision")),
             ))
         return outputs

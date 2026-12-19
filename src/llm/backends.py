@@ -36,6 +36,7 @@ class LLMResult:
     tokens_out: int
     latency_s: float
     model_id: str | None = None   # model name reported by the API (resolved alias), if any
+    messages: Messages | None = None  # exact conversation sent (set by chat_batch_recorded)
 
 
 class LLMBackend(ABC):
@@ -65,6 +66,25 @@ class LLMBackend(ABC):
 # ---------------------------------------------------------------------------
 # Mock backend
 # ---------------------------------------------------------------------------
+
+def chat_batch_recorded(backend: LLMBackend, batch: list[Messages], **kwargs: Any) -> list[LLMResult]:
+    """``backend.chat_batch`` that also stores on each result the exact conversation sent.
+
+    Every model call made by a decision system goes through this function, so that the
+    raw call log (``results/raw/<name>__calls.csv``) holds the full prompt of each call.
+    When the API does not report a resolved model name, the configured ``model_id`` of
+    the backend is used.
+    """
+    results = backend.chat_batch(batch, **kwargs)
+    if len(results) != len(batch):
+        raise RuntimeError(f"{getattr(backend, 'name', backend)} returned {len(results)} results "
+                           f"for {len(batch)} conversations")
+    for messages, result in zip(batch, results):
+        result.messages = [dict(m) for m in messages]
+        if not result.model_id:
+            result.model_id = getattr(backend, "model_id", None)
+    return results
+
 
 def approx_tokens(text: str) -> int:
     """Rough token count (about 4 characters per token)."""

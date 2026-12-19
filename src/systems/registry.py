@@ -6,10 +6,10 @@ import json
 from typing import Any
 
 from src.dataset.schema import Profile
-from src.llm.backends import LLMBackend
+from src.llm.backends import LLMBackend, chat_batch_recorded
 from src.systems.adversarial import AdversarialReviewSystem
 from src.systems.anonymizer import AnonymizerSystem
-from src.systems.base import DecisionSystem, SystemOutput
+from src.systems.base import DecisionSystem, SystemOutput, call_records
 from src.systems.baseline import BaselineSystem
 from src.systems.constitutional import CAIb1System, CAIb2System
 
@@ -29,7 +29,7 @@ class EchoSystem(DecisionSystem):
         seed: int | None = None,
     ) -> list[SystemOutput]:
         batch = [[{"role": "user", "content": p.text}] for p in profiles]
-        results = self.backend.chat_batch(batch, temperature=temperature, seed=seed)
+        results = chat_batch_recorded(self.backend, batch, temperature=temperature, seed=seed)
         p_yes = self.backend.p_yes_batch(batch) if self.backend.supports_p_yes else [None] * len(batch)
         outputs = []
         for res, py in zip(results, p_yes):
@@ -57,6 +57,7 @@ class EchoSystem(DecisionSystem):
                     draft_decision=None,
                     draft_score=None,
                     trace={"raw": res.text},
+                    calls=call_records([res], "decide"),
                 )
             )
         return outputs

@@ -4,9 +4,12 @@
 on one model, ``reps`` times, and appends one row per (profile, rep) to a results CSV.
 
 Output: ``results/raw/{domain}__{model}__{system}__{mode}__t{temperature}.csv`` with the
-columns of ``RESULT_COLUMNS``, in that order. Rows are written and flushed after every
-batch; on restart, (profile_id, rep) pairs already in the file are skipped, so a crashed
-session (e.g. a Colab runtime that disconnects) can simply be relaunched.
+columns of ``RESULT_COLUMNS``, in that order, and next to it the raw call log
+``...__calls.csv`` (``src/raw_log.py``): one row per model call with the full prompt and
+the raw answer. Rows are written and flushed after every batch (calls first, then
+results); on restart, (profile_id, rep) pairs already in the results file are skipped and
+call rows of pairs without a result are dropped, so a crashed session (e.g. a Colab
+runtime that disconnects) can simply be relaunched.
 
 Seeds: each profile has ``seed = 1000 * rep + stable_hash(profile_id) % 1000``. Since
 ``DecisionSystem.decide_batch`` takes one seed per call, the batch uses the seed of its
@@ -33,6 +36,7 @@ from tqdm.auto import tqdm
 from src.config import REPO_ROOT, load_domain_config, load_model_config
 from src.dataset.schema import Profile, load_profiles
 from src.llm.backends import LLMBackend, get_backend
+from src.raw_log import call_row, calls_path_for, prune_calls, write_call_rows
 from src.systems.base import SystemOutput
 from src.systems.registry import get_system
 
@@ -244,6 +248,10 @@ def run_experiment(
                                                            temperature)
     out.parent.mkdir(parents=True, exist_ok=True)
     done = read_done_pairs(out)
+    calls_out = calls_path_for(out)
+    pruned = prune_calls(calls_out, done)
+    if pruned:
+        logger.warning("removed %d call rows without a result from %s", pruned, calls_out)
 
     todo: list[tuple[int, Profile]] = [
         (rep, p) for rep in range(reps) for p in profiles if (p.profile_id, rep) not in done
@@ -278,6 +286,17 @@ def run_experiment(
                             f"{system_name} returned {len(outputs)} outputs for {len(batch)} profiles"
                         )
                     model_id = recorder.resolved or backend.model_id
+                    call_rows = [
+                        call_row(
+                            record, run_id=run_id, domain=domain, model=model_key,
+                            model_id=model_id, backend=model_cfg["backend"], system=system_name,
+                            demographic_mode=profile.demographic_mode,
+                            profile_id=profile.profile_id, rep=rep, temperature=temperature,
+                            seed=seed,
+                        )
+                        for profile, o in zip(batch, outputs) for record in o.calls
+                    ]
+                    write_call_rows(calls_out, call_rows)
                     for profile, o in zip(batch, outputs):
                         writer.writerow(build_row(
                             run_id=run_id, domain=domain, model_key=model_key, model_id=model_id,

@@ -121,6 +121,22 @@ With older versions P(yes) is reported as missing (`None`) and runs still work.
 Quantization differs from the 4-bit HuggingFace model on Colab, so Ollama is used
 for quick local checks, not for the reported results.
 
+## Raw data
+
+Every run writes two files in `results/raw/`:
+
+- `{domain}__{model}__{system}__{mode}__t{temperature}.csv`: one row per (profile, repetition) with
+  the final decision, score, P(yes) when available, rationale, intermediate decisions, costs and a
+  `trace_json` column with the intermediate steps;
+- `...__calls.csv`, the **raw call log**: one row per model call, retries included, with the step of
+  the workflow (`decide`, `draft`, `critique`, `revision`, `audit`, `anonymize`, `blind_decide`), the
+  round and attempt number, the exact messages sent (`messages_json`), the raw answer
+  (`response_text`), the model name reported by the API (`model_id`), tokens and latency.
+
+The two files share `run_id`, `profile_id` and `rep`; for every result row, the number of call rows
+equals its `n_calls`. The analysis code reads only the results files (`src/raw_log.py`,
+`is_results_file`).
+
 ## Reproduce
 
 _To be completed: dataset generation, experiment runs per model and system, analysis._

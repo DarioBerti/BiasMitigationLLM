@@ -9,7 +9,7 @@ from src.dataset.schema import Profile
 from src.llm.backends import LLMBackend, LLMResult, Messages
 from src.llm.parsing import ParsedDecision, decide_with_retry
 from src.prompts.templates import RATIONALE_MAX_WORDS, build_baseline_messages
-from src.systems.base import DecisionSystem, SystemOutput
+from src.systems.base import CallRecord, DecisionSystem, SystemOutput, call_records
 
 DEFAULT_MAX_NEW_TOKENS = 256
 
@@ -29,11 +29,12 @@ def single_call_output(
     attempts: list[LLMResult],
     p_yes: float | None,
     trace: dict[str, Any] | None = None,
+    calls: list[CallRecord] | None = None,
 ) -> SystemOutput:
     """Build the ``SystemOutput`` of a one-step system from the parsed decision and its attempts.
 
     ``n_calls`` counts generation calls (first attempt plus retries); the P(yes) forward
-    pass is not counted.
+    pass is not counted. ``calls`` defaults to the attempts logged as step ``decide``.
     """
     return SystemOutput(
         decision=decision.decision,
@@ -49,6 +50,7 @@ def single_call_output(
         draft_decision=None,
         draft_score=None,
         trace=dict(trace or {}),
+        calls=list(calls) if calls is not None else call_records(attempts, "decide"),
     )
 
 

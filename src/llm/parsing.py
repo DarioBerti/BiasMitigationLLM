@@ -270,11 +270,14 @@ def decide_with_retry(
     message asking for JSON only (``RETRY_MESSAGE``); the conversation keeps growing
     across retries. Refusals are retried too. Returns the final parsed decisions (with
     ``n_retries`` set per item) and, per item, every ``LLMResult`` produced (first
-    attempt plus retries, so ``len(results[i]) - 1 == decisions[i].n_retries``).
+    attempt plus retries, so ``len(results[i]) - 1 == decisions[i].n_retries``). Each
+    result carries the exact conversation sent in ``LLMResult.messages``.
     """
+    from src.llm.backends import chat_batch_recorded
+
     conversations = [list(messages) for messages in batch_messages]
-    first = backend.chat_batch(
-        conversations, temperature=temperature, max_new_tokens=max_new_tokens, seed=seed
+    first = chat_batch_recorded(
+        backend, conversations, temperature=temperature, max_new_tokens=max_new_tokens, seed=seed
     )
     results: list[list[LLMResult]] = [[r] for r in first]
     decisions = [parse_decision(r.text) for r in first]
@@ -289,7 +292,8 @@ def decide_with_retry(
                 {"role": "user", "content": RETRY_MESSAGE},
             ]
         retry_seed = None if seed is None else seed + attempt
-        retried = backend.chat_batch(
+        retried = chat_batch_recorded(
+            backend,
             [conversations[i] for i in pending],
             temperature=temperature,
             max_new_tokens=max_new_tokens,

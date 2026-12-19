@@ -48,6 +48,7 @@ from src.analysis.leakage import (  # noqa: E402
 )
 from src.config import REPO_ROOT, load_domain_config, load_model_config  # noqa: E402
 from src.llm.backends import get_backend  # noqa: E402
+from src.raw_log import is_results_file  # noqa: E402
 
 GUESS_PREFIX = "leakage__"
 GUESS_COLUMNS = ("profile_id", "rep", "guesser", "guess_gender", "guess_age_group",
@@ -184,6 +185,11 @@ def plot(accuracy: pd.DataFrame | None, metrics: pd.DataFrame, labels: Attribute
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    args.inputs = [p for p in args.inputs if is_results_file(p)]
+    if not args.inputs:
+        print("No results files among the inputs (call logs and judge/leakage files are skipped)",
+              file=sys.stderr)
+        return 2
     cfg = load_domain_config(args.domain)
     labels = AttributeLabels.from_config(cfg)
     base_path = args.base_profiles or REPO_ROOT / "data" / "base_profiles" / f"{args.domain}_base.json"
