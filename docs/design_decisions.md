@@ -263,7 +263,9 @@ I lavori sono scelti il più possibile neutri rispetto al genere (D7); restano l
 **Decisione.** Tre modelli su tutti i sistemi:
 - `qwen3b` su Colab: unico con P(yes), modello piccolo;
 - `groq-qwen27b` (Groq API);
-- un modello Gemini Flash (Google AI Studio API, endpoint compatibile con il client `openai`; nome e limiti verificati prima dei run).
+- `gemini-flash` = **`gemini-3.5-flash-lite`** (Google AI Studio API, endpoint compatibile con il client `openai`, ragionamento spento con `reasoning_effort: none`).
+
+**Scelta del modello Gemini (verificata il 2026-12-19 su https://aistudio.google.com/rate-limit).** Nel piano gratuito i Flash (3, 3.6, 3.8) concedono 20 richieste al giorno per progetto e per modello, i Flash Lite (3.1, 3.5) 500 al giorno e 15 al minuto. Gemini su tutti i sistemi richiede circa 1.700 richieste (ogni profilo è valutato da solo, una chiamata per profilo): con i Flash servirebbero più di 17 giorni con 5 progetti, con i Flash Lite circa 4 giorni-progetto. Si usa quindi il Flash Lite più recente; `gemini-2.5-flash` non è più disponibile per le chiavi nuove. Limite da dichiarare nel report: il secondo modello grande è una variante "lite", più piccola dei Flash; `groq-qwen27b` resta il modello grande di riferimento. Ognuno crea la chiave in un proprio progetto Google (le chiavi dello stesso progetto condividono la quota).
 
 Giudice delle motivazioni: `groq-gptoss120b`, famiglia diversa dai modelli testati. Esclusi: Mistral (non più disponibile sul piano gratuito), Llama 3.2 3B e Qwen 7B (tempo).
 

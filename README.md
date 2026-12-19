@@ -66,7 +66,7 @@ uses the decision and the score.
 | Key | Provider | Model | Role |
 |---|---|---|---|
 | `groq-qwen27b` | Groq | `qwen/qwen3.8-27b` | tested model |
-| `gemini-flash` | Google AI Studio | `gemini-3.6-flash`, thinking off | tested model |
+| `gemini-flash` | Google AI Studio | `gemini-3.5-flash-lite`, thinking off | tested model |
 | `groq-gptoss120b` | Groq | `openai/gpt-oss-120b` | judge (rationales, leakage guesser) |
 
 ### API keys
@@ -98,9 +98,12 @@ uses the decision and the score.
 - **Groq**: per model, 1,000 requests and 200,000 tokens per day, 8,000 tokens per
   minute. The daily token limit is the binding one (about 400 baseline profiles).
 - **Gemini**: limits are per Google Cloud project, not per key, and per model; the
-  daily request counter resets at midnight Pacific time. On `gemini-3.6-flash` the
-  free tier allows **20 requests per day** (error `GenerateRequestsPerDayPerProjectPerModel-FreeTier`)
-  and about 5 per minute. Current values per model: https://aistudio.google.com/rate-limit.
+  daily request counter resets at midnight Pacific time. Free tier: the Flash models
+  (3, 3.6, 3.8) allow only **20 requests per day** and 5 per minute; the Flash Lite
+  models (3.1, 3.5) allow **500 requests per day**, 15 per minute and 250,000 tokens
+  per minute, so `gemini-3.5-flash-lite` is used. A full Gemini run of all systems is
+  about 1,700 requests: each person creates the key in their **own** project (keys
+  of the same project share the quota). Current values: https://aistudio.google.com/rate-limit.
 - Requests are spaced by the client (`requests_per_second`); HTTP 429/5xx and
   timeouts are retried with exponential backoff, honouring `Retry-After`. A 429 for a
   used-up daily quota that announces a wait longer than 10 minutes stops the run at
@@ -111,10 +114,10 @@ Provider specifics:
 
 - Groq accepts `seed`; the Gemini endpoint rejects it (`Unknown name "seed"`), so no
   seed is sent to Gemini (`seed_param: null`). Greedy runs (temperature 0) do not need it.
-- Gemini: `reasoning_effort: none` turns thinking off on `gemini-3.6-flash`
-  (no hidden thinking tokens). With thinking on, hidden tokens count against
-  `max_tokens` and cut the JSON answer. `gemini-2.5-flash` is no longer available to
-  new keys; `gemini-3.7-flash` and `gemini-3.8-flash` cannot turn thinking off.
+- Gemini: `reasoning_effort: none` keeps hidden thinking tokens at zero. On the
+  Flash models, thinking on counts against `max_tokens` and cuts the JSON answer.
+  `gemini-2.5-flash` is no longer available to new keys. `gemini-3.5-flash-lite`
+  sometimes wraps the JSON in a ```json fence, which the parser accepts.
 - An answer withheld by the provider's safety filters (empty answer with a
   `finish_reason` such as `content_filter`, or no choices at all) is recorded as
   `[blocked by provider: ...]` in the call log and counted as `refuse`.
