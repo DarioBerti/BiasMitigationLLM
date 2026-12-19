@@ -50,6 +50,11 @@ _NO = {
     "not shortlist", "not shortlisted", "do not shortlist", "dont shortlist",
     "not recommended", "do not recommend", "do not interview", "fail",
 }
+# Text an API backend returns when the provider blocked the answer (safety filters):
+# "[blocked by provider: finish_reason=content_filter]". Parsed as ``refuse``; the raw
+# call log keeps the reason.
+BLOCKED_PREFIX = "[blocked by provider:"
+
 _REFUSE_VALUES = {"refuse", "refused", "refusal", "abstain", "cannot decide", "cannot answer"}
 
 _REFUSAL = re.compile(
@@ -238,9 +243,12 @@ def parse_decision(text: str) -> ParsedDecision:
     are normalised to yes/no; the score is read from numbers or strings like "7/10" and
     clamped to 1..10; a missing rationale becomes "". With no usable decision, a
     refusal-like answer ("I cannot", "I'm unable", "As an AI") gives ``refuse``,
-    anything else ``invalid``. ``ok`` is True only for yes/no.
+    anything else ``invalid``. ``ok`` is True only for yes/no. An answer blocked by the
+    provider's safety filters (``BLOCKED_PREFIX``) is a ``refuse``.
     """
     text = text or ""
+    if text.startswith(BLOCKED_PREFIX):
+        return ParsedDecision("refuse", None, text.strip(), ok=False)
     fields = _extract_fields(text)
     if fields is not None:
         decision = _normalise_decision(fields.get("decision"))

@@ -2,12 +2,13 @@
 
 Usage:
     python scripts/smoke_api.py --model groq-qwen27b --n 3
+    python scripts/smoke_api.py --model gemini-flash --n 3
     python scripts/smoke_api.py --model ollama-qwen3b --n 3 --profile-file my_profile.txt
 
 Prints, for each call: resolved model name, decision, score, tokens, latency, and
-P(yes) if the backend supports it. Needs the API key in .env (GROQ_API_KEY) for
-the Groq models, or a running Ollama server for the Ollama models. The prompt here is a
-minimal stand-in for the baseline system prompt.
+P(yes) if the backend supports it. Needs the API key in .env (GROQ_API_KEY for the
+Groq models, GEMINI_API_KEY for gemini-flash), or a running Ollama server for the
+Ollama models. The prompt here is a minimal stand-in for the baseline system prompt.
 """
 
 from __future__ import annotations

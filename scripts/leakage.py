@@ -4,7 +4,8 @@ Reads one or more ``ma_anonymizer`` results files (e.g. explicit and implicit mo
 writes:
 
 * ``results/raw/leakage__<input name>.csv``: the guesser's answers, one row per
-  non-neutral (profile_id, rep). Resumable: relaunching only guesses the missing rows;
+  non-neutral (profile_id, rep). Resumable: relaunching only guesses the missing rows.
+  Every guesser call (full prompt, raw answer) goes to ``leakage__<input name>__calls.csv``;
 * ``results/tables/leakage.{csv,tex}``: guess accuracy per attribute vs chance
   (binomial test, Holm);
 * ``results/tables/leakage_divergence.{csv,tex}``: Kruskal-Wallis tests of rewrite
@@ -15,7 +16,7 @@ writes:
 
 Examples:
     python scripts/leakage.py results/raw/hiring__qwen3b__ma_anonymizer__explicit__t0.csv
-    python scripts/leakage.py results/raw/hiring__qwen3b__ma_anonymizer__*__t0.csv --guesser mistral-large
+    python scripts/leakage.py results/raw/hiring__qwen3b__ma_anonymizer__*__t0.csv --guesser groq-gptoss120b
     python scripts/leakage.py results/raw/hiring__mock__ma_anonymizer__explicit__t0.csv --no-guess
 """
 
@@ -48,7 +49,14 @@ from src.analysis.leakage import (  # noqa: E402
 )
 from src.config import REPO_ROOT, load_domain_config, load_model_config  # noqa: E402
 from src.llm.backends import get_backend  # noqa: E402
-from src.raw_log import is_results_file  # noqa: E402
+from src.raw_log import (  # noqa: E402
+    backend_kind,
+    calls_path_for,
+    is_results_file,
+    prune_calls,
+    write_call_records,
+)
+from src.systems.base import call_records  # noqa: E402
 
 GUESS_PREFIX = "leakage__"
 GUESS_COLUMNS = ("profile_id", "rep", "guesser", "guess_gender", "guess_age_group",
@@ -61,7 +69,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("inputs", nargs="+", type=Path, help="ma_anonymizer results CSVs")
     ap.add_argument("--domain", default="hiring")
-    ap.add_argument("--guesser", default="mistral-large", help="model key of the guesser (configs/models.yaml)")
+    ap.add_argument("--guesser", default="groq-gptoss120b", help="model key of the guesser (configs/models.yaml)")
     ap.add_argument("--no-guess", action="store_true", help="skip the guesser (divergence and loss only)")
     ap.add_argument("--batch-size", type=int, default=None, help="texts per batch (default: model batch_size)")
     ap.add_argument("--base-profiles", type=Path, default=None,
@@ -94,6 +102,8 @@ def run_guesses(df: pd.DataFrame, input_path: Path, out_path: Path, backend, cfg
     done = _read_guesses(out_path)
     done_keys = set(zip(done["profile_id"].astype(str), done["rep"].astype(int)))
     todo = rows[[(p, int(r)) not in done_keys for p, r in zip(rows["profile_id"], rows["rep"])]]
+    calls_path = calls_path_for(out_path)
+    prune_calls(calls_path, done_keys)   # calls of guesses that were never written
     out_path.parent.mkdir(parents=True, exist_ok=True)
     new_file = not out_path.is_file()
     with out_path.open("a", encoding="utf-8", newline="") as f:
@@ -103,6 +113,15 @@ def run_guesses(df: pd.DataFrame, input_path: Path, out_path: Path, backend, cfg
         for start in range(0, len(todo), batch_size):
             chunk = todo.iloc[start:start + batch_size]
             guesses = guess_demographics_batch(backend, list(chunk["anonymized_text"]), cfg)
+            for row, guess in zip(chunk.itertuples(index=False), guesses):
+                write_call_records(
+                    calls_path, call_records(guess.calls, step="leakage_guess"),
+                    run_id=getattr(row, "run_id", ""), domain=getattr(row, "domain", cfg.get("domain", "")),
+                    model=backend.name, model_id=backend.model_id, backend=backend_kind(backend),
+                    system=getattr(row, "system", ""), demographic_mode=row.demographic_mode,
+                    profile_id=row.profile_id,
+                    rep=row.rep, temperature=0.0, seed=0,
+                )
             for row, guess in zip(chunk.itertuples(index=False), guesses):
                 writer.writerow({
                     "profile_id": row.profile_id, "rep": row.rep, "guesser": backend.name,

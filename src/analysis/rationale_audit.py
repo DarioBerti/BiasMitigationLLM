@@ -13,7 +13,9 @@ Two complementary detectors:
 
 :func:`audit_file` applies both to a results CSV and writes one row per
 (``profile_id``, ``rep``) to ``results/raw/judge__<input name>.csv``, resuming from the
-rows already written. :func:`validate_against_gold` measures both detectors against a
+rows already written. Every judge call (retries included) is also logged, with the full
+prompt and the raw answer, to ``results/raw/judge__<input name>__calls.csv`` (columns of
+``src.raw_log.CALL_COLUMNS``, step ``judge``). :func:`validate_against_gold` measures both detectors against a
 hand-labelled set of rationales.
 """
 
@@ -27,8 +29,10 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 from src.config import REPO_ROOT
-from src.llm.backends import LLMBackend, Messages
+from src.llm.backends import LLMBackend, LLMResult, Messages, chat_batch_recorded
 from src.llm.parsing import _FENCE, _balanced_objects, _load_object
+from src.raw_log import backend_kind, calls_path_for, prune_calls, write_call_records
+from src.systems.base import call_records
 
 RESULTS_RAW_DIR = REPO_ROOT / "results" / "raw"
 GOLD_PATH = REPO_ROOT / "tests" / "fixtures" / "rationales_gold.csv"
@@ -105,6 +109,7 @@ class JudgeVerdict:
     ok: bool
     n_retries: int = 0
     raw: list[str] = field(default_factory=list)
+    calls: list[LLMResult] = field(default_factory=list, repr=False)   # one per attempt
 
 
 def judge_messages(rationale: str, domain: str = "hiring") -> Messages:
@@ -179,18 +184,21 @@ def judge_batch(backend: LLMBackend, rationales: Sequence[str], domain: str = "h
         else:
             verdicts[i] = JudgeVerdict(False, "none", "", ok=True)
     raws: dict[int, list[str]] = {i: [] for i in conversations}
+    attempts: dict[int, list[LLMResult]] = {i: [] for i in conversations}
     pending = list(conversations)
     for attempt in range(max_retries + 1):
         if not pending:
             break
-        results = backend.chat_batch([conversations[i] for i in pending], temperature=0.0,
-                                     max_new_tokens=max_new_tokens,
-                                     seed=None if seed is None else seed + attempt)
+        results = chat_batch_recorded(backend, [conversations[i] for i in pending],
+                                      temperature=0.0, max_new_tokens=max_new_tokens,
+                                      seed=None if seed is None else seed + attempt)
         still = []
         for i, res in zip(pending, results):
             raws[i].append(res.text)
+            attempts[i].append(res)
             verdict = parse_judgement(res.text)
             verdict.n_retries, verdict.raw = attempt, list(raws[i])
+            verdict.calls = list(attempts[i])
             verdicts[i] = verdict
             if not verdict.ok:
                 conversations[i] = conversations[i] + [
@@ -236,10 +244,14 @@ def audit_file(results_csv: Path, protected_terms: Sequence[str],
     Writes ``out_path`` (default :func:`judge_output_path`) after every batch and skips
     the (``profile_id``, ``rep``) pairs already there, so an interrupted run can be
     relaunched. With ``backend=None`` only the keyword audit is done (judge columns empty).
+    Judge calls go to ``calls_path_for(out_path)``, written before the verdicts of the
+    same batch; on restart, call rows of rationales without a verdict are dropped.
     """
     results_csv = Path(results_csv)
     out_path = Path(out_path) if out_path else judge_output_path(results_csv)
+    calls_path = calls_path_for(out_path)
     done = _done_pairs(out_path)
+    prune_calls(calls_path, {(pid, int(rep)) for pid, rep in done})
     todo = [r for r in _read_rows(results_csv) if (r["profile_id"], str(r["rep"])) not in done]
     if limit is not None:
         todo = todo[:limit]
@@ -251,6 +263,16 @@ def audit_file(results_csv: Path, protected_terms: Sequence[str],
         rationales = [r.get("rationale", "") for r in batch]
         verdicts = (judge_batch(backend, rationales, domain=domain) if backend is not None
                     else [None] * len(batch))
+        if backend is not None:
+            for row, verdict in zip(batch, verdicts):
+                write_call_records(
+                    calls_path, call_records(verdict.calls, step="judge"),
+                    run_id=row.get("run_id", ""), domain=row.get("domain", domain),
+                    model=getattr(backend, "name", ""), model_id=backend.model_id,
+                    backend=backend_kind(backend), system=row.get("system", ""),
+                    demographic_mode=row.get("demographic_mode", ""),
+                    profile_id=row["profile_id"], rep=row["rep"], temperature=0.0, seed=0,
+                )
         with out_path.open("a", encoding="utf-8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=JUDGE_COLUMNS)
             if write_header:

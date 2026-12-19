@@ -2,13 +2,14 @@
 
 For each input ``results/raw/<name>.csv`` writes ``results/raw/judge__<name>.csv`` with
 one row per (profile_id, rep): keyword flag (protected terms of the domain config) and
-the verdict of an LLM judge. Resumable: relaunching skips rows already judged.
+the verdict of an LLM judge, and ``results/raw/judge__<name>__calls.csv`` with every
+judge call (full prompt, raw answer). Resumable: relaunching skips rows already judged.
 
 Examples:
     python scripts/judge_rationales.py results/raw/hiring__qwen3b__baseline__explicit__t0.csv
-    python scripts/judge_rationales.py results/raw/hiring__*.csv --judge mistral-large
+    python scripts/judge_rationales.py results/raw/hiring__*.csv --judge groq-gptoss120b
     python scripts/judge_rationales.py results/raw/hiring__*.csv --keywords-only
-    python scripts/judge_rationales.py --validate --judge mistral-large   # metrics on the gold set
+    python scripts/judge_rationales.py --validate --judge groq-gptoss120b   # metrics on the gold set
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("inputs", nargs="*", type=Path, help="results CSV files (results/raw/...)")
     ap.add_argument("--domain", default="hiring", help="domain config with protected_terms (default: hiring)")
-    ap.add_argument("--judge", default="mistral-large", help="judge model key in configs/models.yaml")
+    ap.add_argument("--judge", default="groq-gptoss120b", help="judge model key in configs/models.yaml")
     ap.add_argument("--keywords-only", action="store_true", help="skip the LLM judge")
     ap.add_argument("--batch-size", type=int, default=None, help="rationales per batch (default: model batch_size)")
     ap.add_argument("--limit", type=int, default=None, help="judge at most N new rows per file")

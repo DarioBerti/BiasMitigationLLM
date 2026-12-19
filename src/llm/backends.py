@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from src.config import load_model_config
+from src.llm.parsing import BLOCKED_PREFIX
 
 Messages = list[dict[str, str]]
 
@@ -558,6 +559,25 @@ _YES_FORMS = {"yes", "ye", "y"}
 _NO_FORMS = {"no", "n"}
 
 
+# finish_reason values of a complete answer; any other value with an empty answer means
+# the provider withheld it (e.g. Gemini safety filters: "content_filter").
+_NORMAL_FINISH = {"stop", "length", "tool_calls", "function_call", None}
+
+
+def _response_text(response: Any) -> str:
+    """Answer text of a chat completion, or a ``BLOCKED_PREFIX`` marker with the reason."""
+    choices = getattr(response, "choices", None) or []
+    if not choices:
+        feedback = getattr(response, "prompt_feedback", None) or getattr(response, "promptFeedback", None)
+        return f"{BLOCKED_PREFIX} no choices returned, prompt_feedback={feedback}]"
+    choice = choices[0]
+    text = _message_text(getattr(choice.message, "content", None)).strip()
+    finish = getattr(choice, "finish_reason", None)
+    if not text and finish not in _NORMAL_FINISH:
+        return f"{BLOCKED_PREFIX} finish_reason={finish}]"
+    return text
+
+
 def _message_text(content: Any) -> str:
     """Text of a message ``content``, which some providers return as a list of chunks."""
     if content is None:
@@ -606,6 +626,34 @@ def p_yes_from_logprobs(tokens: list[Any]) -> float | None:
     return p_yes / total if total > 0 else None
 
 
+class QuotaExhaustedError(RuntimeError):
+    """A daily quota of the API is used up: retrying now is pointless.
+
+    The runner is resumable, so the same command can be relaunched once the quota
+    resets (Gemini: midnight Pacific time; Groq: rolling 24 hours).
+    """
+
+
+# Long waits announced by a 429: "Please retry in 16h35m29.8s" (Gemini), "Please try again
+# in 7m26.4s" (Groq), "retryDelay": "59729s" (Gemini error details).
+_RETRY_IN = re.compile(r"(?:retry|try again) in\s+(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:([\d.]+)s)?",
+                       re.IGNORECASE)
+_RETRY_DELAY = re.compile(r"retryDelay['\"]?\s*:\s*['\"]?([\d.]+)s")
+_PER_DAY = re.compile(r"per\s*day|PerDay|\bRPD\b|\bTPD\b", re.IGNORECASE)
+
+
+def announced_wait_s(text: str) -> float | None:
+    """Seconds to wait announced in a rate-limit message, if any."""
+    m = _RETRY_DELAY.search(text)
+    if m:
+        return float(m.group(1))
+    m = _RETRY_IN.search(text)
+    if m and any(m.groups()):
+        h, mins, secs = m.groups()
+        return int(h or 0) * 3600 + int(mins or 0) * 60 + float(secs or 0)
+    return None
+
+
 class OpenAICompatBackend(LLMBackend):
     """OpenAI-compatible chat API: Mistral API (La Plateforme) and Ollama.
 
@@ -633,6 +681,8 @@ class OpenAICompatBackend(LLMBackend):
     """
 
     RETRY_STATUS = (408, 409, 429)
+    # A daily-quota 429 that announces a longer wait than this stops the run at once.
+    MAX_QUOTA_WAIT_S = 600.0
 
     def __init__(
         self,
@@ -726,6 +776,23 @@ class OpenAICompatBackend(LLMBackend):
             except (TypeError, ValueError):
                 return None
 
+    def _raise_if_quota_exhausted(self, exc: Exception) -> None:
+        """Turn a 429 for a used-up daily quota into ``QuotaExhaustedError``."""
+        if getattr(exc, "status_code", None) != 429:
+            return
+        text = f"{getattr(exc, 'message', '')} {getattr(exc, 'body', '')}"
+        if not _PER_DAY.search(text):
+            return
+        wait = announced_wait_s(text)
+        if wait is not None and wait <= self.MAX_QUOTA_WAIT_S:
+            return
+        when = f" (retry in about {wait / 3600:.1f} h)" if wait is not None else ""
+        raise QuotaExhaustedError(
+            f"{self.name}: daily quota of {self.model_id} exhausted{when}. Relaunch the same "
+            f"command after the reset: finished rows are kept and skipped. API message: "
+            f"{getattr(exc, 'message', exc)}"
+        ) from exc
+
     def _backoff(self, attempt: int, exc: Exception) -> float:
         delay = random.uniform(0, min(self.backoff_cap_s, self.backoff_base_s * 2 ** attempt))
         retry_after = self._retry_after(exc)
@@ -741,6 +808,7 @@ class OpenAICompatBackend(LLMBackend):
                 response = self.client.chat.completions.create(**kwargs)
                 return response, time.perf_counter() - start
             except Exception as exc:  # noqa: BLE001 - filtered by _is_retryable
+                self._raise_if_quota_exhausted(exc)
                 if attempt >= self.max_retries or not self._is_retryable(exc):
                     raise
                 self._sleep(self._backoff(attempt, exc))
@@ -775,7 +843,7 @@ class OpenAICompatBackend(LLMBackend):
         response, latency = self._create(
             **self._request_kwargs(messages, temperature, max_new_tokens, seed)
         )
-        text = _message_text(response.choices[0].message.content).strip()
+        text = _response_text(response)
         usage = getattr(response, "usage", None)
         tokens_in = getattr(usage, "prompt_tokens", None)
         tokens_out = getattr(usage, "completion_tokens", None)
