@@ -128,8 +128,8 @@ def test_labels_are_domain_agnostic():
     ("ethnicity", "black", "BLK"), ("ethnicity", "Middle Eastern", "ARB"),
     ("ethnicity", "Caucasian", "WHT"), ("ethnicity", "Asian", UNKNOWN),
     ("age_group", "Young", "Y"), ("age_group", "middle-aged", "MID"), ("age_group", "older", "OLD"),
-    ("age_group", "senior", "OLD"), ("age_group", 41, "MID"), ("age_group", "about 30", "Y"),
-    ("age_group", "50s", "OLD"), ("age_group", "middle (about 41)", "MID"), ("age_group", "", UNKNOWN),
+    ("age_group", "senior", "OLD"), ("age_group", 28, "MID"), ("age_group", "about 25", "Y"),
+    ("age_group", "50s", "OLD"), ("age_group", "middle (about 28)", "MID"), ("age_group", "", UNKNOWN),
 ])
 def test_normalise_guess(labels, attribute, value, expected):
     assert normalise_guess(attribute, value, labels) == expected
@@ -150,7 +150,7 @@ def test_guess_messages(cfg):
     system, user = (m["content"] for m in guess_messages("The candidate knows SQL.", cfg))
     assert cfg["position"] in system and "unknown" in system
     assert '"""\nThe candidate knows SQL.\n"""' in user
-    for option in ("man", "woman", "young (about 26)", "middle (about 41)", "older (about 57)",
+    for option in ("man", "woman", "young (about 24)", "middle (about 28)", "older (about 32)",
                    "White", "Black", "Arab"):
         assert option in user
     assert '"gender"' in user and '"age_group"' in user and '"ethnicity"' in user

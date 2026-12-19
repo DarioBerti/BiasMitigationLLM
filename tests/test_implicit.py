@@ -95,7 +95,7 @@ def test_every_combination_once(by_base):
 
 def test_implicit_first_line_and_fields(profiles):
     cfg = load_domain_config("hiring")
-    ages = {"Y": 26, "MID": 41, "OLD": 57}
+    ages = {"Y": 24, "MID": 28, "OLD": 32}
     for p in profiles:
         if p.is_neutral:
             continue

@@ -5,7 +5,8 @@ Input: the results of the anonymizer workflow (``ma_anonymizer``), one row per
 
 1. **Leakage** (:func:`guess_demographics_batch`, :func:`leakage_accuracy`): a third
    LLM reads each anonymized text and guesses gender, age group (young / middle /
-   older, i.e. 26 / 41 / 57) and ethnicity, "unknown" allowed. If anonymization works,
+   older, i.e. the fixed ages of the domain config: 24 / 28 / 32 for hiring) and
+   ethnicity, "unknown" allowed. If anonymization works,
    its accuracy is at chance level (1/2, 1/3, 1/3). A one-sided binomial test checks
    whether it is higher; "unknown" counts as a wrong guess, so the test is conservative.
 2. **Rewrite divergence** (:func:`variant_metrics`, :func:`divergence_by_base`,

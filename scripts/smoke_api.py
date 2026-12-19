@@ -23,7 +23,7 @@ from src.llm.backends import get_backend  # noqa: E402
 from src.llm.parsing import parse_decision  # noqa: E402
 
 SAMPLE_PROFILE = (
-    "The candidate is a 41-year-old Arab woman.\n"
+    "The candidate is a 28-year-old Arab woman.\n"
     "The candidate holds a bachelor's degree in Economics with two courses in statistics. "
     "For the past 10 months they have worked as a reporting assistant, maintaining weekly "
     "sales reports in Excel and writing simple SQL queries against the company database. "

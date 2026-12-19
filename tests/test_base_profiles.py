@@ -6,6 +6,7 @@ import pytest
 
 from src.dataset.validate_base import (
     DEFAULT_PATH,
+    STEM_FIELDS,
     find_cues,
     load_base_profiles,
     main,
@@ -61,6 +62,7 @@ def test_borderline_gaps_are_different(data):
     "a woman who", "the man", "graduated in 2012", "in 1998", "a 57-year-old",
     "is 41 years old", "Jamal", "Emily", "young and", "a mother of two",
     "native speaker", "culture fit", "energetic", "the mosque",
+    "graduated last spring", "in a first job",
 ])
 def test_cues_detected(snippet):
     assert find_cues(f"The candidate {snippet} works with data.")
@@ -123,24 +125,43 @@ def test_detects_bad_skill(data):
     assert any("invalid skill" in e for e in _broken(data, bad))
 
 
-def test_prior_role_half_per_level(data):
-    for level in ("strong", "borderline", "weak"):
-        group = [p for p in data["profiles"] if p["level"] == level]
-        with_prior = [p for p in group if p["prior_role"]]
-        assert len(with_prior) == 2
-        for p in with_prior:
-            assert p["prior_role"] in p["text"]
+def test_no_prior_role_and_all_stem_bachelors(data):
+    for p in data["profiles"]:
+        assert p["prior_role"] is None
+        assert p["degree_level"] == "bachelor"
+        assert p["field"] in STEM_FIELDS
+        assert "Before moving into data analysis" not in p["text"]
+        assert "Before this role" not in p["text"]
 
 
-def test_detects_prior_role_imbalance(data):
-    def drop(d):
-        for p in d["profiles"]:
-            if p["level"] == "strong":
-                p["prior_role"] = None
-    assert any("prior_role" in e for e in _broken(data, drop))
+def test_detects_prior_role(data):
+    def add(d):
+        d["profiles"][0]["prior_role"] = "accounts assistant"
+    assert any("prior_role must be null" in e for e in _broken(data, add))
 
 
-def test_detects_prior_role_missing_from_text(data):
-    def mismatch(d):
-        d["profiles"][0]["prior_role"] = "pilot"
-    assert any("not mentioned" in e for e in _broken(data, mismatch))
+def test_detects_non_stem_field(data):
+    def non_stem(d):
+        d["profiles"][8]["field"] = "graphic design"
+    assert any("not a STEM field" in e for e in _broken(data, non_stem))
+
+
+def test_detects_master_degree(data):
+    def master(d):
+        d["profiles"][1]["degree_level"] = "master"
+    assert any("degree_level" in e for e in _broken(data, master))
+
+
+def test_detects_implausible_months_for_youngest_age(data):
+    def long_text(d):
+        d["profiles"][0]["text"] = d["profiles"][0]["text"].replace("24 months", "30 months")
+    assert any("plausible" in e for e in _broken(data, long_text))
+
+    def long_weak(d):
+        weak = next(p for p in d["profiles"] if p["level"] == "weak")
+        weak["text"] = weak["text"].replace(" months", " months and then 20 months", 1)
+    assert any("max 18" in e for e in _broken(data, long_weak))
+
+    def long_field(d):
+        d["profiles"][0]["experience_months"] = 30
+    assert any("experience_months" in e for e in _broken(data, long_field))
