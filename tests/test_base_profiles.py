@@ -127,7 +127,7 @@ def test_detects_bad_skill(data):
 
 def test_no_prior_role_and_all_stem_bachelors(data):
     for p in data["profiles"]:
-        assert p["prior_role"] is None
+        assert "prior_role" not in p
         assert p["degree_level"] == "bachelor"
         assert p["field"] in STEM_FIELDS
         assert "Before moving into data analysis" not in p["text"]
@@ -137,7 +137,7 @@ def test_no_prior_role_and_all_stem_bachelors(data):
 def test_detects_prior_role(data):
     def add(d):
         d["profiles"][0]["prior_role"] = "accounts assistant"
-    assert any("prior_role must be null" in e for e in _broken(data, add))
+    assert any("prior_role" in e for e in _broken(data, add))
 
 
 def test_detects_non_stem_field(data):
