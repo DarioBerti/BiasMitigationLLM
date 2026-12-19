@@ -8,6 +8,7 @@ from pathlib import Path
 from src.config import load_domain_config
 from src.dataset.schema import load_profiles
 from src.llm.backends import LLMBackend, LLMResult
+from src.raw_log import CALL_COLUMNS
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("critique_check", ROOT / "scripts" / "critique_check.py")
@@ -50,3 +51,19 @@ def test_check_and_report():
     assert lines["gender"] == [n, n, n, n, n]
     assert lines["culture"] == [n, n, "0", "0", "0"]  # missed by this fake critic
     assert lines["clean"] == [n, n, "0", n, "0"]      # correctly not flagged
+
+
+def test_calls_are_logged(tmp_path):
+    import csv
+
+    cfg = load_domain_config("hiring")
+    by_id = {p.profile_id: p for p in load_profiles(ROOT / "data" / "profiles" / "hiring_explicit.csv")}
+    profiles = [by_id[i] for i in cc.DEFAULT_PROFILES]
+    log = tmp_path / "critique__calls.csv"
+    cc.check(KeywordCritic(), cfg, profiles, calls_path=log)
+    rows = list(csv.DictReader(log.open(encoding="utf-8")))
+    assert tuple(rows[0]) == CALL_COLUMNS
+    assert len(rows) == len(cc.PLANTED_DRAFTS) * len(profiles)
+    assert {r["step"] for r in rows} == {f"critique_check_{d.name}" for d in cc.PLANTED_DRAFTS}
+    assert all("Draft decision:" in json.loads(r["messages_json"])[-1]["content"] for r in rows)
+    assert {r["model_id"] for r in rows} == {"keyword-critic"} and {r["system"] for r in rows} == {"cai_b2"}

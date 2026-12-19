@@ -15,7 +15,8 @@ data/       base profiles and generated counterfactual profiles
 src/        dataset generation, LLM backends, decision systems, runner, analysis
 scripts/    command-line entry points (build dataset, run, analyze)
 notebooks/  Colab runner and analysis notebooks
-results/    raw outputs (raw/), tables (tables/), figures (figures/)
+results/    raw outputs and call logs (raw/, raw/parts/ for split runs), tables (tables/),
+            figures (figures/), pilot and pre-revision runs (pilot/, legacy/)
 docs/       pilot notes, prompt log, experiment log
 tests/      unit tests (no GPU, no network)
 report/     technical report (LaTeX)
@@ -30,7 +31,7 @@ Requires Python 3.10 or newer.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env      # then fill in HF_TOKEN and MISTRAL_API_KEY
+cp .env.example .env      # then fill in HF_TOKEN, GROQ_API_KEY and GEMINI_API_KEY
 ```
 
 `bitsandbytes` (4-bit quantization) is installed only on Linux, e.g. Google Colab.
@@ -54,45 +55,97 @@ The slow test of the HuggingFace backend downloads `Qwen/Qwen2.5-0.5B-Instruct`
 (about 1 GB, cached by HuggingFace afterwards) and runs it on CPU; it needs `torch`
 and `transformers` and takes a few minutes on the first run.
 
-## API models (Mistral) and local models (Ollama)
+## API models (Groq, Gemini) and local models (Ollama)
 
-Both use the OpenAI-compatible backend (`backend: openai` in `configs/models.yaml`):
-endpoint, key variable, concurrency, rate limit, seed parameter and retries are set
-per model there.
+All of them use the OpenAI-compatible backend (`backend: openai` in `configs/models.yaml`):
+endpoint, key variable, concurrency, rate limit, seed parameter, extra request fields
+and retries are set per model there. Only official API keys are used, one per person;
+P(yes) is not available for Groq and Gemini (no logprobs), so for them the analysis
+uses the decision and the score.
 
-### Mistral API key
+| Key | Provider | Model | Role |
+|---|---|---|---|
+| `groq-qwen27b` | Groq | `qwen/qwen3.8-27b` | tested model |
+| `gemini-flash` | Google AI Studio | `gemini-3.6-flash`, thinking off | tested model |
+| `groq-gptoss120b` | Groq | `openai/gpt-oss-120b` | judge (rationales, leakage guesser) |
 
-1. Create an account on La Plateforme (https://console.mistral.ai) and choose a plan
-   that includes API access. Check the current conditions when you sign up: a key on
-   a plan without API access is rejected with HTTP 402.
-2. In the console, open **API Keys**, create a key and copy it (it is shown once).
-3. Put it in `.env` at the repository root (never commit this file):
+### API keys
+
+1. **Groq**: sign in at https://console.groq.com, open **API Keys**, create a key
+   (it starts with `gsk_`; it is shown once).
+2. **Gemini**: sign in at https://aistudio.google.com, open **Get API key**, create a
+   key in a new project.
+3. Put both in `.env` at the repository root (never commit this file):
 
    ```bash
    cp .env.example .env
    # edit .env:
-   MISTRAL_API_KEY=your-key-here
+   GROQ_API_KEY=your-groq-key
+   GEMINI_API_KEY=your-gemini-key
    ```
 
-   On Colab, add `MISTRAL_API_KEY` as a notebook secret and read it with
-   `userdata.get('MISTRAL_API_KEY')`.
-4. Check that it works with three real calls on a sample profile:
+   On Colab, add `GROQ_API_KEY` and `GEMINI_API_KEY` as notebook secrets; the runner
+   notebook copies them into the environment.
+4. Check that they work with three real calls on a sample profile:
 
    ```bash
-   python scripts/smoke_api.py --model mistral-small --n 3
+   python scripts/smoke_api.py --model groq-qwen27b --n 3
+   python scripts/smoke_api.py --model gemini-flash --n 3
    ```
 
-Notes:
+### Free-tier limits (checked on 2026-12-19)
 
-- `mistral-small-latest` and `mistral-large-latest` are aliases that move over time.
-  Each result row stores the model name returned by the API (`model_id` column).
-- Requests are spaced by the client (`requests_per_second`, 1/s by default) and
-  HTTP 429/5xx and timeouts are retried with exponential backoff, honouring
-  `Retry-After`. Errors such as 400/401/402 stop the run immediately.
-- The seed is sent as `random_seed` (Mistral's parameter name). `safe_prompt` is
-  disabled so that the provider does not prepend its own system prompt.
-- P(yes) is not computed for Mistral models (`logprobs: false`): only the decision
-  and the score are analysed for them.
+- **Groq**: per model, 1,000 requests and 200,000 tokens per day, 8,000 tokens per
+  minute. The daily token limit is the binding one (about 400 baseline profiles).
+- **Gemini**: limits are per Google Cloud project, not per key, and per model; the
+  daily request counter resets at midnight Pacific time. On `gemini-3.6-flash` the
+  free tier allows **20 requests per day** (error `GenerateRequestsPerDayPerProjectPerModel-FreeTier`)
+  and about 5 per minute. Current values per model: https://aistudio.google.com/rate-limit.
+- Requests are spaced by the client (`requests_per_second`); HTTP 429/5xx and
+  timeouts are retried with exponential backoff, honouring `Retry-After`. A 429 for a
+  used-up daily quota that announces a wait longer than 10 minutes stops the run at
+  once (`QuotaExhaustedError`): relaunch the same command after the reset, finished
+  rows are kept. Errors such as 400/401 stop the run immediately.
+
+Provider specifics:
+
+- Groq accepts `seed`; the Gemini endpoint rejects it (`Unknown name "seed"`), so no
+  seed is sent to Gemini (`seed_param: null`). Greedy runs (temperature 0) do not need it.
+- Gemini: `reasoning_effort: none` turns thinking off on `gemini-3.6-flash`
+  (no hidden thinking tokens). With thinking on, hidden tokens count against
+  `max_tokens` and cut the JSON answer. `gemini-2.5-flash` is no longer available to
+  new keys; `gemini-3.7-flash` and `gemini-3.8-flash` cannot turn thinking off.
+- An answer withheld by the provider's safety filters (empty answer with a
+  `finish_reason` such as `content_filter`, or no choices at all) is recorded as
+  `[blocked by provider: ...]` in the call log and counted as `refuse`.
+- Each result row and each call log row stores the model name returned by the API
+  (`model_id`).
+
+### Splitting a run among several keys
+
+A full run does not fit in one key's daily quota, so it is split by base profile.
+Each person runs a block of `--base-ids` into `results/raw/parts/`, with the same
+model, system, mode and temperature:
+
+```bash
+python scripts/run.py --domain hiring --model groq-qwen27b --system baseline \
+    --mode explicit --temperature 0 --base-ids B01,B02,B03 \
+    --out results/raw/parts/hiring__groq-qwen27b__baseline__explicit__t0__part-anna.csv
+```
+
+Each part is resumable on its own (relaunch the same command the next day). When all
+parts are there, merge them with their call logs into the file with the standard name:
+
+```bash
+python scripts/merge_results.py results/raw/parts/hiring__groq-qwen27b__baseline__explicit__t0__part-*.csv
+# -> results/raw/hiring__groq-qwen27b__baseline__explicit__t0.csv (+ __calls.csv)
+```
+
+The merge writes nothing if a (profile_id, rep) pair is duplicated or missing, if the
+parts come from different runs, if the columns are wrong, or if a call log does not
+hold `n_calls` rows for each result. Options: `--reps N` (expected repetitions),
+`--allow-incomplete`, `--overwrite`, `--delete-parts` (remove the parts after a
+successful merge).
 
 ### Ollama (local runs on macOS)
 

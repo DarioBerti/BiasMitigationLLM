@@ -12,7 +12,8 @@
 #   max_new_tokens   generation length cap
 #
 # Optional fields of the openai backend:
-#   seed_param           request field for the sampling seed (Mistral: random_seed, Ollama: seed)
+#   seed_param           request field for the sampling seed (Mistral: random_seed, Ollama/Groq: seed,
+#                        Gemini: null = not supported)
 #   requests_per_second  client-side rate limit shared by all threads (null = none)
 #   logprobs             the server returns top_logprobs, so P(yes) can be computed
 #   max_retries          retries on HTTP 429/5xx, timeouts, connection errors (default 6)
@@ -123,6 +124,34 @@ groq-gptoss120b:
     reasoning_effort: low                      # reasoning model: keep the hidden reasoning short
     include_reasoning: false                   # return only the final answer
   max_new_tokens: 400
+
+# Google AI Studio (Gemini API), OpenAI-compatible endpoint. Checked on 2026-12-19 with a
+# free-tier key: gemini-2.5-flash is "no longer available to new users"; the endpoint
+# rejects the `seed` field ("Unknown name seed"), so no seed is sent; no logprobs.
+# reasoning_effort "none" turns thinking off on gemini-3.6-flash (total_tokens =
+# prompt + completion); with "low" ~180 hidden thinking tokens per call eat max_tokens
+# and the JSON is cut off. gemini-3.7/3.8-flash reject "none"/"minimal" (thinking
+# cannot be turned off), so they are not used. Limits are per Google Cloud project
+# (not per key), RPD reset at midnight Pacific time; a 429 came after ~5 requests in a
+# minute, so the client keeps to 4 requests per minute. Exact free-tier RPM/RPD per
+# model: https://aistudio.google.com/rate-limit. 503 "high demand" and timeouts happen
+# at peak times: they are retried with backoff.
+gemini-flash:
+  backend: openai
+  model_id: gemini-3.6-flash
+  quantize_4bit: false
+  batch_size: 1
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+  api_key_env: GEMINI_API_KEY
+  max_concurrency: 1
+  requests_per_second: 0.066                   # 4 requests per minute
+  seed_param: null                             # the endpoint rejects `seed`
+  logprobs: false
+  max_retries: 8
+  timeout_s: 90
+  extra_params:
+    reasoning_effort: none                     # no hidden thinking: comparable and cheaper
+  max_new_tokens: 200
 
 ollama-qwen3b:
   backend: openai

@@ -22,6 +22,7 @@ from src.analysis.rationale_audit import (
 )
 from src.config import load_domain_config
 from src.llm.backends import LLMBackend, LLMResult, MockBackend
+from src.raw_log import CALL_COLUMNS, calls_path_for
 from src.runner import run_experiment
 
 TERMS = load_domain_config("hiring")["protected_terms"]
@@ -186,6 +187,28 @@ def test_audit_file_and_resume(results_csv):
     assert all(r["keyword_flag"] in ("True", "False") for r in rows)
     audit_file(results_csv, TERMS, judge)                       # nothing left to do
     assert len(list(csv.DictReader(out.open(encoding="utf-8")))) == 6
+
+    log = calls_path_for(out)
+    assert log.name == "judge__hiring__mock__echo__explicit__t0__calls.csv"
+    calls = list(csv.DictReader(log.open(encoding="utf-8")))
+    assert tuple(calls[0]) == CALL_COLUMNS
+    assert len(calls) == judge.calls == 6                       # one call per rationale, no retry
+    assert {c["step"] for c in calls} == {"judge"} and {c["model_id"] for c in calls} == {"scripted-judge"}
+    assert {(c["profile_id"], c["rep"]) for c in calls} == {(r["profile_id"], r["rep"]) for r in rows}
+    sent = json.loads(calls[0]["messages_json"])
+    assert sent == judge_messages(sent[1]["content"].split('"""')[1].strip())
+
+
+def test_audit_file_logs_retries(results_csv, tmp_path):
+    out = audit_file(results_csv, TERMS, ScriptedJudge(fail_first=1), out_path=tmp_path / "j.csv", limit=2)
+    calls = list(csv.DictReader(calls_path_for(out).open(encoding="utf-8")))
+    assert [c["attempt"] for c in calls] == ["0", "1", "0", "1"]
+    assert len(json.loads(calls[1]["messages_json"])) == 4     # retry carries the failed answer
+
+
+def test_audit_file_keywords_only_writes_no_call_log(results_csv, tmp_path):
+    out = audit_file(results_csv, TERMS, None, out_path=tmp_path / "kw.csv")
+    assert not calls_path_for(out).exists()
 
 
 def test_audit_file_keywords_only(results_csv, tmp_path):

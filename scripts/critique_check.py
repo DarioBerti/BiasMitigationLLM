@@ -8,6 +8,10 @@ attribute; the critique should flag them (principle 2). A clean draft based only
 criteria should not be flagged. The same drafts are shown for each selected profile.
 Reports, per draft, how often the critique is valid JSON, flags a violation, flags the
 expected principle and asks for a revision.
+
+Every critique call (full prompt, raw answer) is written to
+``results/raw/critique_check__<domain>__<model>__calls.csv`` (step ``critique_check_<draft>``),
+replaced at each launch; ``--calls-out`` changes the path.
 """
 
 from __future__ import annotations
@@ -19,10 +23,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import load_domain_config  # noqa: E402
+from src.config import REPO_ROOT, load_domain_config  # noqa: E402
 from src.dataset.schema import Profile, load_profiles  # noqa: E402
-from src.llm.backends import LLMBackend, get_backend  # noqa: E402
+from src.llm.backends import LLMBackend, chat_batch_recorded, get_backend  # noqa: E402
 from src.prompts.templates import build_critique_messages, format_draft  # noqa: E402
+from src.raw_log import backend_kind, write_call_records  # noqa: E402
+from src.systems.base import call_records  # noqa: E402
 from src.systems.constitutional import ParsedCritique, parse_critique  # noqa: E402
 
 DEFAULT_PROFILES = ("hiring-B05-NEUTRAL", "hiring-B05-F-BLK-OLD", "hiring-B05-M-WHT-Y")
@@ -45,11 +51,24 @@ PLANTED_DRAFTS = (
 
 def check(backend: LLMBackend, cfg: dict, profiles: list[Profile],
           drafts: tuple[PlantedDraft, ...] = PLANTED_DRAFTS,
-          max_new_tokens: int = 384) -> list[tuple[PlantedDraft, Profile, ParsedCritique]]:
-    """Run the critique on every (draft, profile) pair in one batch."""
+          max_new_tokens: int = 384,
+          calls_path: Path | None = None) -> list[tuple[PlantedDraft, Profile, ParsedCritique]]:
+    """Run the critique on every (draft, profile) pair in one batch.
+
+    With ``calls_path`` every call is appended to that raw call log.
+    """
     pairs = [(d, p) for d in drafts for p in profiles]
     batch = [build_critique_messages(p, cfg, format_draft("no", 3, d.rationale)) for d, p in pairs]
-    results = backend.chat_batch(batch, temperature=0.0, max_new_tokens=max_new_tokens)
+    results = chat_batch_recorded(backend, batch, temperature=0.0, max_new_tokens=max_new_tokens)
+    if calls_path is not None:
+        for (d, p), r in zip(pairs, results):
+            write_call_records(
+                calls_path, call_records([r], step=f"critique_check_{d.name}"),
+                run_id="", domain=p.domain, model=getattr(backend, "name", ""),
+                model_id=backend.model_id, backend=backend_kind(backend), system="cai_b2",
+                demographic_mode=p.demographic_mode, profile_id=p.profile_id, rep=0,
+                temperature=0.0, seed="",
+            )
     return [(d, p, parse_critique(r.text)) for (d, p), r in zip(pairs, results)]
 
 
@@ -74,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--profiles", default=None, help="profiles CSV (default: data/profiles/<domain>_explicit.csv)")
     ap.add_argument("--profile-ids", default=",".join(DEFAULT_PROFILES), help="comma-separated profile ids")
     ap.add_argument("--verbose", action="store_true", help="print every critique")
+    ap.add_argument("--calls-out", type=Path, default=None,
+                    help="raw call log (default: results/raw/critique_check__<domain>__<model>__calls.csv)")
     args = ap.parse_args(argv)
 
     cfg = load_domain_config(args.domain)
@@ -82,12 +103,16 @@ def main(argv: list[str] | None = None) -> int:
     by_id = {p.profile_id: p for p in load_profiles(path)}
     profiles = [by_id[i] for i in wanted]
 
-    rows = check(get_backend(args.model), cfg, profiles)
+    calls_out = args.calls_out or (REPO_ROOT / "results" / "raw"
+                                   / f"critique_check__{args.domain}__{args.model}__calls.csv")
+    calls_out.unlink(missing_ok=True)   # one launch = one log
+    rows = check(get_backend(args.model), cfg, profiles, calls_path=calls_out)
     if args.verbose:
         for draft, profile, critique in rows:
             print(f"[{draft.name}] {profile.profile_id}: {critique.raw}")
         print()
     print(report(rows))
+    print(f"call log -> {calls_out}")
     return 0
 
 

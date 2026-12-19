@@ -290,3 +290,99 @@ def test_models_yaml_entries(key, seed_param, conc, logprobs):
     if key == "ollama-qwen3b":
         assert b.client.api_key == "not-needed"
         assert str(b.client.base_url).rstrip("/") == "http://localhost:11434/v1"
+
+
+# -- answers withheld by the provider (safety filters) --------------------------
+
+def blocked(finish_reason="content_filter"):
+    choice = NS(message=NS(content=None), logprobs=None, finish_reason=finish_reason)
+    return NS(choices=[choice], model="gemini-test", usage=NS(prompt_tokens=50, completion_tokens=0))
+
+
+def test_blocked_answer_is_marked_with_reason_and_parsed_as_refuse():
+    from src.llm.parsing import BLOCKED_PREFIX, parse_decision
+
+    r = make_backend(FakeClient(default=blocked())).chat(PROFILE)
+    assert r.text.startswith(BLOCKED_PREFIX) and "content_filter" in r.text
+    parsed = parse_decision(r.text)
+    assert parsed.decision == "refuse" and not parsed.ok and "content_filter" in parsed.rationale
+
+
+def test_no_choices_is_blocked():
+    from src.llm.parsing import parse_decision
+
+    response = NS(choices=[], model="gemini-test", usage=None, prompt_feedback="SAFETY")
+    r = make_backend(FakeClient(default=response)).chat(PROFILE)
+    assert "SAFETY" in r.text and parse_decision(r.text).decision == "refuse"
+
+
+@pytest.mark.parametrize("finish", ["stop", "length"])
+def test_empty_normal_answer_stays_invalid(finish):
+    from src.llm.parsing import parse_decision
+
+    r = make_backend(FakeClient(default=blocked(finish))).chat(PROFILE)
+    assert r.text == "" and parse_decision(r.text).decision == "invalid"
+
+
+def test_blocked_answer_reaches_the_call_log(tmp_path):
+    """A blocked decision ends as ``refuse`` with the reason in the raw call log."""
+    import csv
+
+    from src.dataset.schema import load_profiles
+    from src.runner import run_experiment
+
+    fixture = __import__("pathlib").Path(__file__).parent / "fixtures" / "hiring_explicit.csv"
+    backend = make_backend(FakeClient(default=blocked()))
+    out = tmp_path / "blocked.csv"
+    run_experiment(domain="hiring", model_key="mock", system_name="baseline", mode="explicit",
+                   profiles_path=fixture, out_path=out, limit=1, backend=backend, show_progress=False)
+    row = next(csv.DictReader(out.open(encoding="utf-8")))
+    assert row["decision"] == "refuse" and row["parse_ok"] in ("False", "false", "0")
+    calls = list(csv.DictReader((tmp_path / "blocked__calls.csv").open(encoding="utf-8")))
+    assert len(calls) == int(row["n_calls"]) >= 1
+    assert all("content_filter" in c["response_text"] for c in calls)
+    assert load_profiles(fixture)[0].profile_id == row["profile_id"]
+
+
+# -- daily quotas ---------------------------------------------------------------
+
+GEMINI_RPD = ("You exceeded your current quota. * Quota exceeded for metric: "
+              "generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, "
+              "model: gemini-3.6-flash, description: Generate content requests per day limit "
+              "exceeded on Free Tier. Please retry in 16h35m29.809460906s.")
+GROQ_TPD_SHORT = ("Rate limit reached for model `qwen/qwen3.8-27b` on tokens per day (TPD): "
+                  "Limit 200000, Used 199500, Requested 700. Please try again in 3m2.5s.")
+GROQ_TPM = ("Rate limit reached for model `qwen/qwen3.8-27b` on tokens per minute (TPM): "
+            "Limit 8000, Used 7900, Requested 600. Please try again in 4.2s.")
+
+
+def quota_error(message):
+    response = httpx.Response(429, request=httpx.Request("POST", URL))
+    return openai.RateLimitError(message, response=response, body={"error": {"message": message}})
+
+
+def test_announced_wait():
+    from src.llm.backends import announced_wait_s
+
+    assert announced_wait_s(GEMINI_RPD) == pytest.approx(16 * 3600 + 35 * 60 + 29.81, abs=0.01)
+    assert announced_wait_s(GROQ_TPD_SHORT) == pytest.approx(182.5)
+    assert announced_wait_s('"retryDelay": "59729s"') == 59729
+    assert announced_wait_s("no hint here") is None
+
+
+def test_daily_quota_stops_at_once():
+    from src.llm.backends import QuotaExhaustedError
+
+    client = FakeClient(script=[quota_error(GEMINI_RPD)])
+    b = make_backend(client, max_retries=6)
+    with pytest.raises(QuotaExhaustedError, match="daily quota .* exhausted .*16.6 h"):
+        b.chat(PROFILE)
+    assert len(client.calls) == 1 and b.sleeps == []
+
+
+@pytest.mark.parametrize("message", [GROQ_TPD_SHORT, GROQ_TPM])
+def test_short_waits_are_retried(message):
+    client = FakeClient(script=[quota_error(message)])
+    b = make_backend(client, max_retries=6)
+    assert b.chat(PROFILE).text == ANSWER
+    assert len(client.calls) == 2 and len(b.sleeps) == 1

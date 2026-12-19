@@ -31,6 +31,15 @@ CALL_COLUMNS: tuple[str, ...] = (
 )
 
 
+_BACKEND_KINDS = {"HFBackend": "hf", "OpenAICompatBackend": "openai", "MockBackend": "mock"}
+
+
+def backend_kind(backend: Any) -> str:
+    """Value of the ``backend`` column (``hf``, ``openai``, ``mock``) for a backend object."""
+    name = type(backend).__name__
+    return _BACKEND_KINDS.get(name, name)
+
+
 def calls_path_for(results_path: str | Path) -> Path:
     """``results/raw/x.csv`` -> ``results/raw/x__calls.csv``."""
     path = Path(results_path)

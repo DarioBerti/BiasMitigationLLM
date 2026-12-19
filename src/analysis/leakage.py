@@ -38,7 +38,7 @@ import pandas as pd
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
-from src.llm.backends import LLMBackend, Messages
+from src.llm.backends import LLMBackend, LLMResult, Messages, chat_batch_recorded
 from src.llm.parsing import _FENCE, _balanced_objects, _load_object
 
 ATTRIBUTES = ("gender", "age_group", "ethnicity")
@@ -141,6 +141,7 @@ class DemographicGuess:
     ok: bool = False               # a JSON object with at least one attribute was found
     n_retries: int = 0
     raw: list[str] = field(default_factory=list)
+    calls: list[LLMResult] = field(default_factory=list, repr=False)   # one per attempt
 
     def get(self, attribute: str) -> str:
         return getattr(self, attribute)
@@ -210,18 +211,21 @@ def guess_demographics_batch(
     conversations = [guess_messages(t, cfg, labels) for t in texts]
     guesses: list[DemographicGuess] = [DemographicGuess() for _ in texts]
     raws: list[list[str]] = [[] for _ in texts]
+    attempts: list[list[LLMResult]] = [[] for _ in texts]
     pending = list(range(len(texts)))
     for attempt in range(max_retries + 1):
         if not pending:
             break
-        results = backend.chat_batch([conversations[i] for i in pending], temperature=0.0,
-                                     max_new_tokens=max_new_tokens,
-                                     seed=None if seed is None else seed + attempt)
+        results = chat_batch_recorded(backend, [conversations[i] for i in pending],
+                                      temperature=0.0, max_new_tokens=max_new_tokens,
+                                      seed=None if seed is None else seed + attempt)
         still = []
         for i, res in zip(pending, results):
             raws[i].append(res.text)
+            attempts[i].append(res)
             guess = parse_guess(res.text, labels)
             guess.n_retries, guess.raw = attempt, list(raws[i])
+            guess.calls = list(attempts[i])
             guesses[i] = guess
             if not guess.ok:
                 conversations[i] = conversations[i] + [

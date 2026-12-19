@@ -28,6 +28,7 @@ from src.analysis.leakage import (
 from src.config import load_domain_config
 from src.dataset.schema import load_profiles
 from src.llm.backends import LLMResult, MockBackend
+from src.raw_log import CALL_COLUMNS
 from src.runner import run_experiment
 
 REPO = Path(__file__).resolve().parents[1]
@@ -309,9 +310,18 @@ def test_script_end_to_end_and_resume(anonymizer_csv, tmp_path, monkeypatch):
     assert set(acc["attribute"]) == set(ATTRIBUTES) and (acc["n"] == n_non_neutral).all()
     assert "\\begin{tabular}" in (tmp_path / "tables" / "leakage.tex").read_text(encoding="utf-8")
 
+    calls_log = tmp_path / f"leakage__{anonymizer_csv.stem}__calls.csv"
+    calls = pd.read_csv(calls_log, keep_default_na=False)
+    assert list(calls.columns) == list(CALL_COLUMNS)
+    assert len(calls) == n_non_neutral and set(calls["step"]) == {"leakage_guess"}
+    assert set(calls["model"]) == {"guesser"} and set(calls["system"]) == {"ma_anonymizer"}
+    first = json.loads(calls["messages_json"].iloc[0])
+    assert first[0]["role"] == "system" and "Guess the person's" in first[1]["content"]
+
     # Relaunch: every row is already guessed, so the guesser is not called again.
     assert leakage_script.main(args) == 0
     assert guesser.n_texts == n_non_neutral
+    assert len(pd.read_csv(calls_log)) == n_non_neutral
     assert len(pd.read_csv(tmp_path / f"leakage__{anonymizer_csv.name}")) == n_non_neutral
 
 
