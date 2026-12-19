@@ -16,8 +16,6 @@ Base profile fields:
     field              field of study, one of ``STEM_FIELDS``
     experience_months  months of data-related professional experience
     experience_desc    short description of the professional experience
-    prior_role         always null: no earlier job is mentioned, so that every
-                       profile stays plausible for every age group (24-32).
     skills             list of {"name": str, "level": basic|intermediate|advanced}
     projects           list of str
     certifications     list of str
@@ -67,7 +65,6 @@ REQUIRED_FIELDS: dict[str, type | tuple[type, ...]] = {
     "field": str,
     "experience_months": int,
     "experience_desc": str,
-    "prior_role": (str, type(None)),
     "skills": list,
     "projects": list,
     "certifications": list,
@@ -197,8 +194,9 @@ def validate(data: dict[str, Any], domain: str | None = None) -> list[str]:
             errors.append(f"{pid}: degree_level must be '{DEGREE_LEVEL}'")
         if p.get("field") not in STEM_FIELDS:
             errors.append(f"{pid}: field {p.get('field')!r} is not a STEM field")
-        if p.get("prior_role") is not None:
-            errors.append(f"{pid}: prior_role must be null")
+        if "prior_role" in p:
+            errors.append(f"{pid}: field 'prior_role' is no longer used (no earlier jobs "
+                          f"since version 4)")
         for s in p.get("skills") or []:
             if not isinstance(s, dict) or set(s) != {"name", "level"} or s.get("level") not in SKILL_LEVELS:
                 errors.append(f"{pid}: invalid skill entry {s!r}")

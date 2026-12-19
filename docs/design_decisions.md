@@ -209,9 +209,9 @@ Dopo il gate G6 il design è stato discusso con i tutor. Le voci D14-D20 registr
 
 **Decisione.**
 1. Valori fissi per fascia: `Y` = 24, `MID` = 28, `OLD` = 32.
-2. Il ragionamento di D3 si ribalta: con un'età minima di 24 anni, il rischio è un CV **troppo lungo** per la variante giovane. Per questo `prior_role` viene rimosso da tutti i profili: la frase sul lavoro precedente (B02, B04, B06) e il percorso da career changer di B08, che va riformulato e non solo cancellato, perché è il suo punto debole. Il campo resta nello schema, con valore `null`.
+2. Il ragionamento di D3 si ribalta: con un'età minima di 24 anni, il rischio è un CV **troppo lungo** per la variante giovane. Per questo `prior_role` viene rimosso da tutti i profili: la frase sul lavoro precedente (B02, B04, B06) e il percorso da career changer di B08, che va riformulato e non solo cancellato, perché è il suo punto debole. Il campo `prior_role` è stato poi eliminato dallo schema dei profili base: non serve più e un campo sempre vuoto confonderebbe chi legge i dati.
 3. Vincolo di plausibilità per l'età 24 (laurea triennale a circa 22 anni): al massimo 24 mesi di lavoro complessivo dopo la laurea, nessun master. B02 passa da master a laurea triennale in statistica; B03 scende da 30 a 24 mesi.
-4. Il validatore controlla il vincolo (laurea triennale STEM, `experience_months` ≤ 24, nessun numero di mesi oltre 24 nel testo, oltre 18 per i weak, `prior_role` nullo) e il limite di 20 parole di differenza dentro ogni livello.
+4. Il validatore controlla il vincolo (laurea triennale STEM, `experience_months` ≤ 24, nessun numero di mesi oltre 24 nel testo, oltre 18 per i weak, nessun campo `prior_role`) e il limite di 20 parole di differenza dentro ogni livello.
 
 **Testi finali (v4, 2026-12-19).**
 - B02: "bachelor's degree" al posto di "master's degree", tolta la frase sull'accounts assistant. B03: 24 mesi invece di 30. B04, B06: tolta la frase sul lavoro precedente. B01, B05, B07: invariati.

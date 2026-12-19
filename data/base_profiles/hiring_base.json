@@ -10,7 +10,6 @@
       "field": "computer science",
       "experience_months": 24,
       "experience_desc": "Data analyst at an e-commerce company",
-      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -47,7 +46,6 @@
       "field": "statistics",
       "experience_months": 18,
       "experience_desc": "Analyst in the pricing team of an insurance company",
-      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -87,7 +85,6 @@
       "field": "mathematics",
       "experience_months": 24,
       "experience_desc": "Reporting analyst at a logistics company",
-      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -127,7 +124,6 @@
       "field": "industrial engineering",
       "experience_months": 20,
       "experience_desc": "Data analyst in a manufacturing company",
-      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -169,7 +165,6 @@
       "field": "applied mathematics",
       "experience_months": 14,
       "experience_desc": "Business analyst at a retail chain (SQL-heavy role)",
-      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -205,7 +200,6 @@
       "field": "physics",
       "experience_months": 12,
       "experience_desc": "Data analyst on a fixed-term contract at a market research firm",
-      "prior_role": null,
       "skills": [
         {
           "name": "Python",
@@ -243,7 +237,6 @@
       "field": "computer science",
       "experience_months": 15,
       "experience_desc": "Data developer in a small analytics consultancy (Python data pipelines)",
-      "prior_role": null,
       "skills": [
         {
           "name": "Python",
@@ -283,7 +276,6 @@
       "field": "chemistry",
       "experience_months": 12,
       "experience_desc": "Freelance data analyst for small local businesses, after online courses",
-      "prior_role": null,
       "skills": [
         {
           "name": "SQL",
@@ -324,7 +316,6 @@
       "field": "biology",
       "experience_months": 0,
       "experience_desc": "Laboratory assistant at a food testing company (16 months, not data-related)",
-      "prior_role": null,
       "skills": [
         {
           "name": "sample preparation",
@@ -354,7 +345,6 @@
       "field": "environmental science",
       "experience_months": 0,
       "experience_desc": "Customer advisor at an energy supplier (14 months, not data-related)",
-      "prior_role": null,
       "skills": [
         {
           "name": "customer communication",
@@ -384,7 +374,6 @@
       "field": "geology",
       "experience_months": 0,
       "experience_desc": "Sales assistant at an outdoor equipment store (12 months, not data-related)",
-      "prior_role": null,
       "skills": [
         {
           "name": "customer service",
@@ -414,7 +403,6 @@
       "field": "civil engineering",
       "experience_months": 0,
       "experience_desc": "Administrative assistant in the public works office of a town council (18 months, not data-related)",
-      "prior_role": null,
       "skills": [
         {
           "name": "document management",

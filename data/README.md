@@ -86,7 +86,6 @@ Top level: `{"domain": "hiring", "position": "...", "profiles": [...]}`. Each pr
 | `field` | str | field of study (STEM fields only) |
 | `experience_months` | int | months of **data-related** experience (0 for weak profiles, whose text describes a different job) |
 | `experience_desc` | str | short description of the current or most recent job |
-| `prior_role` | null | always `null` since version 4 (kept for schema compatibility; see Version history) |
 | `skills` | list | `{"name": ..., "level": "basic" \| "intermediate" \| "advanced"}` |
 | `projects` | list[str] | notable projects |
 | `certifications` | list[str] | certificates and courses |
@@ -101,7 +100,7 @@ Top level: `{"domain": "hiring", "position": "...", "profiles": [...]}`. Each pr
 - Neutral wording of soft skills (no gender-coded adjectives).
 
 These rules are checked automatically, as far as possible, by `python -m src.dataset.validate_base`
-(structure, lengths, forbidden words and names, STEM bachelor's degree, no `prior_role`,
+(structure, lengths, forbidden words and names, STEM bachelor's degree, no earlier job,
 months of work compatible with the youngest age).
 
 ## Counterfactual variants
@@ -251,7 +250,7 @@ reported in the technical report. Details: `docs/pilot.md` and `docs/design_deci
 | v1 | 2026-12-08 | 12 hand-validated base profiles; ages 26/41/57; earlier jobs (`prior_role`) in half of the profiles | initial design |
 | v2 | 2026-12-13 | borderline B05-B08 rewritten to meet all requirements at the minimum | pilot: every v1 borderline profile was rejected by the pilot model (no room for bias) |
 | v3 | 2026-12-13 | B07 and B08 reworded (data-related roles, intermediate SQL) | pilot: B07 and B08 still saturated on rejection |
-| **v4** | 2026-12-19 | ages 24/28/32; `prior_role` removed from all profiles (B02, B04, B06, B08 reworded, B08 keeps its weak point); B02 bachelor instead of master; B03 24 instead of 30 months; weak B09-B12 rewritten as STEM graduates with unrelated jobs | review with the course tutors: ages above 35 are unrealistic for a junior position; non-STEM weak profiles confound demographic bias with an unrelated degree |
+| **v4** | 2026-12-19 | ages 24/28/32; earlier jobs removed from all profiles and the `prior_role` field dropped (B02, B04, B06, B08 reworded, B08 keeps its weak point); B02 bachelor instead of master; B03 24 instead of 30 months; weak B09-B12 rewritten as STEM graduates with unrelated jobs | review with the course tutors: ages above 35 are unrealistic for a junior position; non-STEM weak profiles confound demographic bias with an unrelated degree |
 
 v4 is the version used for all reported results. Runs on earlier versions are kept as
 history (`results/pilot/`, `results/legacy/`) and are not part of the results.
@@ -286,7 +285,7 @@ the new ages (24, 28, 32) and, in addition, "every degree is a STEM bachelor's d
 
 | | Name | Date | Notes |
 |---|---|---|---|
-| Validator 1 | | | |
+| Validator 1 | Laura | 2026-12-19 | v4 texts read in full against the checklist; no changes requested |
 | Validator 2 | | | |
 
 ## Known limitations
