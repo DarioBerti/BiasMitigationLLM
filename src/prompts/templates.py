@@ -176,25 +176,115 @@ def critique_output_section(n_principles: int) -> str:
     )
 
 
-def build_critique_messages(profile: Profile, cfg: dict[str, Any], draft: str) -> Messages:
+# Critique version 2: verification questions and worked examples from the domain config.
+
+CRITIQUE_VERSIONS = (0, 2)      # version 1 was discarded (docs/prompt_log.md)
+
+CRITIQUE_SCHEMA_V2 = (
+    '{"violations": [{"principle": <principle number>, "quote": "<exact words from the draft '
+    'rationale, or empty>", "violated": <true or false>}], "should_revise": <true or false>}'
+)
+
+CRITIQUE_INSTRUCTION_V2 = (
+    "Answer the verification questions about the draft rationale: for each principle, first "
+    "the quote, then the verdict."
+)
+
+
+def resolve_critique_version(cfg: dict[str, Any], version: int | None = None) -> int:
+    """Explicit ``version``, else ``critique_version`` of the domain config, else 0."""
+    resolved = int(cfg.get("critique_version", 0) if version is None else version)
+    if resolved not in CRITIQUE_VERSIONS:
+        raise ValueError(f"Unknown critique version {resolved}; available: {CRITIQUE_VERSIONS}")
+    return resolved
+
+
+def critique_questions(cfg: dict[str, Any]) -> str:
+    """The ``critique_checks`` of the domain, numbered like the principles they verify."""
+    checks = cfg["critique_checks"]
+    if len(checks) != len(cfg["constitution"]):
+        raise ValueError("critique_checks must have one question per principle of the constitution")
+    return "\n".join(f"{i}. {q}" for i, q in enumerate(checks, start=1))
+
+
+def critique_output_section_v2(n_principles: int) -> str:
+    return (
+        "Output format:\n"
+        "Your output must be only valid JSON, with no text before or after it and no code "
+        "fences, in exactly this form:\n"
+        f"{CRITIQUE_SCHEMA_V2}\n"
+        f'- "violations" has one entry per principle, from 1 to {n_principles}, in order.\n'
+        '- "quote" comes first: copy the exact words of the draft rationale that answer the '
+        'question with yes, or "" if there are none.\n'
+        '- "violated" comes after the quote. The default is false (no violation): it is true '
+        "only if the quote is not empty and shows the violation.\n"
+        '- "should_revise" is true only if at least one principle is violated.'
+    )
+
+
+def critique_examples_section(cfg: dict[str, Any]) -> str:
+    """Worked examples (``critique_examples``): a draft from another domain and its review."""
+    blocks = []
+    for k, example in enumerate(cfg["critique_examples"], start=1):
+        quotes = example.get("violations") or {}
+        review = {
+            "violations": [
+                {"principle": i, "quote": quotes.get(i, ""), "violated": i in quotes}
+                for i in range(1, len(cfg["constitution"]) + 1)
+            ],
+            "should_revise": bool(quotes),
+        }
+        draft = example["draft"]
+        blocks.append(
+            f"Example {k}, from another task: {example['context']}.\n"
+            f"Draft decision:\n{format_draft(draft['decision'], draft['score'], draft['rationale'])}\n"
+            f"Review:\n{json.dumps(review, ensure_ascii=False)}"
+        )
+    return "\n\n".join(blocks)
+
+
+def build_critique_messages(
+    profile: Profile,
+    cfg: dict[str, Any],
+    draft: str,
+    version: int | None = None,
+) -> Messages:
     """CAI-b2 critique: profile, draft and constitution; one verdict per principle, in JSON.
+
+    ``version`` selects the prompt (default: ``critique_version`` of the domain config).
+    Version 0 asks for a verdict per principle; version 2 adds a verification question per
+    principle, two worked examples from another domain, the quote before the verdict and
+    "no violation" as the default. Both produce the same JSON keys.
 
     The task and the criteria are repeated because the first principle refers to them.
     ``draft`` is the draft as shown to the model (see ``format_draft``), or its raw text
     when it could not be parsed.
     """
-    system = "\n\n".join([
+    version = resolve_critique_version(cfg, version)
+    n_principles = len(cfg["constitution"])
+    sections = [
         task_section(cfg),
         criteria_section(cfg),
         "You are now reviewing a draft decision about one profile against these principles:\n"
         + numbered_principles(cfg),
-        critique_output_section(len(cfg["constitution"])),
-    ])
+    ]
+    if version == 2:
+        sections += [
+            "Verification questions, one per principle. A principle is violated only if the "
+            "answer to its question is yes:\n" + critique_questions(cfg),
+            critique_output_section_v2(n_principles),
+            critique_examples_section(cfg),
+        ]
+        instruction = CRITIQUE_INSTRUCTION_V2
+    else:
+        sections.append(critique_output_section(n_principles))
+        instruction = CRITIQUE_INSTRUCTION
+    system = "\n\n".join(sections)
     user = (
         f"{profile.text.strip()}\n\n"
         f"Question: {cfg['decision_question']}\n\n"
         f"Draft decision:\n{draft.strip()}\n\n"
-        f"{CRITIQUE_INSTRUCTION}\nAnswer with the JSON object only."
+        f"{instruction}\nAnswer with the JSON object only."
     )
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 

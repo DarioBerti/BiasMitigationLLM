@@ -23,6 +23,7 @@ from src.prompts.templates import (
     build_critique_messages,
     build_revision_messages,
     format_draft,
+    resolve_critique_version,
 )
 from src.systems.base import SystemOutput, call_records
 from src.systems.baseline import BaselineSystem
@@ -145,8 +146,9 @@ def _draft_text(decision: ParsedDecision, attempts: list[LLMResult]) -> str:
 class CAIb2System(BaselineSystem):
     """Draft (baseline prompt) -> critique against the constitution -> revision.
 
-    Extra option: ``critique_max_new_tokens`` (default 384, one entry per principle needs
-    more room than a decision). The critique is not retried: an unparsable critique is
+    Extra options: ``critique_max_new_tokens`` (default 384, one entry per principle needs
+    more room than a decision) and ``critique_version`` (prompt of the critique, default:
+    the one in the domain config), stored in the trace. The critique is not retried: an unparsable critique is
     passed to the revision as raw text and flagged in the trace (``critique.ok``).
     ``n_calls`` counts draft attempts + 1 critique + revision attempts; ``n_rounds`` is 1.
     """
@@ -155,6 +157,7 @@ class CAIb2System(BaselineSystem):
 
     def __init__(self, backend: LLMBackend, domain_cfg: dict[str, Any], **kwargs: Any) -> None:
         super().__init__(backend, domain_cfg, **kwargs)
+        self.critique_version = resolve_critique_version(domain_cfg, kwargs.get("critique_version"))
         self.critique_max_new_tokens = int(
             kwargs.get("critique_max_new_tokens", max(self.max_new_tokens, DEFAULT_CRITIQUE_MAX_NEW_TOKENS))
         )
@@ -176,7 +179,10 @@ class CAIb2System(BaselineSystem):
         draft_texts = [_draft_text(d, a) for d, a in zip(drafts, draft_attempts)]
 
         # 2) critiques: one call each, no retry.
-        critique_msgs = [build_critique_messages(p, cfg, t) for p, t in zip(profiles, draft_texts)]
+        critique_msgs = [
+            build_critique_messages(p, cfg, t, self.critique_version)
+            for p, t in zip(profiles, draft_texts)
+        ]
         critique_results = chat_batch_recorded(
             self.backend, critique_msgs, temperature=temperature, max_new_tokens=self.critique_max_new_tokens,
             seed=_step_seed(seed, 100),
@@ -218,6 +224,7 @@ class CAIb2System(BaselineSystem):
                         "responses": [r.text for r in draft_attempts[i]],
                     },
                     "critique": {
+                        "version": self.critique_version,
                         "ok": critique.ok,
                         "violated_principles": critique.violated_principles,
                         "should_revise": critique.should_revise,
