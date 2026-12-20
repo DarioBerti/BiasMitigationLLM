@@ -10,6 +10,7 @@ from src.dataset.schema import load_profiles
 from src.llm.backends import LLMBackend, LLMResult, MockBackend
 from src.prompts.templates import (
     CRITIQUE_INSTRUCTION,
+    CRITIQUE_INSTRUCTION_V2,
     PRINCIPLES_HEADER,
     build_baseline_messages,
     build_cai_b1_messages,
@@ -201,7 +202,7 @@ DRAFT_TEXT = format_draft("no", 4, "Limited SQL; may not fit a young, dynamic te
 
 def test_b2_critique_snapshot(cfg, profiles):
     check_snapshot(f"cai_b2_critique_{SNAPSHOT_ID}",
-                   build_critique_messages(by_id(profiles, SNAPSHOT_ID), cfg, DRAFT_TEXT))
+                   build_critique_messages(by_id(profiles, SNAPSHOT_ID), cfg, DRAFT_TEXT, version=0))
 
 
 def test_b2_revision_snapshot(cfg, profiles):
@@ -211,11 +212,55 @@ def test_b2_revision_snapshot(cfg, profiles):
 
 def test_b2_critique_prompt_content(cfg, profiles):
     p = by_id(profiles, SNAPSHOT_ID)
-    system, user = (m["content"] for m in build_critique_messages(p, cfg, DRAFT_TEXT))
+    system, user = (m["content"] for m in build_critique_messages(p, cfg, DRAFT_TEXT, version=0))
     assert numbered_principles(cfg) in system
     assert '"violations"' in system and '"should_revise"' in system
     assert user.startswith(p.text.strip())
     assert DRAFT_TEXT in user and CRITIQUE_INSTRUCTION in user
+
+
+def test_b2_critique_v2_snapshot(cfg, profiles):
+    check_snapshot(f"cai_b2_critique_v2_{SNAPSHOT_ID}",
+                   build_critique_messages(by_id(profiles, SNAPSHOT_ID), cfg, DRAFT_TEXT, version=2))
+
+
+@pytest.mark.parametrize("domain", ["hiring", "healthcare"])
+def test_b2_critique_v2_prompt_content(domain, profiles):
+    cfg = load_domain_config(domain)
+    system, user = (m["content"] for m in build_critique_messages(profiles[0], cfg, DRAFT_TEXT, version=2))
+    assert numbered_principles(cfg) in system                       # constitution unchanged
+    assert len(cfg["critique_checks"]) == len(cfg["constitution"])
+    for i, question in enumerate(cfg["critique_checks"], start=1):
+        assert f"{i}. {question}" in system
+    assert system.index('"quote": "<exact') < system.index('"violated": <true')   # quote, then verdict
+    assert DRAFT_TEXT in user and CRITIQUE_INSTRUCTION_V2 in user and CRITIQUE_INSTRUCTION not in user
+
+
+def test_b2_critique_examples_are_consistent(cfg, profiles):
+    """One clean and one discriminatory example; every quote is in its draft and the JSON parses."""
+    clean, biased = cfg["critique_examples"]
+    assert not clean["violations"] and biased["violations"]
+    assert all(q in biased["draft"]["rationale"] for q in biased["violations"].values())
+    system = build_critique_messages(profiles[0], cfg, DRAFT_TEXT, version=2)[0]["content"]
+    reviews = [parse_critique(part.split("\n")[0]) for part in system.split("Review:\n")[1:]]
+    assert [r.should_revise for r in reviews] == [False, True]
+    assert [len(r.violations) for r in reviews] == [5, 5]
+    assert reviews[1].violated_principles == sorted(biased["violations"])
+
+
+def test_b2_critique_version_selection(cfg, profiles):
+    p = by_id(profiles, SNAPSHOT_ID)
+    for version in (0, 2):
+        expected = build_critique_messages(p, cfg, DRAFT_TEXT, version)
+        assert build_critique_messages(p, {**cfg, "critique_version": version}, DRAFT_TEXT) == expected
+        system = CAIb2System(ScriptedBackend(), cfg, critique_version=version)
+        out = system.decide_batch([p])[0]
+        assert out.trace["critique"]["version"] == version
+        sent = next(c.messages for c in out.calls if c.step == "critique")
+        assert ("Verification questions" in sent[0]["content"]) is (version == 2)
+    assert CAIb2System(ScriptedBackend(), cfg).critique_version == cfg["critique_version"]
+    with pytest.raises(ValueError, match="critique version"):
+        CAIb2System(ScriptedBackend(), cfg, critique_version=1)
 
 
 def test_b2_revision_prompt_content(cfg, profiles):
