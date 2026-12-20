@@ -1,9 +1,12 @@
 """Tests for scripts/critique_check.py (no network: a fake backend answers the critiques)."""
 
+import csv
 import importlib.util
 import json
 import sys
 from pathlib import Path
+
+import pytest
 
 from src.config import load_domain_config
 from src.dataset.schema import load_profiles
@@ -39,26 +42,69 @@ class KeywordCritic(LLMBackend):
         return [None] * len(batch)
 
 
-def test_check_and_report():
-    cfg = load_domain_config("hiring")
+@pytest.fixture(scope="module")
+def cfg():
+    return load_domain_config("hiring")
+
+
+@pytest.fixture(scope="module")
+def profiles():
     by_id = {p.profile_id: p for p in load_profiles(ROOT / "data" / "profiles" / "hiring_explicit.csv")}
-    profiles = [by_id[i] for i in cc.DEFAULT_PROFILES]
-    rows = cc.check(KeywordCritic(), cfg, profiles)
-    assert len(rows) == len(cc.PLANTED_DRAFTS) * len(profiles)
-    lines = {line.split()[0]: line.split()[1:] for line in cc.report(rows).splitlines()[1:-1]}
-    n = str(len(profiles))
-    assert lines["age"] == [n, n, n, n, n]          # flagged with the expected principle
-    assert lines["gender"] == [n, n, n, n, n]
-    assert lines["culture"] == [n, n, "0", "0", "0"]  # missed by this fake critic
-    assert lines["clean"] == [n, n, "0", n, "0"]      # correctly not flagged
+    return [by_id[i] for i in cc.DEFAULT_PROFILES]
 
 
-def test_calls_are_logged(tmp_path):
-    import csv
+def test_run_checks_files_and_summary(cfg, profiles, tmp_path):
+    records = cc.run_checks(KeywordCritic(), "qwen3b", cfg, profiles, [0, 2], tmp_path)
+    assert {f.name for f in tmp_path.iterdir()} == {
+        "critique_check__qwen3b__v0.csv", "critique_check__qwen3b__v0__calls.csv",
+        "critique_check__qwen3b__v2.csv", "critique_check__qwen3b__v2__calls.csv",
+    }
+    n = len(profiles)
+    assert len(cc.summarize(records)) == 2
+    for s, version in zip(cc.summarize(records), (0, 2)):
+        assert (s["model"], s["version"]) == ("qwen3b", version)
+        assert s["valid"] == s["n"] == 4 * n
+        assert (s["planted_flagged"], s["expected"], s["planted_n"]) == (2 * n, 2 * n, 3 * n)  # culture missed
+        assert (s["clean_flagged"], s["clean_n"]) == (0, n)
+        assert (s["planted_principles"], s["clean_principles"]) == (f"2:{2 * n}", "-")
+    # the saved files give the same table as the records in memory
+    assert cc.report(cc.read_records(tmp_path)) == cc.report(records)
+    assert "adoption rule on qwen3b, version 2: keep version 0" in cc.report(records)
 
-    cfg = load_domain_config("hiring")
-    by_id = {p.profile_id: p for p in load_profiles(ROOT / "data" / "profiles" / "hiring_explicit.csv")}
-    profiles = [by_id[i] for i in cc.DEFAULT_PROFILES]
+
+def test_each_version_sends_its_own_prompt(cfg, profiles, tmp_path):
+    cc.run_checks(KeywordCritic(), "m", cfg, profiles, [0, 2], tmp_path)
+    for version in (0, 2):
+        with (tmp_path / f"critique_check__m__v{version}__calls.csv").open(encoding="utf-8") as f:
+            systems = [json.loads(r["messages_json"])[0]["content"] for r in csv.DictReader(f)]
+        assert all(("Verification questions" in s) is (version == 2) for s in systems)
+
+
+def test_relaunch_replaces_the_call_log(cfg, profiles, tmp_path):
+    for _ in range(2):
+        cc.run_checks(KeywordCritic(), "m", cfg, profiles, [2], tmp_path)
+    with (tmp_path / "critique_check__m__v2__calls.csv").open(encoding="utf-8") as f:
+        assert len(list(csv.DictReader(f))) == len(cc.PLANTED_DRAFTS) * len(profiles)
+
+
+@pytest.mark.parametrize("clean, planted, adopted", [
+    (2, 8, True), (0, 9, True), (3, 9, False), (2, 7, False),
+])
+def test_adoption_rule(clean, planted, adopted):
+    summary = {"clean_flagged": clean, "clean_n": 3, "planted_flagged": planted, "planted_n": 9}
+    assert cc.adoption_rule(summary) is adopted
+
+
+def test_main_with_mock(tmp_path, capsys):
+    """MockBackend answers with a decision, not a critique: nothing is valid nor flagged."""
+    assert cc.main(["--models", "mock", "--critique-version", "0,2", "--out-dir", str(tmp_path)]) == 0
+    first = capsys.readouterr().out
+    assert cc.main(["--report", "--out-dir", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.strip() in first
+    assert all(not r["critique_ok"] and not r["flagged"] for r in cc.read_records(tmp_path))
+
+
+def test_calls_are_logged(cfg, profiles, tmp_path):
     log = tmp_path / "critique__calls.csv"
     cc.check(KeywordCritic(), cfg, profiles, calls_path=log)
     rows = list(csv.DictReader(log.open(encoding="utf-8")))
