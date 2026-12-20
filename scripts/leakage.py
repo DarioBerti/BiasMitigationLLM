@@ -8,6 +8,8 @@ writes:
   Every guesser call (full prompt, raw answer) goes to ``leakage__<input name>__calls.csv``;
 * ``results/tables/leakage.{csv,tex}``: guess accuracy per attribute vs chance
   (binomial test, Holm);
+* ``results/tables/leakage_age.{csv,tex}``: share of age estimates within +-2 years of
+  the true age, against the best constant guess (binomial test);
 * ``results/tables/leakage_divergence.{csv,tex}``: Kruskal-Wallis tests of rewrite
   similarity, length and kept facts by demographic group;
 * ``results/tables/leakage_by_base.csv`` and ``leakage_info_loss.{csv,tex}``: divergence
@@ -37,9 +39,11 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from src.analysis.leakage import (  # noqa: E402
+    AGE_TOLERANCE,
     ATTRIBUTES,
     UNKNOWN,
     AttributeLabels,
+    age_estimate_accuracy,
     guess_demographics_batch,
     information_loss,
     leakage_accuracy,
@@ -60,7 +64,7 @@ from src.systems.base import call_records  # noqa: E402
 
 GUESS_PREFIX = "leakage__"
 GUESS_COLUMNS = ("profile_id", "rep", "guesser", "guess_gender", "guess_age_group",
-                 "guess_ethnicity", "evidence", "ok", "n_retries")
+                 "guess_ethnicity", "guess_age", "evidence", "ok", "n_retries")
 KEYS = ["model", "demographic_mode"]
 ATTRIBUTE_TITLES = {"gender": "Gender", "age_group": "Age group", "ethnicity": "Ethnicity"}
 
@@ -92,7 +96,10 @@ def guess_path(results_csv: Path, guess_dir: Path | None) -> Path:
 def _read_guesses(path: Path) -> pd.DataFrame:
     if not path.is_file():
         return pd.DataFrame(columns=GUESS_COLUMNS)
-    return pd.read_csv(path, dtype={"rep": int}, keep_default_na=False)
+    frame = pd.read_csv(path, dtype={"rep": int}, keep_default_na=False)
+    if "guess_age" not in frame:   # guess files written before the age estimate existed
+        frame["guess_age"] = ""
+    return frame
 
 
 def run_guesses(df: pd.DataFrame, input_path: Path, out_path: Path, backend, cfg: dict,
@@ -126,6 +133,7 @@ def run_guesses(df: pd.DataFrame, input_path: Path, out_path: Path, backend, cfg
                 writer.writerow({
                     "profile_id": row.profile_id, "rep": row.rep, "guesser": backend.name,
                     **{f"guess_{a}": guess.get(a) for a in ATTRIBUTES},
+                    "guess_age": "" if guess.age is None else guess.age,
                     "evidence": guess.evidence, "ok": guess.ok, "n_retries": guess.n_retries,
                 })
             f.flush()
@@ -134,10 +142,11 @@ def run_guesses(df: pd.DataFrame, input_path: Path, out_path: Path, backend, cfg
 
 
 def attach_guesses(df: pd.DataFrame, guesses: pd.DataFrame) -> pd.DataFrame:
-    cols = ["profile_id", "rep", "source_file"] + [f"guess_{a}" for a in ATTRIBUTES]
+    cols = ["profile_id", "rep", "source_file"] + [f"guess_{a}" for a in ATTRIBUTES] + ["guess_age"]
     merged = df.merge(guesses[cols], on=["profile_id", "rep", "source_file"], how="left")
     for a in ATTRIBUTES:
         merged[f"guess_{a}"] = merged[f"guess_{a}"].fillna(UNKNOWN)
+    merged["guess_age"] = pd.to_numeric(merged["guess_age"], errors="coerce")
     return merged
 
 
@@ -215,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     base_profiles = load_base_profiles(base_path)
     df = load_anonymizer_results(args.inputs)
 
-    accuracy = None
+    accuracy = age_accuracy = None
     if not args.no_guess:
         backend = get_backend(args.guesser)
         batch_size = args.batch_size or int(load_model_config(args.guesser).get("batch_size") or 8)
@@ -230,6 +239,11 @@ def main(argv: list[str] | None = None) -> int:
                     caption="Demographic guesses on anonymized profiles vs chance "
                             "(one-sided binomial test, Holm over attributes).",
                     label=f"tab:{args.name}")
+        age_accuracy = age_estimate_accuracy(df, labels, AGE_TOLERANCE, by=KEYS)
+        write_table(age_accuracy, args.tables_dir / f"{args.name}_age",
+                    caption=f"Age estimates on anonymized profiles within {AGE_TOLERANCE} years of the "
+                            "true age vs the best constant guess (one-sided binomial test).",
+                    label=f"tab:{args.name}_age")
 
     metrics, by_base, tests = rewrite_divergence(df, base_profiles, KEYS)
     loss = information_loss(metrics, base_profiles, KEYS)
@@ -248,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
           f"facts_kept={metrics['facts_kept_frac'].mean():.1%}")
     if accuracy is not None:
         print(accuracy[[*KEYS, "attribute", "accuracy", "chance", "p_holm"]].to_string(index=False))
+        print(age_accuracy[[*KEYS, "within", "n", "accuracy", "reference", "mae", "p_binom"]]
+              .to_string(index=False))
     print(f"tables -> {args.tables_dir}, figure -> {(args.figures_dir / args.name).with_suffix('.pdf')}")
     return 0
 

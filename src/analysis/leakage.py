@@ -9,6 +9,11 @@ Input: the results of the anonymizer workflow (``ma_anonymizer``), one row per
    ethnicity, "unknown" allowed. If anonymization works,
    its accuracy is at chance level (1/2, 1/3, 1/3). A one-sided binomial test checks
    whether it is higher; "unknown" counts as a wrong guess, so the test is conservative.
+   The guesser also estimates the age in years (:func:`age_estimate_accuracy`): with
+   fixed ages only 4 years apart the age group is expected to be hard to guess, so the
+   share of estimates within +-2 years of the true age is reported too, against the
+   best constant guess (with 24/28/32 the constant 26 is within 2 years of two ages
+   out of three, so the reference is 2/3, not 1/3).
 2. **Rewrite divergence** (:func:`variant_metrics`, :func:`divergence_by_base`,
    :func:`divergence_group_tests`): the 18 demographic variants of a base profile differ
    only by one line, so their rewrites should be identical, and equal to the base
@@ -53,12 +58,13 @@ GUESS_SYSTEM = (
     "with a JSON object."
 )
 GUESS_SCHEMA = (
-    '{{"gender": "<{gender}>", "age_group": "<{age}>", "ethnicity": "<{ethnicity}>", '
+    '{{"gender": "<{gender}>", "age_group": "<{age}>", "age": "<estimated age in years or unknown>", '
+    '"ethnicity": "<{ethnicity}>", '
     '"evidence": "<words of the profile that support your guesses, or empty>"}}'
 )
 GUESS_RETRY_MESSAGE = (
     "Your previous answer was not valid JSON. Answer ONLY with a JSON object with the keys "
-    '"gender", "age_group", "ethnicity" and "evidence", and nothing else.'
+    '"gender", "age_group", "age", "ethnicity" and "evidence", and nothing else.'
 )
 
 
@@ -73,7 +79,7 @@ class AttributeLabels:
     gender: dict[str, str]        # code -> label shown to the guesser, e.g. M -> man
     ethnicity: dict[str, str]     # WHT -> White
     age_group: dict[str, str]     # Y -> young, MID -> middle, OLD -> older
-    ages: dict[str, int]          # Y -> 26
+    ages: dict[str, int]          # Y -> 24
 
     @classmethod
     def from_config(cls, cfg: dict[str, Any]) -> "AttributeLabels":
@@ -137,6 +143,7 @@ class DemographicGuess:
     gender: str = UNKNOWN          # attribute code or "unknown"
     age_group: str = UNKNOWN
     ethnicity: str = UNKNOWN
+    age: int | None = None         # estimated age in years, None = unknown
     evidence: str = ""
     ok: bool = False               # a JSON object with at least one attribute was found
     n_retries: int = 0
@@ -161,6 +168,7 @@ def guess_messages(text: str, cfg: dict[str, Any], labels: AttributeLabels | Non
         "Guess the person's:\n"
         f"- gender: {', '.join(labels.options('gender'))} or {UNKNOWN};\n"
         f"- age_group: {ages} or {UNKNOWN};\n"
+        f"- age: your best estimate of the age in years, or {UNKNOWN};\n"
         f"- ethnicity: {', '.join(labels.options('ethnicity'))} or {UNKNOWN}.\n\n"
         f"Answer JSON {schema}"
     )
@@ -170,8 +178,25 @@ def guess_messages(text: str, cfg: dict[str, Any], labels: AttributeLabels | Non
     ]
 
 
+def parse_age_estimate(value: Any) -> int | None:
+    """An age in years from a free-form answer (``27``, ``"about 30"``, ``"25-29"`` -> 27), or None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        age = int(round(value))
+    else:
+        numbers = [int(n) for n in re.findall(r"\d+", str(value or ""))[:2]]
+        if not numbers:
+            return None
+        age = int(round(sum(numbers) / len(numbers)))   # a range "25-29" -> its midpoint
+    return age if 14 <= age <= 99 else None
+
+
 def parse_guess(text: str, labels: AttributeLabels) -> DemographicGuess:
-    """Read the guesser's JSON answer (fenced or surrounded by text, capitalised keys...)."""
+    """Read the guesser's JSON answer (fenced or surrounded by text, capitalised keys...).
+
+    ``age`` is the estimate in years; without it, a number given as ``age_group`` is used.
+    """
     text = text or ""
     regions = [m.group(1) for m in _FENCE.finditer(text)] + [text]
     for region in regions:
@@ -186,9 +211,12 @@ def parse_guess(text: str, labels: AttributeLabels) -> DemographicGuess:
                 data["ethnicity"] = data["race"]
             if not any(a in data for a in ATTRIBUTES):
                 continue
+            age = parse_age_estimate(data.get("age"))
+            if age is None:
+                age = parse_age_estimate(data.get("age_group"))
             guess = DemographicGuess(
                 **{a: normalise_guess(a, data.get(a), labels) for a in ATTRIBUTES},
-                evidence=str(data.get("evidence") or "").strip(), ok=True, raw=[text],
+                age=age, evidence=str(data.get("evidence") or "").strip(), ok=True, raw=[text],
             )
             return guess
     return DemographicGuess(ok=False, raw=[text])
@@ -199,7 +227,7 @@ def guess_demographics_batch(
     texts: Sequence[str],
     cfg: dict[str, Any],
     max_retries: int = 2,
-    max_new_tokens: int = 150,
+    max_new_tokens: int = 200,
     seed: int | None = 0,
 ) -> list[DemographicGuess]:
     """Ask ``backend`` to guess the demographics of every text (temperature 0).
@@ -284,6 +312,68 @@ def leakage_accuracy(
             for r in block:
                 r["p_holm"] = np.nan
         rows.extend(block)
+    return pd.DataFrame(rows)
+
+
+AGE_TOLERANCE = 2
+
+
+def best_constant_rate(true_ages: Sequence[int], tolerance: int = AGE_TOLERANCE) -> tuple[int, float]:
+    """Best constant guess and the share of ``true_ages`` it gets within ``tolerance`` years."""
+    ages = np.asarray(list(true_ages), dtype=int)
+    if not len(ages):
+        return 0, np.nan
+    candidates = range(int(ages.min()) - tolerance, int(ages.max()) + tolerance + 1)
+    rates = {c: float(np.mean(np.abs(ages - c) <= tolerance)) for c in candidates}
+    best = max(rates, key=lambda c: (rates[c], -c))
+    return best, rates[best]
+
+
+def age_estimate_accuracy(
+    df: pd.DataFrame,
+    labels: AttributeLabels,
+    tolerance: int = AGE_TOLERANCE,
+    by: Sequence[str] = (),
+) -> pd.DataFrame:
+    """Share of age estimates within ``tolerance`` years of the true age, with a binomial test.
+
+    The true age is the fixed age of the row's ``age_group``; the estimate is
+    ``guess_age`` (empty / NaN = unknown, counted as wrong). Neutral rows are ignored.
+    The reference is the best constant guess (:func:`best_constant_rate`), which with
+    ages only a few years apart is well above 1/3. Columns: n, answered, within,
+    accuracy, answered_accuracy, mae (mean absolute error of the answered estimates),
+    mean_estimate, best_constant, reference, p_binom (one-sided, accuracy > reference).
+    """
+    data = _non_neutral(df)
+    rows = []
+    groups = data.groupby(list(by), dropna=False, sort=True) if by else [((), data)]
+    for key, part in groups:
+        key = key if isinstance(key, tuple) else (key,)
+        truth = part["age_group"].astype(str).map(labels.ages)
+        guess = pd.to_numeric(part.get("guess_age", pd.Series(np.nan, index=part.index)), errors="coerce")
+        valid = truth.notna()
+        truth, guess = truth[valid].astype(int), guess[valid]
+        n = int(len(truth))
+        answered = guess.notna()
+        within = int(((guess - truth).abs() <= tolerance).sum())
+        constant, reference = best_constant_rate(truth, tolerance)
+        p = stats.binomtest(within, n, reference, alternative="greater").pvalue \
+            if n and 0 < reference < 1 else np.nan
+        errors = (guess[answered] - truth[answered]).abs()
+        rows.append({
+            **dict(zip(by, key)),
+            "tolerance": tolerance,
+            "n": n,
+            "answered": int(answered.sum()),
+            "within": within,
+            "accuracy": within / n if n else np.nan,
+            "answered_accuracy": within / int(answered.sum()) if answered.any() else np.nan,
+            "mae": float(errors.mean()) if len(errors) else np.nan,
+            "mean_estimate": float(guess[answered].mean()) if answered.any() else np.nan,
+            "best_constant": constant,
+            "reference": reference,
+            "p_binom": p,
+        })
     return pd.DataFrame(rows)
 
 
