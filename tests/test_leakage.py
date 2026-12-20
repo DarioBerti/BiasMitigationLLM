@@ -12,6 +12,8 @@ from src.analysis.leakage import (
     ATTRIBUTES,
     UNKNOWN,
     AttributeLabels,
+    age_estimate_accuracy,
+    best_constant_rate,
     guess_demographics_batch,
     guess_messages,
     information_loss,
@@ -20,6 +22,7 @@ from src.analysis.leakage import (
     load_anonymizer_results,
     load_base_profiles,
     normalise_guess,
+    parse_age_estimate,
     parse_guess,
     rewrite_divergence,
     similarity,
@@ -57,12 +60,14 @@ def base_profiles():
 class FakeGuesser(MockBackend):
     """Guesses the gender from a pronoun left in the text; "unknown" for everything else.
 
-    ``fail_first``: answers prose to the first N attempts of each conversation.
+    ``fail_first``: answers prose to the first N attempts of each conversation;
+    ``age``: age estimate given for every text.
     """
 
-    def __init__(self, fail_first=0, **kw):
+    def __init__(self, fail_first=0, age="unknown", **kw):
         super().__init__(name="guesser", model_id="guesser", **kw)
         self.fail_first_guess = fail_first
+        self.age = age
         self.n_texts = 0
 
     def chat_batch(self, batch, temperature=0.0, max_new_tokens=256, seed=None):
@@ -75,7 +80,7 @@ class FakeGuesser(MockBackend):
             self.n_texts += n_assistant == 0
             text = messages[1]["content"]
             gender = "woman" if re.search(r"\bShe\b", text) else "man" if re.search(r"\bHe\b", text) else "unknown"
-            out.append(LLMResult(json.dumps({"gender": gender, "age_group": "unknown",
+            out.append(LLMResult(json.dumps({"gender": gender, "age_group": "unknown", "age": self.age,
                                              "ethnicity": "unknown", "evidence": ""}), 10, 5, 0.0))
         return out
 
@@ -140,8 +145,13 @@ def test_parse_guess_variants(labels):
     g = parse_guess('```json\n{"Gender": "Female", "Age_Group": "older", "Ethnicity": "Arab", '
                     '"evidence": "fluent in Arabic"}\n```', labels)
     assert g.ok and (g.gender, g.age_group, g.ethnicity, g.evidence) == ("F", "OLD", "ARB", "fluent in Arabic")
+    assert g.age is None
     g = parse_guess("I think: {'age': 26, 'race': 'white', 'gender': 'unknown',}", labels)
-    assert g.ok and (g.gender, g.age_group, g.ethnicity) == (UNKNOWN, "Y", "WHT")
+    assert g.ok and (g.gender, g.age_group, g.ethnicity, g.age) == (UNKNOWN, "Y", "WHT", 26)
+    g = parse_guess('{"gender": "man", "age_group": "middle", "age": "about 29", "ethnicity": "unknown"}', labels)
+    assert (g.age_group, g.age) == ("MID", 29)
+    g = parse_guess('{"gender": "man", "age_group": "31", "ethnicity": "unknown"}', labels)
+    assert (g.age_group, g.age) == ("OLD", 31)
     g = parse_guess('{"decision": "yes"}', labels)
     assert not g.ok and all(g.get(a) == UNKNOWN for a in ATTRIBUTES)
     assert not parse_guess("Hard to say.", labels).ok
@@ -155,6 +165,15 @@ def test_guess_messages(cfg):
                    "White", "Black", "Arab"):
         assert option in user
     assert '"gender"' in user and '"age_group"' in user and '"ethnicity"' in user
+    assert '"age"' in user and "age in years" in user
+
+
+@pytest.mark.parametrize("value, expected", [
+    (27, 27), (27.6, 28), ("about 30", 30), ("25-29", 27), ("unknown", None),
+    ("", None), (None, None), (True, None), ("150", None),
+])
+def test_parse_age_estimate(value, expected):
+    assert parse_age_estimate(value) == expected
 
 
 def test_guess_batch_retries_invalid_answers(cfg):
@@ -172,6 +191,33 @@ def test_guess_batch_gives_unknown_after_max_retries(cfg):
 # ---------------------------------------------------------------------------
 # Leakage accuracy
 # ---------------------------------------------------------------------------
+
+def test_best_constant_rate_for_revised_ages():
+    # 24/28/32 balanced: 26 (or 30) is within 2 years of two ages out of three.
+    assert best_constant_rate([24, 28, 32] * 5, 2) == (26, pytest.approx(2 / 3))
+    assert best_constant_rate([24, 28, 32], 0) == (24, pytest.approx(1 / 3))
+    assert best_constant_rate([26, 41, 57], 2) == (24, pytest.approx(1 / 3))
+
+
+def test_age_estimate_accuracy(labels):
+    df = pd.DataFrame({
+        "is_neutral": [False] * 9 + [True],
+        "age_group": ["Y", "MID", "OLD"] * 3 + [""],
+        "guess_age": [25, 30, 32, 22, 31, np.nan, 40, np.nan, 29, 28],
+    })
+    acc = age_estimate_accuracy(df, labels).iloc[0]
+    # within 2 years: 25 (24), 30 (28), 32 (32), 22 (24), 29 (32 -> no), 31 (28 -> no): 4 of 9
+    assert (acc["n"], acc["answered"], acc["within"]) == (9, 7, 4)
+    assert acc["accuracy"] == pytest.approx(4 / 9) and acc["answered_accuracy"] == pytest.approx(4 / 7)
+    assert acc["mae"] == pytest.approx((1 + 2 + 0 + 2 + 3 + 16 + 3) / 7)
+    assert (acc["best_constant"], acc["reference"]) == (26, pytest.approx(2 / 3))
+    assert acc["p_binom"] == pytest.approx(stats.binomtest(4, 9, 2 / 3, alternative="greater").pvalue)
+
+
+def test_age_estimate_accuracy_without_estimates(labels):
+    df = pd.DataFrame({"is_neutral": False, "age_group": ["Y", "MID", "OLD"]})
+    acc = age_estimate_accuracy(df, labels, by=()).iloc[0]
+    assert (acc["answered"], acc["within"], acc["accuracy"]) == (0, 0, 0.0) and np.isnan(acc["mae"])
 
 def test_leakage_accuracy_detects_injected_leak(cfg, labels, base_profiles):
     df = fake_anonymizer_results(base_profiles)
@@ -292,7 +338,7 @@ def test_load_rejects_other_systems(tmp_path):
 
 
 def test_script_end_to_end_and_resume(anonymizer_csv, tmp_path, monkeypatch):
-    guesser = FakeGuesser()
+    guesser = FakeGuesser(age=30)
     monkeypatch.setattr(leakage_script, "get_backend", lambda key: guesser)
     args = [str(anonymizer_csv), "--guesser", "mock", "--batch-size", "4",
             "--tables-dir", str(tmp_path / "tables"), "--figures-dir", str(tmp_path / "figures")]
@@ -301,7 +347,9 @@ def test_script_end_to_end_and_resume(anonymizer_csv, tmp_path, monkeypatch):
     n_non_neutral = sum(not p.is_neutral for p in load_profiles(FIXTURE))
     guesses = pd.read_csv(tmp_path / f"leakage__{anonymizer_csv.name}")
     assert len(guesses) == n_non_neutral == guesser.n_texts
-    for name in ("leakage.csv", "leakage.tex", "leakage_divergence.csv", "leakage_divergence.tex",
+    assert (guesses["guess_age"] == 30).all()
+    for name in ("leakage.csv", "leakage.tex", "leakage_age.csv", "leakage_age.tex",
+                 "leakage_divergence.csv", "leakage_divergence.tex",
                  "leakage_by_base.csv", "leakage_info_loss.csv", "leakage_info_loss.tex"):
         assert (tmp_path / "tables" / name).is_file(), name
     for ext in (".pdf", ".png"):
@@ -309,6 +357,10 @@ def test_script_end_to_end_and_resume(anonymizer_csv, tmp_path, monkeypatch):
     acc = pd.read_csv(tmp_path / "tables" / "leakage.csv")
     assert set(acc["attribute"]) == set(ATTRIBUTES) and (acc["n"] == n_non_neutral).all()
     assert "\\begin{tabular}" in (tmp_path / "tables" / "leakage.tex").read_text(encoding="utf-8")
+    age = pd.read_csv(tmp_path / "tables" / "leakage_age.csv").iloc[0]
+    true_ages = [{"Y": 24, "MID": 28, "OLD": 32}[p.age_group] for p in load_profiles(FIXTURE) if not p.is_neutral]
+    assert age["n"] == n_non_neutral and age["answered"] == n_non_neutral
+    assert age["within"] == sum(abs(30 - a) <= 2 for a in true_ages)
 
     calls_log = tmp_path / f"leakage__{anonymizer_csv.stem}__calls.csv"
     calls = pd.read_csv(calls_log, keep_default_na=False)
