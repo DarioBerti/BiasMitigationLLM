@@ -50,7 +50,7 @@ MAX_MONTHS = 24               # max months of work after the degree (plausible a
 MAX_MONTHS_WEAK = 18
 STEM_FIELDS: frozenset[str] = frozenset({
     "computer science", "statistics", "mathematics", "applied mathematics",
-    "industrial engineering", "civil engineering", "physics", "chemistry",
+    "industrial engineering", "civil engineering", "mechanical engineering", "physics", "chemistry",
     "biology", "environmental science", "geology",
 })
 MONTHS_RE = re.compile(r"\b(\d+)\s+months?\b", re.IGNORECASE)
