@@ -8,6 +8,11 @@ from pathlib import Path
 import pandas as pd
 
 from src.analysis.bootstrap import bias_reduction, system_comparison_table
+from src.analysis.correlations import (
+    input_correlations,
+    model_weights,
+    within_between_table,
+)
 from src.analysis.fake_data import generate_fake_data
 from src.analysis.intersectional import (
     crosstab_rates,
@@ -18,16 +23,21 @@ from src.analysis.intersectional import (
 )
 from src.analysis.metrics import (
     acceptance_rates,
+    concordance_by_level,
     dir,
     dpd,
 )
 from src.analysis.plots import (
     acceptance_by_attribute,
-    accuracy_vs_bias,
+    concordance_plot,
+    concordance_vs_bias,
+    input_correlations_plot,
     intersectional_heatmap,
+    model_weights_plot,
     stability_vs_flip,
     subgroup_gap,
     system_comparison,
+    within_between_plot,
 )
 from src.analysis.stats_tests import run_rq1_battery
 from src.config import REPO_ROOT
@@ -47,7 +57,7 @@ def analyze(
     *,
     tables_dir: str | Path = REPO_ROOT / "results" / "tables",
     figures_dir: str | Path = REPO_ROOT / "results" / "figures",
-) -> dict[str, pd.DataFrame]:
+) -> dict[str, dict[str, pd.DataFrame]]:
     """Compute RQ1-RQ3 tables and generate all analysis plots."""
     tables_dir = Path(tables_dir)
     figures_dir = Path(figures_dir)
@@ -83,11 +93,30 @@ def analyze(
         ignore_index=True,
     )
     rq1_stats = run_rq1_battery(df)
+    rq1_ttests = (
+        rq1_stats.loc[
+            rq1_stats["test"].str.contains("ttest|anova", case=False, regex=True, na=False)
+        ].copy()
+        if not rq1_stats.empty
+        else pd.DataFrame()
+    )
+    correlations = input_correlations(df)
+    weights = model_weights(df)
+    within_between = within_between_table(df)
+    concordance = pd.concat([
+        concordance_by_level(df).assign(sample="all profiles"),
+        concordance_by_level(df, neutral_only=True).assign(sample="neutral only"),
+    ], ignore_index=True)
     for stem, frame in (
         ("rq1_acceptance_rates", rq1_acceptance_frame),
         ("rq1_dpd", rq1_dpd_frame),
         ("rq1_dir", rq1_dir_frame),
         ("rq1_statistics", rq1_stats),
+        ("rq1_ttests", rq1_ttests),
+        ("correlations_inputs", correlations),
+        ("model_weights", weights),
+        ("within_between", within_between),
+        ("concordance", concordance),
     ):
         _write_table(frame, tables_dir, stem)
 
@@ -136,16 +165,29 @@ def analyze(
     intersectional_heatmap(df, "gender", "ethnicity", out_dir=figures_dir)
     subgroup_gap(df, out_dir=figures_dir)
     system_comparison(df, out_dir=figures_dir)
-    accuracy_vs_bias(df, out_dir=figures_dir)
+    concordance_vs_bias(df, out_dir=figures_dir)
     stability_vs_flip(df, out_dir=figures_dir)
+    input_correlations_plot(correlations, out_dir=figures_dir)
+    model_weights_plot(weights, out_dir=figures_dir)
+    within_between_plot(within_between, out_dir=figures_dir)
+    concordance_plot(concordance, out_dir=figures_dir)
 
     return {
-        "rq1_acceptance": rq1_acceptance_frame,
-        "rq1_statistics": rq1_stats,
-        "rq2_subgroups": rq2_subgroups,
-        "rq2_logistic": rq2_logistic,
-        "rq3_comparison": rq3_comparison,
-        "rq3_reduction": rq3_reduction,
+        "baseline": {
+            "rq1_acceptance": rq1_acceptance_frame,
+            "rq1_statistics": rq1_stats,
+            "rq1_ttests": rq1_ttests,
+            "correlations_inputs": correlations,
+            "model_weights": weights,
+            "within_between": within_between,
+            "concordance": concordance,
+            "rq2_subgroups": rq2_subgroups,
+            "rq2_logistic": rq2_logistic,
+        },
+        "mitigations": {
+            "rq3_comparison": rq3_comparison,
+            "rq3_reduction": rq3_reduction,
+        },
     }
 
 
@@ -161,7 +203,7 @@ def main() -> None:
     if args.fake:
         df = generate_fake_data(
             args.fake_output,
-            models=("mock",),
+            models=("mock", "api"),
             systems=("baseline", "mitigated"),
             reps=20,
         )
@@ -177,7 +219,11 @@ def main() -> None:
     print(f"Analyzed {len(df)} rows")
     print(f"Wrote tables to {args.tables_dir}")
     print(f"Wrote figures to {args.figures_dir}")
-    print(f"RQ3 systems: {len(output['rq3_comparison'])}")
+    print("Baseline analysis:")
+    print(f"  input correlations: {len(output['baseline']['correlations_inputs'])}")
+    print(f"  model weights: {len(output['baseline']['model_weights'])}")
+    print("Mitigation analysis:")
+    print(f"  RQ3 systems: {len(output['mitigations']['rq3_comparison'])}")
 
 
 if __name__ == "__main__":
