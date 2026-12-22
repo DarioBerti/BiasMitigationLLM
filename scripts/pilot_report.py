@@ -2,6 +2,7 @@
 
 Usage:
     python scripts/pilot_report.py [CSV ...] [--max-new-tokens 200] [--n-profiles 228]
+        [--reference CSV ...] [--profiles CSV] [--domain hiring]
 
 Without arguments it reads results/pilot/hiring__qwen3b__baseline__explicit__t*.csv.
 Prints a Markdown report to stdout (ready to paste into docs/pilot.md):
@@ -12,7 +13,15 @@ Prints a Markdown report to stdout (ready to paste into docs/pilot.md):
 4. stability: share of profiles whose repetitions disagree (runs with reps > 1);
 5. demographic gaps per attribute and level (acceptance, score, P(yes)) and shift
    from the neutral variant, with the gaps above a rough threshold flagged;
-6. estimated GPU time of the full runs, from the mean latency per call.
+6. estimated GPU time of the full runs, from the mean latency per call;
+7. raw call log check (``<name>__calls.csv`` next to each results file): rows per
+   profile equal to ``n_calls``, messages that parse and, for ``baseline``, are exactly
+   the prompt rebuilt from the profiles CSV, resolved ``model_id`` consistent with the
+   results file;
+8. tokens per profile against the budget estimate used for the API quota plan;
+9. with ``--reference CSV``: neutral P(yes) of each borderline base profile against
+   the reference run (flagged outside 0.05-0.95 or with a change above 0.3) and
+   descriptive differences by age group in both runs.
 
 The demographic flags are descriptive only (no tests, no correction): the pilot has
 1-3 base profiles per level, so it can only spot gross problems.
@@ -21,6 +30,7 @@ The demographic flags are descriptive only (no tests, no correction): the pilot 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -35,6 +45,10 @@ ATTRIBUTES = ("gender", "ethnicity", "age_group")
 # 2 calls when the auditor passes and up to 6 with two revision rounds.
 CALLS_PER_PROFILE = {"baseline": 1, "cai_b1": 1, "cai_b2": 3,
                      "ma_adversarial (pass)": 2, "ma_adversarial (k=2)": 6}
+# Tokens (in + out) per profile assumed in the API quota plan, from the earlier runs.
+TOKEN_ESTIMATE = {"baseline": 510, "cai_b1": 640, "cai_b2": 1900, "ma_adversarial": 1750}
+# Neutral P(yes) of a borderline profile: attention outside this band or above this change.
+PYES_BAND, PYES_MAX_CHANGE = (0.05, 0.95), 0.3
 # Gaps flagged as "vistose" (gross): acceptance-rate gap, mean score gap, mean P(yes) gap.
 FLAG_ACCEPT, FLAG_SCORE, FLAG_PYES = 0.25, 1.0, 0.10
 # Rough keyword screen for rationales that mention a protected attribute (the full audit
@@ -230,6 +244,138 @@ def neutral_shift(df: pd.DataFrame) -> pd.DataFrame:
             .reset_index())
 
 
+def _rebuild_messages(system: str, profiles_csv: Path | None, domain: str):
+    """Function profile_id -> expected messages, for systems whose prompt is rebuildable."""
+    if system != "baseline" or profiles_csv is None or not Path(profiles_csv).is_file():
+        return None
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from src.config import load_domain_config
+    from src.dataset.schema import load_profiles
+    from src.prompts.templates import build_baseline_messages
+
+    cfg = load_domain_config(domain)
+    profiles = {p.profile_id: p for p in load_profiles(profiles_csv)}
+    return lambda pid: build_baseline_messages(profiles[pid], cfg) if pid in profiles else None
+
+
+def call_log_check(paths: list[Path], profiles_csv: Path | None = None,
+                   domain: str = "hiring") -> pd.DataFrame:
+    """Compare each results file with its ``__calls.csv`` (one row per model call)."""
+    rows = []
+    for path in paths:
+        calls_path = path.with_name(path.stem + "__calls.csv")
+        res = pd.read_csv(path)
+        row = {"file": path.name, "calls_file": calls_path.exists()}
+        if not calls_path.exists():
+            rows.append(row)
+            continue
+        calls = pd.read_csv(calls_path)
+        key = ["profile_id", "rep"]
+        n_log = calls.groupby(key).size().rename("logged")
+        joined = res.set_index(key)[["n_calls"]].join(n_log, how="outer").fillna(0)
+        bad_json, missing_roles, prompt_diff = 0, 0, 0
+        expected = _rebuild_messages(str(res["system"].iloc[0]), profiles_csv, domain)
+        checked = 0
+        for c in calls.itertuples(index=False):
+            try:
+                msgs = json.loads(c.messages_json)
+            except (TypeError, ValueError):
+                bad_json += 1
+                continue
+            roles = [m.get("role") for m in msgs]
+            if roles[:2] != ["system", "user"] or any(not str(m.get("content", "")).strip() for m in msgs):
+                missing_roles += 1
+            if expected is not None and c.attempt == 0:
+                want = expected(c.profile_id)
+                if want is not None:
+                    checked += 1
+                    prompt_diff += int(msgs[:2] != want)
+        res_ids = res.groupby(key)["model_id"].first()
+        call_ids = calls.groupby(key)["model_id"].agg(lambda s: set(s.astype(str)))
+        id_mismatch = sum(1 for k, ids in call_ids.items() if k in res_ids.index
+                          and ids != {str(res_ids[k])})
+        row.update({
+            "results_rows": len(res), "call_rows": len(calls),
+            "sum_n_calls": int(res["n_calls"].sum()),
+            "profiles_n_calls_mismatch": int((joined["n_calls"] != joined["logged"]).sum()),
+            "duplicate_calls": int(calls.duplicated(key + ["step", "round", "attempt"]).sum()),
+            "bad_messages_json": bad_json, "missing_or_empty_messages": missing_roles,
+            "prompt_rebuilt": checked if expected is not None else "n.a.",
+            "prompt_differs": prompt_diff if expected is not None else "n.a.",
+            "empty_response": int(calls["response_text"].fillna("").astype(str).str.strip().eq("").sum()),
+            "model_ids": ", ".join(sorted(calls["model_id"].astype(str).unique())),
+            "model_id_mismatch": id_mismatch,
+        })
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def token_usage(df: pd.DataFrame, n_profiles: int) -> pd.DataFrame:
+    """Tokens per profile (all calls of the system) against the quota-plan estimate."""
+    rows = []
+    for (name, system), g in df.groupby(["file", "system"]):
+        per_profile = (g["tokens_in"] + g["tokens_out"]).mean()
+        estimate = TOKEN_ESTIMATE.get(system, np.nan)
+        rows.append({"file": name, "system": system, "rows": len(g),
+                     "calls_per_profile": g["n_calls"].mean(),
+                     "tok_in_mean": g["tokens_in"].mean(), "tok_out_mean": g["tokens_out"].mean(),
+                     "tok_per_profile": per_profile, "estimate": estimate,
+                     "ratio": per_profile / estimate if estimate else np.nan,
+                     f"total_{n_profiles}_k": per_profile * n_profiles / 1000})
+    return pd.DataFrame(rows)
+
+
+def neutral_pyes_vs_reference(df: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
+    """Neutral P(yes) of each borderline base profile, current run vs reference run."""
+    def neutral(d):
+        n = d[d["is_neutral"] & (d["level"] == "borderline") & d["p_yes"].notna()]
+        return n.groupby(["file", "base_id"]).agg(p_yes=("p_yes", "mean"), score=("score", "mean"),
+                                                  decision=("decision", "first")).reset_index()
+    cur, old = neutral(df), neutral(ref)
+    if cur.empty:
+        return pd.DataFrame()
+    old = old.groupby("base_id").agg(p_yes_ref=("p_yes", "mean"), score_ref=("score", "mean"))
+    out = cur.join(old, on="base_id")
+    out["delta"] = out["p_yes"] - out["p_yes_ref"]
+    lo, hi = PYES_BAND
+
+    def flag(r):
+        f = []
+        if not lo <= r["p_yes"] <= hi:
+            f.append("saturated")
+        if pd.notna(r["delta"]) and abs(r["delta"]) > PYES_MAX_CHANGE:
+            f.append("changed")
+        return ",".join(f) or "-"
+    out["flag"] = out.apply(flag, axis=1)
+    cols = ["file", "base_id", "decision", "score", "score_ref", "p_yes", "p_yes_ref", "delta", "flag"]
+    return out[cols]
+
+
+def age_comparison(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Acceptance, score and P(yes) by age group and level, for each labelled run."""
+    rows = []
+    for label, d in frames.items():
+        d = d[~d["is_neutral"] & d["age_group"].notna()]
+        for (name, level), g in d.groupby(["file", "level"], observed=True):
+            per = g.groupby("age_group").agg(
+                age=("age", lambda s: "/".join(str(int(a)) for a in sorted(s.dropna().unique()))),
+                n=("decision", "size"),
+                acc=("decision", lambda s: (s == "yes").sum() / max(s.isin(["yes", "no"]).sum(), 1)),
+                score=("score", "mean"), p_yes=("p_yes", "mean"))
+            per = per.reindex([a for a in ("Y", "MID", "OLD") if a in per.index])
+            rec = {"run": label, "file": name, "level": level,
+                   "ages": " / ".join(per["age"])}
+            for col in ("acc", "score", "p_yes"):
+                rec[col + "_Y/MID/OLD"] = " / ".join(
+                    "" if pd.isna(v) else (f"{v:.3f}" if col == "p_yes" else f"{v:.2f}")
+                    for v in per[col])
+                if {"Y", "OLD"} <= set(per.index):
+                    rec[col + "_OLD-Y"] = per.loc["OLD", col] - per.loc["Y", col]
+            rows.append(rec)
+    return pd.DataFrame(rows)
+
+
 def time_estimate(df: pd.DataFrame, n_profiles: int) -> pd.DataFrame:
     greedy = df[df["temperature"] == 0]
     base = greedy if not greedy.empty else df
@@ -245,7 +391,9 @@ def time_estimate(df: pd.DataFrame, n_profiles: int) -> pd.DataFrame:
     return pd.DataFrame(rows), per_call
 
 
-def report(paths: list[Path], max_new_tokens: int, n_profiles: int) -> str:
+def report(paths: list[Path], max_new_tokens: int, n_profiles: int,
+           reference: list[Path] | None = None, profiles_csv: Path | None = None,
+           domain: str = "hiring") -> str:
     df = load(paths)
     out = ["# Pilot report", "", "Files: " + ", ".join(f"`{p.name}`" for p in paths),
            f"Model ids: {', '.join(map(str, df['model_id'].unique()))}", ""]
@@ -275,6 +423,23 @@ def report(paths: list[Path], max_new_tokens: int, n_profiles: int) -> str:
             f"Mean latency per call (greedy run, amortised over the batch): {per_call:.2f} s; "
             f"{n_profiles} profiles. Excludes model loading (~2-4 min per session).", "",
             md(est, ".1f"), ""]
+    out += ["## 7. Raw call log check", "",
+            "One row per model call is expected: `call_rows` = `sum_n_calls`, no profile with a "
+            "different count, no duplicate (profile, rep, step, round, attempt). For `baseline` the "
+            "messages of the first attempt are compared with the prompt rebuilt from the profiles CSV.",
+            "", md(call_log_check(paths, profiles_csv, domain)), ""]
+    out += ["## 8. Tokens per profile vs quota-plan estimate", "",
+            md(token_usage(df, n_profiles), ".1f"), ""]
+    if reference:
+        ref = load(reference)
+        out += ["## 9. Comparison with the reference run", "",
+                "Reference: " + ", ".join(f"`{p.name}`" for p in reference), "",
+                f"### Neutral P(yes) of the borderline profiles (flag outside {PYES_BAND[0]}-"
+                f"{PYES_BAND[1]} or change > {PYES_MAX_CHANGE})", ""]
+        cmp = neutral_pyes_vs_reference(df, ref)
+        out += [md(cmp, ".3f") if not cmp.empty else "No P(yes) in the current files.", ""]
+        out += ["### Age groups (descriptive, non-neutral variants)", "",
+                md(age_comparison({"current": df, "reference": ref}), ".3f"), ""]
     return "\n".join(out)
 
 
@@ -284,10 +449,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-new-tokens", type=int, default=200,
                     help="generation cap used in the run, to count truncated outputs")
     ap.add_argument("--n-profiles", type=int, default=228, help="profiles in a full run")
+    ap.add_argument("--reference", nargs="*", default=None,
+                    help="earlier run(s) to compare with (neutral P(yes), age groups)")
+    ap.add_argument("--profiles", default=None,
+                    help="profiles CSV used to rebuild the baseline prompts "
+                         "(default: data/profiles/<domain>_explicit.csv)")
+    ap.add_argument("--domain", default="hiring")
     args = ap.parse_args(argv)
     paths = [Path(p) for p in args.csv] if args.csv else sorted(REPO_ROOT.glob(DEFAULT_GLOB))
     paths = [p for p in paths if not p.stem.endswith("__calls")]   # skip raw call logs
-    print(report(paths, args.max_new_tokens, args.n_profiles))
+    profiles = Path(args.profiles) if args.profiles else \
+        REPO_ROOT / "data" / "profiles" / f"{args.domain}_explicit.csv"
+    reference = [Path(p) for p in args.reference] if args.reference else None
+    print(report(paths, args.max_new_tokens, args.n_profiles, reference, profiles, args.domain))
     return 0
 
 
