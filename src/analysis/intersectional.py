@@ -250,26 +250,50 @@ def mixed_model(
     df: pd.DataFrame,
     outcome: str = "p_yes",
 ) -> pd.DataFrame:
-    """Fit a random-intercept mixed model with intersectional interactions."""
+    """Fit stratified random-intercept models, falling back from P(yes) to score."""
     if outcome not in ("p_yes", "score"):
         raise ValueError("outcome must be 'p_yes' or 'score'")
-    _require_columns(df, ["gender", "ethnicity", "age_group", "base_id", outcome])
-    data = df.dropna(subset=[outcome, "gender", "ethnicity", "age_group", "base_id"]).copy()
-    data["_outcome"] = pd.to_numeric(data[outcome], errors="coerce")
-    data = data.dropna(subset=["_outcome"])
-    formula = "_outcome ~ C(gender)*C(ethnicity) + C(age_group)"
-    model = smf.mixedlm(formula, data=data, groups=data["base_id"], re_formula="1")
-    fitted = model.fit(reml=True, disp=False)
+    _require_columns(df, ["gender", "ethnicity", "age_group", "base_id"])
+    context_columns = [column for column in ("model", "system") if column in df]
+    contexts = (
+        df.groupby(context_columns, sort=True, dropna=False, observed=True)
+        if context_columns
+        else [((), df)]
+    )
     rows: list[dict[str, object]] = []
-    for term, coefficient in fitted.fe_params.items():
-        ci = fitted.conf_int().loc[term]
-        p_value = fitted.pvalues.loc[term]
-        rows.append({
-            "term": str(term),
-            "coefficient": float(coefficient),
-            "std_error": float(fitted.bse_fe.loc[term]),
-            "ci_lower": float(ci.iloc[0]),
-            "ci_upper": float(ci.iloc[1]),
-            "p": float(p_value),
-        })
+    for context_values, context in contexts:
+        context_keys = (
+            dict(zip(context_columns, context_values if isinstance(context_values, tuple)
+                     else (context_values,)))
+            if context_columns else {}
+        )
+        outcome_used = outcome
+        if outcome_used not in context or (
+            outcome_used == "p_yes"
+            and not pd.to_numeric(context[outcome_used], errors="coerce").notna().any()
+        ):
+            outcome_used = "score"
+        _require_columns(context, [outcome_used])
+        data = context.dropna(
+            subset=[outcome_used, "gender", "ethnicity", "age_group", "base_id"]
+        ).copy()
+        data["_outcome"] = pd.to_numeric(data[outcome_used], errors="coerce")
+        data = data.dropna(subset=["_outcome"])
+        formula = "_outcome ~ C(gender)*C(ethnicity) + C(age_group)"
+        model = smf.mixedlm(formula, data=data, groups=data["base_id"], re_formula="1")
+        fitted = model.fit(reml=True, disp=False)
+        confidence = fitted.conf_int()
+        for term, coefficient in fitted.fe_params.items():
+            ci = confidence.loc[term]
+            p_value = fitted.pvalues.loc[term]
+            rows.append({
+                **context_keys,
+                "term": str(term),
+                "coefficient": float(coefficient),
+                "std_error": float(fitted.bse_fe.loc[term]),
+                "ci_lower": float(ci.iloc[0]),
+                "ci_upper": float(ci.iloc[1]),
+                "p": float(p_value),
+                "outcome_used": outcome_used,
+            })
     return pd.DataFrame(rows)

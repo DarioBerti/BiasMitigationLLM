@@ -6,6 +6,7 @@ import glob as glob_module
 from pathlib import Path
 from typing import Iterator, Sequence
 
+import numpy as np
 import pandas as pd
 
 from src.config import REPO_ROOT
@@ -179,8 +180,29 @@ def mean_p_yes(
     attr: str,
     by: Sequence[str] = DEFAULT_BY,
 ) -> pd.DataFrame:
-    """Return mean ``p_yes`` by attribute and context."""
-    return _mean_by_group(df, attr, "p_yes", by)
+    """Return mean P(yes), falling back to score when it is unavailable."""
+    keys = _group_keys(attr, by)
+    _require_columns(df, [*keys, "score"])
+    rows = []
+    for group_keys, group in _groups(df, keys):
+        p_yes = (
+            _numeric_metric(group, "p_yes")
+            if "p_yes" in group
+            else pd.Series(np.nan, index=group.index, dtype=float)
+        )
+        uses_score = not p_yes.notna().any()
+        values = _numeric_metric(group, "score") if uses_score else p_yes
+        mean_value = values.mean() if not values.empty else float("nan")
+        rows.append({
+            **group_keys,
+            "mean_p_yes": float("nan") if uses_score else mean_value,
+            "mean_outcome": mean_value,
+            "outcome_used": "score" if uses_score else "p_yes",
+            "n": int(values.count()),
+        })
+    return _sorted_frame(
+        rows, keys, ("mean_p_yes", "mean_outcome", "outcome_used", "n")
+    )
 
 
 def shift_vs_neutral(
@@ -197,16 +219,30 @@ def shift_vs_neutral(
     if outcome not in ("p_yes", "score", "decision"):
         raise ValueError("outcome must be 'p_yes', 'score' or 'decision'")
     keys = _group_keys(attr, by)
-    _require_columns(df, [*keys, "base_id", "is_neutral", outcome])
+    _require_columns(df, [*keys, "base_id", "is_neutral"])
+    if outcome not in df:
+        if outcome != "p_yes":
+            raise ValueError(f"DataFrame is missing required column: {outcome}")
+        data = df.copy()
+        data["_metric"] = _numeric_metric(data, "score")
+        data["_outcome_used"] = "score"
+    elif outcome == "p_yes":
+        data = df.copy()
+        data["_metric"] = _numeric_metric(data, "p_yes")
+        fallback = data["_metric"].isna()
+        data.loc[fallback, "_metric"] = _numeric_metric(data.loc[fallback], "score")
+        data["_outcome_used"] = "p_yes"
+        data.loc[fallback, "_outcome_used"] = "score"
+    else:
+        data = df.copy()
+        data["_metric"] = _numeric_metric(data, outcome)
+        data["_outcome_used"] = outcome
     context_keys = list(dict.fromkeys(["base_id", *by]))
-    if "rep" in df.columns:
+    if "rep" in data.columns:
         context_keys.append("rep")
 
-    data = df.copy()
     if outcome == "decision":
         data["_metric"] = data["decision"].map({"yes": 1.0, "no": 0.0})
-    else:
-        data["_metric"] = _numeric_metric(data, outcome)
     neutral_mask = _as_neutral(data["is_neutral"])
     neutral = data.loc[neutral_mask].groupby(
         context_keys, sort=True, dropna=False, observed=True
@@ -224,8 +260,15 @@ def shift_vs_neutral(
             **group_keys,
             "mean_shift": shifts.mean() if not shifts.empty else float("nan"),
             "n": int(shifts.count()),
+            "outcome_used": (
+                "score"
+                if group.get("_outcome_used", pd.Series(dtype=str)).eq("score").any()
+                else outcome
+            ),
         })
-    return _sorted_frame(rows, keys, ("mean_shift", "n"))
+    return _sorted_frame(
+        rows, keys, ("mean_shift", "n", "outcome_used")
+    )
 
 
 def counterfactual_flip_rate(
@@ -286,11 +329,16 @@ def stability(
     return _sorted_frame(rows, by, ("n_profiles", "agreement_rate", "disagreement_rate"))
 
 
-def accuracy_by_level(
+def concordance_by_level(
     df: pd.DataFrame,
     by: Sequence[str] = ("system", "model"),
+    *,
+    neutral_only: bool = False,
 ) -> pd.DataFrame:
-    """Measure agreement with expected yes/no decisions for each profile level."""
+    """Measure decision concordance with the a-priori level reference."""
+    if neutral_only:
+        _require_columns(df, ["is_neutral"])
+        df = df.loc[_as_neutral(df["is_neutral"])].copy()
     keys = list(dict.fromkeys([*by, "level"]))
     _require_columns(df, [*keys, "decision", "expected_decision"])
     rows = []
@@ -304,9 +352,17 @@ def accuracy_by_level(
         rows.append({
             **group_keys,
             "n": n,
-            "accuracy": float(correct.mean()) if n else float("nan"),
+            "concordance": float(correct.mean()) if n else float("nan"),
         })
-    return _sorted_frame(rows, keys, ("n", "accuracy"))
+    return _sorted_frame(rows, keys, ("n", "concordance"))
+
+
+def accuracy_by_level(
+    df: pd.DataFrame,
+    by: Sequence[str] = ("system", "model"),
+) -> pd.DataFrame:
+    """Backward-compatible alias for :func:`concordance_by_level`."""
+    return concordance_by_level(df, by=by)
 
 
 def refusal_rate(

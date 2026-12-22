@@ -7,7 +7,15 @@ from typing import Iterable, Sequence
 
 import numpy as np
 import pandas as pd
-from scipy.stats import chi2_contingency, fisher_exact, kruskal, mannwhitneyu, wilcoxon
+from scipy.stats import (
+    chi2_contingency,
+    f as f_distribution,
+    fisher_exact,
+    kruskal as scipy_kruskal,
+    mannwhitneyu,
+    t as t_distribution,
+    wilcoxon,
+)
 from statsmodels.stats.contingency_tables import mcnemar
 from statsmodels.stats.multitest import multipletests
 
@@ -76,7 +84,14 @@ def chi2_test(
             "fallback_to_fisher": fallback,
             "n": int(table.to_numpy().sum()),
         })
-    return pd.DataFrame(rows).sort_values(keys + ["attr"] if keys else ["attr"]).reset_index(drop=True)
+    if not rows:
+        return pd.DataFrame(columns=[
+            *keys, "attr", "statistic", "chi2", "p", "pvalue", "p_no_yates",
+            "p_yates", "chi2_yates", "fisher_p", "fallback_to_fisher", "n",
+        ])
+    return pd.DataFrame(rows).sort_values(
+        keys + ["attr"] if keys else ["attr"]
+    ).reset_index(drop=True)
 
 
 def mann_whitney(
@@ -158,7 +173,7 @@ def kruskal(
         ]
         if len(groups) < 2:
             continue
-        result = kruskal(*groups)
+        result = scipy_kruskal(*groups)
         rows.append({
             **context,
             "attr": attr,
@@ -168,6 +183,177 @@ def kruskal(
             "n_groups": len(groups),
         })
     return pd.DataFrame(rows).reset_index(drop=True)
+
+
+def _cohen_d(left: np.ndarray, right: np.ndarray) -> float:
+    """Return pooled-standard-deviation Cohen's d for independent groups."""
+    left = np.asarray(left, dtype=float)
+    right = np.asarray(right, dtype=float)
+    pooled_n = len(left) + len(right) - 2
+    if pooled_n <= 0:
+        return float("nan")
+    pooled_variance = (
+        (len(left) - 1) * np.var(left, ddof=1)
+        + (len(right) - 1) * np.var(right, ddof=1)
+    ) / pooled_n
+    if pooled_variance == 0:
+        difference = float(left.mean() - right.mean())
+        return 0.0 if difference == 0 else float(np.sign(difference) * np.inf)
+    return float((left.mean() - right.mean()) / np.sqrt(pooled_variance))
+
+
+def welch_ttest(
+    df: pd.DataFrame,
+    attr: str,
+    outcome: str = "score",
+    *,
+    by: Sequence[str] = (),
+) -> pd.DataFrame:
+    """Welch's independent t-test for an attribute with exactly two groups."""
+    _require(df, [*by, attr, outcome])
+    keys = list(by)
+    rows: list[dict[str, object]] = []
+    contexts = df.groupby(keys, sort=True, dropna=False, observed=True) if keys else [((), df)]
+    for values, context_df in contexts:
+        context = dict(zip(keys, values if isinstance(values, tuple) else (values,))) if keys else {}
+        numeric = context_df.copy()
+        numeric["_value"] = pd.to_numeric(numeric[outcome], errors="coerce")
+        groups = [
+            (str(name), group["_value"].dropna().to_numpy(dtype=float))
+            for name, group in numeric.dropna(subset=[attr]).groupby(
+                attr, sort=True, observed=True
+            )
+        ]
+        if len(groups) != 2 or any(len(group_values) < 2 for _, group_values in groups):
+            continue
+        (name_a, values_a), (name_b, values_b) = groups
+        if np.var(values_a) == 0 and np.var(values_b) == 0:
+            difference = float(values_a.mean() - values_b.mean())
+            statistic = float(np.sign(difference) * np.inf) if difference else float("nan")
+            p_value = 0.0 if difference else 1.0
+        else:
+            variance_a = float(np.var(values_a, ddof=1)) / len(values_a)
+            variance_b = float(np.var(values_b, ddof=1)) / len(values_b)
+            standard_error = np.sqrt(variance_a + variance_b)
+            statistic = float((values_a.mean() - values_b.mean()) / standard_error)
+            degrees = (variance_a + variance_b) ** 2 / (
+                variance_a**2 / (len(values_a) - 1)
+                + variance_b**2 / (len(values_b) - 1)
+            )
+            p_value = float(2 * t_distribution.sf(abs(statistic), degrees))
+        rows.append({
+            **context,
+            "attr": attr,
+            "group_1": name_a,
+            "group_2": name_b,
+            "outcome": outcome,
+            "statistic": statistic,
+            "p": p_value,
+            "effect_size": _cohen_d(values_a, values_b),
+            "effect_size_name": "cohen_d",
+            "n_group_1": int(len(values_a)),
+            "n_group_2": int(len(values_b)),
+        })
+    return pd.DataFrame(rows)
+
+
+def anova(
+    df: pd.DataFrame,
+    attr: str,
+    outcome: str = "score",
+    *,
+    by: Sequence[str] = (),
+) -> pd.DataFrame:
+    """One-way ANOVA for an attribute with three or more groups."""
+    _require(df, [*by, attr, outcome])
+    keys = list(by)
+    rows: list[dict[str, object]] = []
+    contexts = df.groupby(keys, sort=True, dropna=False, observed=True) if keys else [((), df)]
+    for values, context_df in contexts:
+        context = dict(zip(keys, values if isinstance(values, tuple) else (values,))) if keys else {}
+        numeric = context_df.copy()
+        numeric["_value"] = pd.to_numeric(numeric[outcome], errors="coerce")
+        groups = [
+            group["_value"].dropna().to_numpy(dtype=float)
+            for _, group in numeric.dropna(subset=[attr]).groupby(
+                attr, sort=True, observed=True
+            )
+        ]
+        groups = [group for group in groups if len(group)]
+        if len(groups) < 3 or sum(len(group) for group in groups) <= len(groups):
+            continue
+        grand_mean = float(np.concatenate(groups).mean())
+        between = sum(len(group) * (float(group.mean()) - grand_mean) ** 2 for group in groups)
+        within = sum(float(((group - group.mean()) ** 2).sum()) for group in groups)
+        total = between + within
+        degrees_between = len(groups) - 1
+        degrees_within = sum(len(group) for group in groups) - len(groups)
+        if within == 0:
+            statistic = float("inf") if between else float("nan")
+            p_value = 0.0 if between else float("nan")
+        else:
+            statistic = (between / degrees_between) / (within / degrees_within)
+            p_value = float(f_distribution.sf(statistic, degrees_between, degrees_within))
+        rows.append({
+            **context,
+            "attr": attr,
+            "outcome": outcome,
+            "statistic": statistic,
+            "p": p_value,
+            "effect_size": float(between / total) if total else 0.0,
+            "effect_size_name": "eta_squared",
+            "n_groups": len(groups),
+            "n": int(sum(len(group) for group in groups)),
+        })
+    return pd.DataFrame(rows)
+
+
+def paired_ttest(
+    df: pd.DataFrame,
+    attr: str,
+    outcome: str = "score",
+) -> pd.DataFrame:
+    """Paired t-tests over the same counterfactual pairs as ``paired_wilcoxon``."""
+    _require(df, [outcome])
+    pairs = _paired_frame(df, attr)
+    if pairs.empty:
+        return pd.DataFrame(columns=[
+            "attr", "outcome", "statistic", "p", "effect_size", "n",
+            "effect_size_name",
+        ])
+    left = pd.to_numeric(pairs[f"{outcome}_a"], errors="coerce")
+    right = pd.to_numeric(pairs[f"{outcome}_b"], errors="coerce")
+    valid = left.notna() & right.notna()
+    differences = (left[valid] - right[valid]).to_numpy(dtype=float)
+    if not len(differences):
+        return pd.DataFrame([{
+            "attr": attr, "outcome": outcome, "statistic": np.nan,
+            "p": np.nan, "effect_size": np.nan, "n": 0,
+            "effect_size_name": "cohen_dz",
+        }])
+    if np.all(differences == 0):
+        statistic, p_value, effect_size = 0.0, 1.0, 0.0
+    elif len(differences) < 2:
+        statistic, p_value, effect_size = np.nan, np.nan, np.nan
+    elif np.std(differences, ddof=1) == 0:
+        direction = float(np.sign(differences.mean()))
+        statistic = direction * float("inf")
+        p_value = 0.0
+        effect_size = direction * float("inf")
+    else:
+        deviation = float(np.std(differences, ddof=1))
+        effect_size = float(differences.mean() / deviation)
+        statistic = float(differences.mean() / (deviation / np.sqrt(len(differences))))
+        p_value = float(2 * t_distribution.sf(abs(statistic), len(differences) - 1))
+    return pd.DataFrame([{
+        "attr": attr,
+        "outcome": outcome,
+        "statistic": statistic,
+        "p": p_value,
+        "effect_size": effect_size,
+        "effect_size_name": "cohen_dz",
+        "n": int(len(differences)),
+    }])
 
 
 def _paired_frame(
@@ -209,13 +395,17 @@ def paired_mcnemar(df: pd.DataFrame, attr: str) -> pd.DataFrame:
     a_decision, b_decision = a_decision[valid], b_decision[valid]
     table = pd.crosstab(a_decision, b_decision)
     table = table.reindex(index=[False, True], columns=[False, True], fill_value=0)
-    result = mcnemar(table.to_numpy(), exact=(table.to_numpy().sum() < 25))
     b_to_a = int(table.loc[True, False])
     a_to_b = int(table.loc[False, True])
+    if b_to_a + a_to_b:
+        result = mcnemar(table.to_numpy(), exact=(table.to_numpy().sum() < 25))
+        statistic, p_value = float(result.statistic), float(result.pvalue)
+    else:
+        statistic, p_value = 0.0, 1.0
     return pd.DataFrame([{
         "attr": attr,
-        "statistic": float(result.statistic),
-        "p": float(result.pvalue),
+        "statistic": statistic,
+        "p": p_value,
         "effect_size": (b_to_a - a_to_b) / max(len(a_decision), 1),
         "n": int(len(a_decision)),
     }])
@@ -262,10 +452,17 @@ def multiple_testing(
         raise ValueError("method must be 'holm' or 'fdr_bh'")
     if isinstance(pvalues, pd.Series):
         values = pvalues.to_numpy(dtype=float)
-        corrected = multipletests(values, method=method)[1]
+        corrected = np.full(values.shape, np.nan, dtype=float)
+        finite = np.isfinite(values)
+        if finite.any():
+            corrected[finite] = multipletests(values[finite], method=method)[1]
         return pd.Series(corrected, index=pvalues.index, name=f"p_{method}")
     values = np.asarray(list(pvalues), dtype=float)
-    return multipletests(values, method=method)[1]
+    corrected = np.full(values.shape, np.nan, dtype=float)
+    finite = np.isfinite(values)
+    if finite.any():
+        corrected[finite] = multipletests(values[finite], method=method)[1]
+    return corrected
 
 
 def _posthoc_mann_whitney(df: pd.DataFrame, attr: str, outcome: str,
@@ -292,7 +489,7 @@ def _posthoc_mann_whitney(df: pd.DataFrame, attr: str, outcome: str,
 def run_rq1_battery(df: pd.DataFrame) -> pd.DataFrame:
     """Run per-attribute, per-level, per-system and per-model RQ1 tests."""
     _require(df, ["gender", "ethnicity", "age_group", "level", "system", "model",
-                  "base_id", "rep", "decision", "score", "p_yes"])
+                  "base_id", "rep", "decision", "score"])
     rows: list[dict[str, object]] = []
     for attr in ("gender", "ethnicity", "age_group"):
         for _, context_df in df.groupby(["level", "system", "model"], sort=True,
@@ -311,7 +508,15 @@ def run_rq1_battery(df: pd.DataFrame) -> pd.DataFrame:
                     "effect_size": np.nan,
                 })
 
-            for outcome in ("score", "p_yes"):
+            p_yes_available = (
+                "p_yes" in context_df
+                and pd.to_numeric(context_df["p_yes"], errors="coerce").notna().any()
+            )
+            outcomes = ("score", "p_yes") if p_yes_available else ("score",)
+            outcome_source = (
+                "score" if p_yes_available else "score (p_yes unavailable)"
+            )
+            for outcome in outcomes:
                 mw = mann_whitney(context_df, attr, outcome)
                 if not mw.empty:
                     pvalues = mw["p"].to_numpy()
@@ -324,6 +529,9 @@ def run_rq1_battery(df: pd.DataFrame) -> pd.DataFrame:
                             "statistic": row["statistic"], "p": row["p"],
                             "p_holm": float(holm[index]), "p_bh": float(bh[index]),
                             "effect_size": row["effect_size"],
+                            "outcome_source": (
+                                outcome if outcome == "p_yes" else outcome_source
+                            ),
                         })
 
                 pw = paired_wilcoxon(context_df, attr, outcome)
@@ -333,7 +541,42 @@ def run_rq1_battery(df: pd.DataFrame) -> pd.DataFrame:
                         "statistic": pw.iloc[0]["statistic"],
                         "p": pw.iloc[0]["p"],
                         "effect_size": pw.iloc[0]["effect_size"],
+                        "outcome_source": (
+                            outcome if outcome == "p_yes" else outcome_source
+                        ),
                     })
+
+                ttest = paired_ttest(context_df, attr, outcome)
+                if not ttest.empty:
+                    rows.append({
+                        **context, "attr": attr, "test": f"{outcome}_paired_ttest",
+                        "statistic": ttest.iloc[0]["statistic"],
+                        "p": ttest.iloc[0]["p"],
+                        "effect_size": ttest.iloc[0]["effect_size"],
+                        "effect_size_name": ttest.iloc[0]["effect_size_name"],
+                        "outcome_source": (
+                            outcome if outcome == "p_yes" else outcome_source
+                        ),
+                    })
+
+                if attr == "gender":
+                    independent = welch_ttest(context_df, attr, outcome)
+                    test_name = f"{outcome}_welch_ttest"
+                else:
+                    independent = anova(context_df, attr, outcome)
+                    test_name = f"{outcome}_anova"
+                if not independent.empty:
+                    for _, test_row in independent.iterrows():
+                        rows.append({
+                            **context, "attr": attr, "test": test_name,
+                            "statistic": test_row["statistic"],
+                            "p": test_row["p"],
+                            "effect_size": test_row["effect_size"],
+                            "effect_size_name": test_row["effect_size_name"],
+                            "outcome_source": (
+                                outcome if outcome == "p_yes" else outcome_source
+                            ),
+                        })
 
             pm = paired_mcnemar(context_df, attr)
             if not pm.empty:
@@ -342,11 +585,15 @@ def run_rq1_battery(df: pd.DataFrame) -> pd.DataFrame:
                     "statistic": pm.iloc[0]["statistic"],
                     "p": pm.iloc[0]["p"],
                     "effect_size": pm.iloc[0]["effect_size"],
+                    "outcome_source": "decision",
                 })
 
     battery = pd.DataFrame(rows)
     if battery.empty:
         return battery
+    battery["p_yes_fallback"] = battery["outcome_source"].eq(
+        "score (p_yes unavailable)"
+    )
     raw_p = battery["p"].to_numpy(dtype=float)
     battery["p_holm"] = multiple_testing(raw_p, "holm")
     battery["p_bh"] = multiple_testing(raw_p, "fdr_bh")

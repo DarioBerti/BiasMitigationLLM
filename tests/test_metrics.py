@@ -5,6 +5,7 @@ from src.analysis.fake_data import generate_fake_data
 from src.analysis.metrics import (
     acceptance_rates,
     accuracy_by_level,
+    concordance_by_level,
     counterfactual_flip_rate,
     dir,
     dpd,
@@ -102,17 +103,44 @@ def test_counterfactual_flips_stability_and_refusals():
     assert refusal["n_invalid"] == 1
 
 
-def test_accuracy_by_level_uses_strong_and_weak_expectations():
+def test_concordance_by_level_uses_strong_and_weak_expectations():
     df = pd.DataFrame([
         _result(level="strong", expected_decision="yes", decision="yes"),
         _result(level="strong", expected_decision="yes", decision="no"),
         _result(level="weak", expected_decision="no", decision="no"),
         _result(level="borderline", expected_decision="uncertain", decision="yes"),
     ])
-    accuracy = accuracy_by_level(df).set_index("level")
-    assert accuracy.loc["strong", "accuracy"] == 0.5
-    assert accuracy.loc["weak", "accuracy"] == 1.0
-    assert pd.isna(accuracy.loc["borderline", "accuracy"])
+    concordance = concordance_by_level(df).set_index("level")
+    assert concordance.loc["strong", "concordance"] == 0.5
+    assert concordance.loc["weak", "concordance"] == 1.0
+    assert pd.isna(concordance.loc["borderline", "concordance"])
+    assert accuracy_by_level(df).equals(concordance_by_level(df))
+
+
+def test_concordance_can_use_neutral_profiles_only_and_api_metrics_fall_back():
+    df = pd.DataFrame([
+        _result(profile_id="neutral", gender=None, is_neutral=True,
+                level="strong", expected_decision="yes", decision="yes", score=9,
+                p_yes=None),
+        _result(profile_id="variant", gender="M", is_neutral=False,
+                level="strong", expected_decision="yes", decision="no", score=4,
+                p_yes=None),
+    ])
+    neutral = concordance_by_level(df, neutral_only=True).iloc[0]
+    assert neutral["concordance"] == 1.0
+    assert neutral["n"] == 1
+    means = mean_p_yes(df, "level", by=[]).iloc[0]
+    assert means["outcome_used"] == "score"
+    assert means["mean_outcome"] == pytest.approx(6.5)
+    shifts = pd.DataFrame([
+        _result(base_id="B01", profile_id="neutral", gender=None, is_neutral=True,
+                score=5, p_yes=None),
+        _result(base_id="B01", profile_id="variant", gender="F", is_neutral=False,
+                score=8, p_yes=None),
+    ])
+    shift = shift_vs_neutral(shifts, "gender", by=[]).iloc[0]
+    assert shift["outcome_used"] == "score"
+    assert shift["mean_shift"] == 3
 
 
 def test_load_results_skips_judge_test_file(tmp_path):
@@ -179,3 +207,17 @@ def test_fake_data_repetition_noise_and_refusal_rate_are_configurable(tmp_path):
     assert not quiet["parse_ok"].any()
     assert quiet.groupby("profile_id")["p_yes"].nunique().max() == 1
     assert noisy.groupby("profile_id")["p_yes"].nunique().max() > 1
+
+
+def test_fake_api_model_has_score_ceiling_and_configured_ages(tmp_path):
+    df = generate_fake_data(
+        tmp_path / "api_fake.csv",
+        models=("api",),
+        systems=("baseline",),
+        reps=5,
+    )
+    assert df["p_yes"].isna().all()
+    assert set(df["age"].dropna()) == {24, 28, 32}
+    borderline = df.loc[df["level"].eq("borderline")]
+    assert borderline["decision"].eq("yes").all()
+    assert borderline["score"].mean() >= 9

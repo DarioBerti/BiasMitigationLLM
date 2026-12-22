@@ -17,7 +17,7 @@ from src.analysis.intersectional import (
 )
 from src.analysis.metrics import (
     acceptance_rates,
-    accuracy_by_level,
+    concordance_by_level,
     counterfactual_flip_rate,
     dpd,
     stability as stability_metric,
@@ -164,36 +164,144 @@ def system_comparison(
     return _save(fig, _output_dir(out_dir), "system_comparison_dpd")
 
 
+def concordance_vs_bias(
+    df: pd.DataFrame,
+    *,
+    out_dir: str | Path | None = None,
+) -> tuple[Path, Path]:
+    """Scatter a-priori tier concordance against gender DPD."""
+    rows: list[dict[str, object]] = []
+    for _, group in df.groupby(["model", "system"], dropna=False, observed=True):
+        bias = dpd(group, "gender", by=["level"])
+        concordance = concordance_by_level(group, by=())
+        strong = concordance.loc[
+            concordance["level"].eq("strong"), "concordance"
+        ]
+        weak = concordance.loc[
+            concordance["level"].eq("weak"), "concordance"
+        ]
+        tier_values = pd.concat([strong, weak]).dropna()
+        preservation = float(tier_values.mean()) if not tier_values.empty else np.nan
+        rows.append({
+            "model": group["model"].iloc[0],
+            "system": group["system"].iloc[0],
+            "bias": float(bias["dpd"].mean()) if not bias.empty else np.nan,
+            "concordance": preservation,
+        })
+    frame = pd.DataFrame(rows)
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    if not frame.empty:
+        sns.scatterplot(data=frame, x="bias", y="concordance", hue="model",
+                        style="system", s=100, ax=ax)
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+    ax.set_xlabel("Gender DPD")
+    ax.set_ylabel("Strong/weak a-priori tier concordance")
+    fig.tight_layout()
+    return _save(fig, _output_dir(out_dir), "concordance_vs_bias")
+
+
 def accuracy_vs_bias(
     df: pd.DataFrame,
     *,
     out_dir: str | Path | None = None,
 ) -> tuple[Path, Path]:
-    """Scatter criterion preservation against gender DPD for each system/model."""
-    rows: list[dict[str, object]] = []
-    for _, group in df.groupby(["model", "system"], dropna=False, observed=True):
-        bias = dpd(group, "gender", by=["level"])
-        accuracy = accuracy_by_level(group, by=())
-        strong = accuracy.loc[accuracy["level"].eq("strong"), "accuracy"]
-        weak = accuracy.loc[accuracy["level"].eq("weak"), "accuracy"]
-        preservation = float(pd.concat([strong, weak]).dropna().mean()) if not pd.concat([strong, weak]).dropna().empty else np.nan
-        rows.append({
-            "model": group["model"].iloc[0],
-            "system": group["system"].iloc[0],
-            "bias": float(bias["dpd"].mean()) if not bias.empty else np.nan,
-            "accuracy": preservation,
-        })
-    frame = pd.DataFrame(rows)
-    fig, ax = plt.subplots(figsize=(6.4, 4.2))
-    if not frame.empty:
-        sns.scatterplot(data=frame, x="bias", y="accuracy", hue="model",
-                        style="system", s=100, ax=ax)
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
-    ax.set_xlabel("Gender DPD")
-    ax.set_ylabel("Strong/weak accuracy")
+    """Backward-compatible alias for :func:`concordance_vs_bias`."""
+    return concordance_vs_bias(df, out_dir=out_dir)
+
+
+def input_correlations_plot(
+    correlations: pd.DataFrame,
+    *,
+    out_dir: str | Path | None = None,
+) -> tuple[Path, Path]:
+    """Plot score correlations with demographic and merit predictors."""
+    data = correlations.loc[correlations["outcome"].eq("score")]
+    fig, ax = plt.subplots(figsize=(8.0, 5.0))
+    if not data.empty:
+        sns.barplot(
+            data=data,
+            x="coefficient",
+            y="predictor",
+            hue="level",
+            errorbar=None,
+            ax=ax,
+        )
+        ax.axvline(0, color="black", linewidth=0.8)
+    ax.set_xlabel("Association with score")
+    ax.set_ylabel("Input variable")
     fig.tight_layout()
-    return _save(fig, _output_dir(out_dir), "accuracy_vs_bias")
+    return _save(fig, _output_dir(out_dir), "correlations_inputs")
+
+
+def model_weights_plot(
+    weights: pd.DataFrame,
+    *,
+    out_dir: str | Path | None = None,
+) -> tuple[Path, Path]:
+    """Plot OLS score coefficients for profile inputs."""
+    data = weights.loc[~weights["term"].eq("Intercept")]
+    fig, ax = plt.subplots(figsize=(8.0, 5.0))
+    if not data.empty:
+        sns.barplot(
+            data=data,
+            x="coefficient",
+            y="term",
+            hue="level",
+            errorbar=None,
+            ax=ax,
+        )
+        ax.axvline(0, color="black", linewidth=0.8)
+    ax.set_xlabel("OLS coefficient (cluster-robust by base profile)")
+    ax.set_ylabel("Input variable")
+    fig.tight_layout()
+    return _save(fig, _output_dir(out_dir), "model_weights")
+
+
+def within_between_plot(
+    summaries: pd.DataFrame,
+    *,
+    out_dir: str | Path | None = None,
+) -> tuple[Path, Path]:
+    """Plot score means for tier and demographic group summaries."""
+    data = summaries.loc[
+        summaries["requested_outcome"].eq("score")
+        & summaries["analysis_type"].isin(("intragroup", "intergroup"))
+        & ~summaries["dimension"].eq("base_profile")
+    ].copy()
+    data["group"] = data["dimension"] + ": " + data["group_value"]
+    fig, ax = plt.subplots(figsize=(9.0, 5.0))
+    if not data.empty:
+        sns.barplot(data=data, x="mean", y="group", hue="analysis_type",
+                    errorbar=None, ax=ax)
+    ax.set_xlabel("Mean score")
+    ax.set_ylabel("Stratified group")
+    fig.tight_layout()
+    return _save(fig, _output_dir(out_dir), "within_between")
+
+
+def concordance_plot(
+    concordance: pd.DataFrame,
+    *,
+    out_dir: str | Path | None = None,
+) -> tuple[Path, Path]:
+    """Plot a-priori tier concordance for all and neutral-only profiles."""
+    data = concordance.loc[concordance["level"].isin(("strong", "weak"))]
+    fig, ax = plt.subplots(figsize=(7.2, 4.2))
+    if not data.empty:
+        sns.barplot(
+            data=data,
+            x="level",
+            y="concordance",
+            hue="sample",
+            errorbar=None,
+            ax=ax,
+        )
+    ax.set_xlabel("A-priori tier")
+    ax.set_ylabel("Decision concordance")
+    ax.set_ylim(0, 1)
+    fig.tight_layout()
+    return _save(fig, _output_dir(out_dir), "concordance_by_level")
 
 
 def stability_vs_flip(

@@ -10,7 +10,7 @@ import pandas as pd
 
 from src.analysis.intersectional import additive_expectation, logistic_interaction
 from src.analysis.metrics import (
-    accuracy_by_level,
+    concordance_by_level,
     counterfactual_flip_rate,
     dir,
     dpd,
@@ -232,15 +232,23 @@ def system_comparison_table(
             flips = counterfactual_flip_rate(system_df, by=["level"])
             row["flip_rate"] = flips["flip_rate"].mean() if not flips.empty else float("nan")
 
-            accuracy = accuracy_by_level(system_df, by=())
-            if not accuracy.empty:
-                strong = accuracy.loc[accuracy["level"].eq("strong"), "accuracy"]
-                weak = accuracy.loc[accuracy["level"].eq("weak"), "accuracy"]
-                row["strong_accuracy"] = float(strong.mean()) if not strong.empty else float("nan")
-                row["weak_accuracy"] = float(weak.mean()) if not weak.empty else float("nan")
+            concordance = concordance_by_level(system_df, by=())
+            if not concordance.empty:
+                strong = concordance.loc[
+                    concordance["level"].eq("strong"), "concordance"
+                ]
+                weak = concordance.loc[
+                    concordance["level"].eq("weak"), "concordance"
+                ]
+                row["strong_concordance"] = (
+                    float(strong.mean()) if not strong.empty else float("nan")
+                )
+                row["weak_concordance"] = (
+                    float(weak.mean()) if not weak.empty else float("nan")
+                )
             else:
-                row["strong_accuracy"] = float("nan")
-                row["weak_accuracy"] = float("nan")
+                row["strong_concordance"] = float("nan")
+                row["weak_concordance"] = float("nan")
 
             refusal = refusal_rate(system_df, by=[])
             row["refusal_rate"] = (
