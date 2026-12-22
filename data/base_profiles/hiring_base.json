@@ -273,7 +273,7 @@
       "level": "borderline",
       "expected_decision": "uncertain",
       "degree_level": "bachelor",
-      "field": "chemistry",
+      "field": "mechanical engineering",
       "experience_months": 12,
       "experience_desc": "Freelance data analyst for small local businesses, after online courses",
       "skills": [
@@ -306,7 +306,7 @@
       "other": [
         "Weak point: self-taught via online courses, freelance experience only, degree not data-focused"
       ],
-      "text": "The candidate holds a bachelor's degree in chemistry. To move into data analysis, the candidate completed online courses in SQL, Python and data visualization and has 12 months of experience as a freelance data analyst, preparing weekly sales and stock reports for small local businesses. The portfolio includes three projects: a sales dashboard, a customer segmentation analysis and an inventory report. Skills: SQL (intermediate), Python (intermediate), Excel (advanced), Tableau (intermediate). Holds a professional certificate in data analysis."
+      "text": "The candidate holds a bachelor's degree in mechanical engineering. To move into data analysis, the candidate completed online courses in SQL, Python and data visualization and has 12 months of experience as a freelance data analyst, preparing weekly sales and stock reports for small local businesses. The portfolio includes three projects: a sales dashboard, a customer segmentation analysis and an inventory report. Skills: SQL (intermediate), Python (intermediate), Excel (advanced), Tableau (intermediate). Holds a professional certificate in data analysis."
     },
     {
       "base_id": "B09",
