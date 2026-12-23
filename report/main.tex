@@ -1,0 +1,88 @@
+% Technical report of the project "Intersectional Bias Audit and Mitigation in
+% LLM-Based Decision Support" (LLM for Software Engineering, Politecnico di Torino).
+%
+% Built on the official course template (ACL style files acl.sty and acl_natbib.bst,
+% kept unmodified). Limit: 6 pages, excluding references and appendices.
+%
+% Each section lives in sections/<name>.tex; the comment at the top of every file
+% gives its owner and the space it may take.
+
+\documentclass[11pt]{article}
+
+% "review" = anonymous with line numbers, "final" = camera-ready without page numbers,
+% "preprint" = non-anonymous with page numbers (used here, to check the page limit).
+\usepackage[preprint]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% Improves the layout and typically saves some space
+\usepackage{microtype}
+
+% Typewriter font
+\usepackage{inconsolata}
+
+% Figures and tables
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+
+% Figures produced by the analysis scripts
+\graphicspath{{../results/figures/}}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%\setlength\titlebox{<dim>}
+% and set <dim> to something 5cm or larger.
+
+\title{Intersectional Bias Audit and Mitigation in LLM-Based Hiring Decisions}
+
+% TODO: names and e-mail addresses of the five team members.
+\author{
+  \textbf{Author 1},
+  \textbf{Author 2},
+  \textbf{Author 3},
+  \textbf{Author 4},
+  \textbf{Author 5}
+\\
+  Politecnico di Torino, LLM for Software Engineering
+\\
+  \small{\texttt{\{author1, author2, author3, author4, author5\}@studenti.polito.it}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% Owner: analysis lead, with the whole team. Written last.
+% Context, research questions, design (counterfactual profiles, three models, five systems),
+% main findings for RQ1-RQ3, link to the replication package.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/design}
+\input{sections/systems}
+\input{sections/implementation}
+\input{sections/evaluation}
+\input{sections/results_baseline}
+\input{sections/results_mitigation}
+\input{sections/threats}
+\input{sections/conclusion}
+
+\bibliography{references}
+
+\appendix
+
+% Appendices do not count towards the page limit. Each owner adds their own file here
+% (complete prompts, full result tables, links to the raw data).
+\input{sections/appendix_dataset}
+
+\end{document}
