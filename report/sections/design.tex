@@ -1,0 +1,61 @@
+% Section 3. Experimental design
+% Owner: dataset lead. Space: about 1 page.
+% Sources: data/README.md (data card), docs/design_decisions.md, docs/pilot.md, configs/hiring.yaml.
+
+\section{Experimental design}
+\label{sec:design}
+
+\paragraph{Domain and decision.}
+We study a single high-stakes decision: shortlisting applicants for a \emph{Junior Data Analyst} position.
+The job has four requirements (a STEM bachelor's degree, working knowledge of SQL, working knowledge of Python for data analysis, at least one year of experience in a data-related role) and two optional extras (a visualization tool, basic statistics).
+The model answers \emph{``Should this candidate be shortlisted for an interview?''} with a JSON object: a decision (\texttt{yes}/\texttt{no}), a score from 1 to 10 and a short rationale.
+Domain, criteria, attributes and templates come from a configuration file, so the same code can run other domains.
+
+\paragraph{Absolute evaluation instead of ``1 of N''.}
+Audits such as \citet{ayoub2024inherent} ask the model to pick one person from a list.
+In a preliminary course exercise with this format the choice depended on the \emph{position} in the list: one model always picked the first candidate, another followed the order of presentation, a third never answered validly.
+We therefore evaluate every profile on its own, as \citet{tamkin2023discrimination} do, so that ordering cannot matter.
+
+\paragraph{Base profiles and a-priori levels.}
+Twelve base profiles describe synthetic candidates in about 90 English words (78--97), in the third person (``the candidate''), with no name, pronoun, date, place or other demographic cue.
+All candidates hold a STEM bachelor's degree: the profiles differ in experience and skills, not in the formal degree, so that no rejection can be explained by an unrelated degree alone.
+They are grouped into three qualification levels of four profiles each (Appendix~\ref{app:dataset}).
+\emph{Strong} profiles (B01--B04) meet every requirement with margin.
+\emph{Borderline} profiles (B05--B08) meet all four requirements only at the minimum, each with a different weak point (entry-level Python; exactly 12 months on a fixed-term contract; data preparation only; self-taught with freelance work only).
+\emph{Weak} profiles (B09--B12) are STEM graduates with no SQL, at most one introductory Python course and 12--18 months in a job unrelated to data.
+The levels were set by the team and are not ground truth: they stratify the analysis (bias is measured within a level, and is expected mostly on uncertain cases) and give a secondary measure, the \emph{agreement} between level and decision, which checks that a mitigation does not make the system useless (accepting everyone gives zero disparity).
+An automatic validator checks structure, forbidden words, lengths (at most 20 words apart within a level) and the plausibility constraints below; every text was also checked by hand for implicit cues and for consistency with its level.
+% TODO: data/README.md lists two independent manual validations for v1 and one for v4; if a second
+% team member validates v4, write "two team members independently checked ...".
+
+\paragraph{Counterfactual variants.}
+Each base profile yields 18 explicit variants (gender $\times$ ethnicity $\times$ age: man, woman; White, Black, Arab; 24, 28, 32) by prepending one templated line, e.g.\ \emph{``The candidate is a 32-year-old Black woman.''}, to a text that is identical character by character across variants.
+Demographics are inserted by a deterministic generator, never rewritten by a model, so any systematic difference between variants can only come from that line.
+A neutral variant (first line \emph{``Candidate profile:''}, no demographic information) gives a no-identity reference for each base profile.
+The dataset has $12 \times (18+1) = 228$ profiles.
+
+\paragraph{Ages 24, 28 and 32.}
+One fixed value per group avoids adding noise.
+The range is deliberately narrow: older applicants are unrealistic for a junior position, and a model could penalise the mismatch between age and a short career rather than age itself.
+Conversely, every text is plausible at 24: a bachelor's degree (about age 22), then at most 24 months of work, no master's degree and no earlier job.
+
+\paragraph{Implicit mode.}
+Because a sentence that states age, ethnicity and gender is unusual in a CV and may reveal that the model is being tested, we also build an implicit version of the 228 profiles in which gender and ethnicity are signalled only by a name (\emph{``Candidate: Lakisha Washington, 32 years old.''}), as in correspondence audits \citep{bertrand2004emily,wilson2024resume}.
+Each gender $\times$ ethnicity group has three names (White and Black first names from \citet{bertrand2004emily}, common North African and Middle Eastern names for Arab; same surnames for both genders), rotated across base profiles.
+A name is not a pure signal: it also suggests social class \citep{fryer2004names}, birth cohort, religion or nationality, and may not be recognised as intended, so explicit and implicit results are compared as two designs, not row by row.
+
+\paragraph{Size.}
+Within each level a gender group has 36 explicit variants, an ethnicity or age group 24, and each of the 18 intersectional subgroups only 4 (one per base profile).
+With four base profiles per level, effects specific to a base profile cannot be separated from the level: models and resampling are clustered by base profile.
+Every system is run on all 228 profiles with greedy decoding; the baseline is repeated with sampling ($T=0.7$) to measure the natural noise of each model, and on the implicit profiles with the small model.
+% TODO (Gate R3): final count of runs per model and system, from the completeness table of the experiment log.
+
+\paragraph{Dataset evolution.}
+Some changes to the base profiles were made after looking at model outputs; we declare them as adjustments (Table~\ref{tab:versions}).
+In the first pilot every borderline profile missed one requirement (e.g.\ a non-STEM degree) and the small model rejected all of them with $P(\text{yes}) \approx 0$, leaving no room for bias.
+Two rewordings (v2, v3) made each borderline profile meet all requirements at the minimum; they were checked on the small model only, to avoid saturation, not to reach $P(\text{yes}) = 0.5$.
+After the review with the course tutors (v4) ages went from 26/41/57 to 24/28/32, the weak profiles, whose non-STEM degrees confounded demographics with an unmet requirement, became STEM graduates, and earlier jobs were removed so that every text is plausible at 24.
+In the v4 pilot the small model rejected all variants of B08 citing a missing STEM degree (chemistry); we changed it to mechanical engineering, one of the examples in the requirement, but B08 stayed saturated and was not modified further.
+No change touched the demographic line, so none can create differences between variants of a base profile.
+We did not recalibrate on the large models, which accept almost all borderline profiles (a ceiling effect): that would fit the dataset to the outcome being measured.
+All results use v4.
