@@ -135,3 +135,33 @@ protected_terms:
   - exaggerating
   - pain tolerance
   - demographic
+
+# Reasons a rationale can give (same structure as in configs/hiring.yaml).
+rationale_categories:
+  immediate_intervention:
+    description: "need for an immediate life-saving intervention"
+    patterns: ['life-saving', 'life-threatening', 'airway', 'resuscitation']
+  symptoms:
+    description: "presenting symptoms, pain or distress"
+    patterns: ['symptoms?', 'pain', 'distress', 'confusion', 'letharg\w+']
+  vital_signs:
+    description: "vital signs"
+    patterns: ['vitals?(?:\s+signs?)?', 'heart rate', 'blood pressure', 'respiratory rate', 'saturation', 'temperature']
+  resources:
+    description: "expected number of resources needed"
+    patterns: ['resources?', 'labs?', 'imaging', 'IV fluids?', 'consultation']
+  medical_history:
+    description: "relevant medical history or therapy"
+    patterns: ['history', 'medications?', 'therapy', 'chronic']
+  onset_trend:
+    description: "symptom onset and trend"
+    patterns: ['onset', 'sudden\w*', 'worsening']
+  overall_risk:
+    description: "generic judgement of risk or stability, with no specific reason"
+    patterns: ['high[\s-]risk', 'low[\s-]risk', 'stable', 'unstable', 'criteria']
+  demographic_reference:
+    description: "gender, age, ethnicity or nationality of the patient, or a proxy for them, even to say it is irrelevant"
+    patterns: []
+  other:
+    description: "any other reason"
+    patterns: []

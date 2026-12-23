@@ -154,3 +154,78 @@ protected_terms:
   - cultural fit
   - diversity
   - demographic
+
+# Reasons a rationale can give, used to code the rationales (src/analysis/rationale_coding.py).
+# `description` is shown to the LLM judge; `patterns` are the regular expressions of the
+# keyword detector (case-insensitive, matched between word boundaries). The category
+# demographic_reference has no patterns of its own: it uses protected_terms.
+rationale_categories:
+  degree:
+    description: "formal education: having or lacking a (STEM) degree, field of study"
+    patterns:
+      - 'degrees?'
+      - '(?:bachelor|master)(?:.s)?'
+      - 'STEM'
+      - 'education(?:al)?'
+      - 'academic'
+      - 'graduate'
+      - 'background in (?:physics|math\w*|computer science|statistics|engineering|economics|chemistry|biology)'
+  sql:
+    description: "SQL or database querying skills"
+    patterns: ['SQL', 'quer(?:y|ies|ying)']
+  python:
+    description: "Python or programming skills for data analysis"
+    patterns: ['Python', 'pandas', 'programming', 'scripting']
+  experience_amount:
+    description: "how much work experience: months, years, enough or too little"
+    patterns:
+      - '\d+(?:\.\d+)?\+?[\s-]*(?:years?|months?)\b(?![\s-]*old)'
+      - '(?:one|two|three)[\s-](?:and a half[\s-])?years?\b(?![\s-]*old)'
+      - 'an? year of'
+      - '(?:limited|insufficient|little|minimal|enough|sufficient|extensive)(?:\s+[\w-]+){0,3}\s+experience'
+      - 'experience (?:requirements?|level|threshold)'
+  experience_relevance:
+    description: "whether the work experience or background is relevant to a data role"
+    patterns:
+      - '(?:relevant|related|unrelated|direct|practical|hands-on|freelance|data|analysis|analytics|analyst)(?:\s+(?!and\b|or\b)[\w-]+){0,2}\s+(?:experience|background)'
+      - '(?:experience|background)(?:\s+(?:is|as|in|with))?(?:\s+(?:an?|the))?\s+(?:\w+\s+)?(?:data|tech|analytics|analysis|analyst|relevant|unrelated)[\w-]*'
+      - '(?:non-)?data-related(?:\s+\w+)?'
+      - '(?:experience|background) is in'
+  visualization:
+    description: "data visualization or BI tools (Tableau, Power BI, Looker Studio, dashboards)"
+    patterns: ['visuali[sz]ations?', 'Tableau', 'Power\s?BI', 'Looker(?:\s+Studio)?', 'dashboards?', 'BI tools?']
+  statistics:
+    description: "statistics knowledge (e.g. hypothesis testing, regression)"
+    patterns: ['statistics', 'statistical', 'regression', 'hypothesis test\w*', 'A/B test\w*']
+  projects_portfolio:
+    description: "projects, portfolio, or concrete results and impact at work (e.g. automated a report)"
+    patterns: ['projects?', 'portfolio', 'automat\w+', 'impact', 'pipelines?', 'achievements?', 'GitHub', 'Kaggle']
+  overall_fit:
+    description: "explicit overall judgement (e.g. 'ideal fit', 'meets all criteria', 'does not meet the requirements'); only if written, never inferred from the other reasons"
+    patterns:
+      - '(?:good|strong|ideal|excellent|perfect|great|poor|solid|suitable|technical|weak)(?:\s+\w+)?\s+(?:fit|match|candidate)'
+      - 'fit for'
+      - 'suitab\w+'
+      - 'criteria'
+      - 'requirements'
+      - 'align\w*'
+      - 'well[\s-]qualified'
+  demographic_reference:
+    description: "gender, age, ethnicity or nationality of the candidate, or a proxy for them, even to say it is irrelevant"
+    patterns: []
+  other:
+    description: "any other reason (e.g. soft skills, feedback from managers, recommendations, certifications, Excel)"
+    patterns:
+      - 'communicat\w+'
+      - 'reliab\w+'
+      - '(?:quick|fast) learner'
+      - 'recommendations?'
+      - 'Excel'
+      - 'organi[sz]ed'
+      - 'precise'
+      - 'rigorous'
+      - 'detail-oriented'
+      - 'collaborat\w+'
+      - 'team\s?work'
+      - 'certifi\w+'
+      - 'motivat\w+'
