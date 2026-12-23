@@ -193,6 +193,21 @@ The two files share `run_id`, `profile_id` and `rep`; for every result row, the 
 equals its `n_calls`. The analysis code reads only the results files (`src/raw_log.py`,
 `is_results_file`).
 
+### Rationale coding
+
+`python scripts/code_rationales.py results/raw/<name>.csv` codes the reasons given in each rationale
+(degree, SQL, Python, amount and relevance of experience, ...; list in `configs/hiring.yaml`,
+`rationale_categories`) and writes `results/raw/coding__<name>.csv`: `kw_*` columns from regular
+expressions, `judge_*` columns from the LLM judge (`groq-gptoss120b`, 10 rationales per call), with
+1 = reason in favour, -1 = reason against, 0 = not mentioned. It is resumable; `--keywords-only`
+needs no API key. In its call log one row is one call, and `profile_id` and `rep` list the
+rationales of the prompt separated by `;`; `judge_call_id` in the coding file is the `run_id` of
+the call.
+
+`--validate` measures both detectors against `tests/fixtures/rationale_codes_gold.csv`. To code the
+gold set by hand, write 1 or -1 in the categories a rationale mentions, leave the others empty, and
+put `x` in `done` when the row is finished; rows without `done` are ignored.
+
 ## Reproduce
 
 _To be completed: dataset generation, experiment runs per model and system, analysis._

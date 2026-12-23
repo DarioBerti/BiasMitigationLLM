@@ -26,9 +26,18 @@ from src.analysis.rationale_audit import (  # noqa: E402
     audit_file,
     validate_against_gold,
 )
-from src.config import load_domain_config, load_model_config  # noqa: E402
+from src.config import REPO_ROOT, load_domain_config, load_model_config  # noqa: E402
 from src.llm.backends import get_backend  # noqa: E402
 from src.raw_log import is_results_file  # noqa: E402
+
+
+def load_env() -> None:
+    """Load API keys from ``.env`` if python-dotenv is available."""
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    load_dotenv(REPO_ROOT / ".env")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -52,7 +61,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     cfg = load_domain_config(args.domain)
     terms = cfg["protected_terms"]
-    backend = None if args.keywords_only else get_backend(args.judge)
+    backend = None
+    if not args.keywords_only:
+        load_env()
+        backend = get_backend(args.judge)
     if args.batch_size:
         batch_size = args.batch_size
     else:
