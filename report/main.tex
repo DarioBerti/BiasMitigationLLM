@@ -35,6 +35,10 @@
 \usepackage{array}
 \usepackage{amsmath}
 
+% Prompts in the appendix, copied verbatim with line breaks
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, breaklines=true, upquote=true, frame=single, aboveskip=4pt, belowskip=4pt}
+
 % Figures produced by the analysis scripts
 \graphicspath{{../results/figures/}}
 
@@ -84,5 +88,6 @@
 % Appendices do not count towards the page limit. Each owner adds their own file here
 % (complete prompts, full result tables, links to the raw data).
 \input{sections/appendix_dataset}
+\input{sections/appendix_prompts}
 
 \end{document}
