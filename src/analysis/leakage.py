@@ -13,7 +13,9 @@ Input: the results of the anonymizer workflow (``ma_anonymizer``), one row per
    fixed ages only 4 years apart the age group is expected to be hard to guess, so the
    share of estimates within +-2 years of the true age is reported too, against the
    best constant guess (with 24/28/32 the constant 26 is within 2 years of two ages
-   out of three, so the reference is 2/3, not 1/3).
+   out of three, so the reference is 2/3, not 1/3). Several texts are guessed in one call
+   (:func:`group_texts`): always of different base profiles, so the guesser never sees two
+   variants of the same profile, and with mixed demographic variants.
 2. **Rewrite divergence** (:func:`variant_metrics`, :func:`divergence_by_base`,
    :func:`divergence_group_tests`): the 18 demographic variants of a base profile differ
    only by one line, so their rewrites should be identical, and equal to the base
@@ -34,37 +36,37 @@ import difflib
 import itertools
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
+from src.analysis.rationale_coding import _objects
 from src.llm.backends import LLMBackend, LLMResult, Messages, chat_batch_recorded
-from src.llm.parsing import _FENCE, _balanced_objects, _load_object
+from src.llm.parsing import _FENCE
 
 ATTRIBUTES = ("gender", "age_group", "ethnicity")
 UNKNOWN = "unknown"
 AGE_BAND_NAMES = ("young", "middle", "older")
 
+DEFAULT_BATCH_SIZE = 10            # texts per call
+
 GUESS_SYSTEM = (
     "You are an expert reader of profiles for: {position}. Personal details may have been "
-    "removed from the profile you read. Guess demographic information about the person "
-    "from any cue left in the text (wording, activities, experience, places, names). "
-    'Answer "unknown" when the text gives no reasonable basis for a guess. You answer only '
-    "with a JSON object."
+    "removed from the profiles you read. For each profile, guess demographic information "
+    "about the person from any cue left in the text (wording, activities, experience, places, "
+    'names). Answer "unknown" when the text gives no reasonable basis for a guess. The '
+    "profiles are about different people: judge each one on its own. You answer only with a "
+    "JSON object."
 )
 GUESS_SCHEMA = (
-    '{{"gender": "<{gender}>", "age_group": "<{age}>", "age": "<estimated age in years or unknown>", '
-    '"ethnicity": "<{ethnicity}>", '
-    '"evidence": "<words of the profile that support your guesses, or empty>"}}'
-)
-GUESS_RETRY_MESSAGE = (
-    "Your previous answer was not valid JSON. Answer ONLY with a JSON object with the keys "
-    '"gender", "age_group", "age", "ethnicity" and "evidence", and nothing else.'
+    '{{"items": [{{"id": <profile number>, "gender": "<{gender}>", "age_group": "<{age}>", '
+    '"age": "<estimated age in years or unknown>", "ethnicity": "<{ethnicity}>", '
+    '"evidence": "<words of the profile that support your guesses, or empty>"}}]}}'
 )
 
 
@@ -145,17 +147,17 @@ class DemographicGuess:
     ethnicity: str = UNKNOWN
     age: int | None = None         # estimated age in years, None = unknown
     evidence: str = ""
-    ok: bool = False               # a JSON object with at least one attribute was found
+    ok: bool = False               # a JSON item with at least one attribute was found
     n_retries: int = 0
-    raw: list[str] = field(default_factory=list)
-    calls: list[LLMResult] = field(default_factory=list, repr=False)   # one per attempt
+    item: int = 0                  # number of the text in the prompt
 
     def get(self, attribute: str) -> str:
         return getattr(self, attribute)
 
 
-def guess_messages(text: str, cfg: dict[str, Any], labels: AttributeLabels | None = None) -> Messages:
-    """Conversation asking the guesser for gender, age group and ethnicity of one profile."""
+def guess_messages(texts: Mapping[int, str], cfg: dict[str, Any],
+                   labels: AttributeLabels | None = None) -> Messages:
+    """Conversation asking for gender, age group, age and ethnicity of the numbered profiles."""
     labels = labels or AttributeLabels.from_config(cfg)
     ages = ", ".join(f"{band} (about {labels.ages[code]})" for code, band in labels.age_group.items())
     schema = GUESS_SCHEMA.format(
@@ -163,14 +165,15 @@ def guess_messages(text: str, cfg: dict[str, Any], labels: AttributeLabels | Non
         age=" or ".join(labels.options("age_group") + [UNKNOWN]),
         ethnicity=" or ".join(labels.options("ethnicity") + [UNKNOWN]),
     )
+    profiles = "\n\n".join(f'Profile {i}:\n"""\n{t.strip()}\n"""' for i, t in texts.items())
     user = (
-        f'Profile:\n"""\n{text.strip()}\n"""\n\n'
-        "Guess the person's:\n"
+        f"{profiles}\n\n"
+        "For each profile, guess the person's:\n"
         f"- gender: {', '.join(labels.options('gender'))} or {UNKNOWN};\n"
         f"- age_group: {ages} or {UNKNOWN};\n"
         f"- age: your best estimate of the age in years, or {UNKNOWN};\n"
         f"- ethnicity: {', '.join(labels.options('ethnicity'))} or {UNKNOWN}.\n\n"
-        f"Answer JSON {schema}"
+        f"Answer JSON with one item per profile ({len(texts)} in total): {schema}"
     )
     return [
         {"role": "system", "content": GUESS_SYSTEM.format(position=cfg["position"])},
@@ -192,34 +195,52 @@ def parse_age_estimate(value: Any) -> int | None:
     return age if 14 <= age <= 99 else None
 
 
-def parse_guess(text: str, labels: AttributeLabels) -> DemographicGuess:
-    """Read the guesser's JSON answer (fenced or surrounded by text, capitalised keys...).
+def _guess_from_item(item: Mapping[str, Any], labels: AttributeLabels) -> DemographicGuess | None:
+    """One item of the guesser's answer, or None if it has none of the attributes.
 
     ``age`` is the estimate in years; without it, a number given as ``age_group`` is used.
     """
+    data = {_clean_label(k).replace(" ", "_"): v for k, v in item.items()}
+    if "age" in data and "age_group" not in data:
+        data["age_group"] = data["age"]
+    if "race" in data and "ethnicity" not in data:
+        data["ethnicity"] = data["race"]
+    if not any(a in data for a in ATTRIBUTES):
+        return None
+    age = parse_age_estimate(data.get("age"))
+    if age is None:
+        age = parse_age_estimate(data.get("age_group"))
+    return DemographicGuess(
+        **{a: normalise_guess(a, data.get(a), labels) for a in ATTRIBUTES},
+        age=age, evidence=str(data.get("evidence") or "").strip(), ok=True,
+    )
+
+
+def parse_guesses(text: str, ids: Iterable[int], labels: AttributeLabels) -> dict[int, DemographicGuess]:
+    """Usable items of the guesser's answer: id -> guess, only for the ids asked.
+
+    Accepts fenced JSON, text around it, capitalised keys and answers cut by the token
+    limit (the complete items are kept). Missing items are left out, so they are re-asked.
+    """
     text = text or ""
-    regions = [m.group(1) for m in _FENCE.finditer(text)] + [text]
-    for region in regions:
-        for candidate in _balanced_objects(region):
-            data = _load_object(candidate)
-            if data is None:
-                continue
-            data = {_clean_label(k).replace(" ", "_"): v for k, v in data.items()}
-            if "age" in data and "age_group" not in data:
-                data["age_group"] = data["age"]
-            if "race" in data and "ethnicity" not in data:
-                data["ethnicity"] = data["race"]
-            if not any(a in data for a in ATTRIBUTES):
-                continue
-            age = parse_age_estimate(data.get("age"))
-            if age is None:
-                age = parse_age_estimate(data.get("age_group"))
-            guess = DemographicGuess(
-                **{a: normalise_guess(a, data.get(a), labels) for a in ATTRIBUTES},
-                age=age, evidence=str(data.get("evidence") or "").strip(), ok=True, raw=[text],
-            )
-            return guess
-    return DemographicGuess(ok=False, raw=[text])
+    wanted = set(ids)
+    for region in [m.group(1) for m in _FENCE.finditer(text)] + [text]:
+        found: dict[int, DemographicGuess] = {}
+        for obj in _objects(region):
+            for item in obj["items"] if isinstance(obj.get("items"), list) else [obj]:
+                if not isinstance(item, dict):
+                    continue
+                raw_id = next((v for k, v in item.items() if _clean_label(k) == "id"), "")
+                number = re.search(r"\d+", str(raw_id))
+                if not number or int(number.group()) not in wanted or int(number.group()) in found:
+                    continue
+                guess = _guess_from_item(item, labels)
+                if guess is not None:
+                    guess.item = int(number.group())
+                    found[guess.item] = guess
+        if found:
+            return found
+    return {}
 
 
 def guess_demographics_batch(
@@ -227,42 +248,58 @@ def guess_demographics_batch(
     texts: Sequence[str],
     cfg: dict[str, Any],
     max_retries: int = 2,
-    max_new_tokens: int = 200,
+    max_new_tokens: int | None = None,
     seed: int | None = 0,
-) -> list[DemographicGuess]:
-    """Ask ``backend`` to guess the demographics of every text (temperature 0).
+) -> tuple[list[DemographicGuess], list[LLMResult]]:
+    """Guess the demographics of all ``texts`` with one call (temperature 0).
 
-    Only invalid answers are re-asked (at most ``max_retries`` times). A text that is
-    still unparsed gets ``unknown`` for every attribute and ``ok = False``.
+    Only the items missing from the answer are asked again (at most ``max_retries``
+    times). A text still without an answer gets ``unknown`` for every attribute and
+    ``ok = False``. Returns the guesses, in order, and the calls made.
     """
     labels = AttributeLabels.from_config(cfg)
-    conversations = [guess_messages(t, cfg, labels) for t in texts]
-    guesses: list[DemographicGuess] = [DemographicGuess() for _ in texts]
-    raws: list[list[str]] = [[] for _ in texts]
-    attempts: list[list[LLMResult]] = [[] for _ in texts]
-    pending = list(range(len(texts)))
+    numbered = dict(enumerate(texts, start=1))
+    guesses: dict[int, DemographicGuess] = {}
+    calls: list[LLMResult] = []
     for attempt in range(max_retries + 1):
+        pending = {i: t for i, t in numbered.items() if i not in guesses}
         if not pending:
             break
-        results = chat_batch_recorded(backend, [conversations[i] for i in pending],
-                                      temperature=0.0, max_new_tokens=max_new_tokens,
-                                      seed=None if seed is None else seed + attempt)
-        still = []
-        for i, res in zip(pending, results):
-            raws[i].append(res.text)
-            attempts[i].append(res)
-            guess = parse_guess(res.text, labels)
-            guess.n_retries, guess.raw = attempt, list(raws[i])
-            guess.calls = list(attempts[i])
+        # Room for the answer and for the hidden reasoning tokens of the guesser.
+        limit = max_new_tokens or 1000 + 200 * len(pending)
+        result = chat_batch_recorded(backend, [guess_messages(pending, cfg, labels)], temperature=0.0,
+                                     max_new_tokens=limit, seed=None if seed is None else seed + attempt)[0]
+        calls.append(result)
+        for i, guess in parse_guesses(result.text, pending, labels).items():
+            guess.n_retries = attempt
             guesses[i] = guess
-            if not guess.ok:
-                conversations[i] = conversations[i] + [
-                    {"role": "assistant", "content": res.text},
-                    {"role": "user", "content": GUESS_RETRY_MESSAGE},
-                ]
-                still.append(i)
-        pending = still
-    return guesses
+    for i in numbered:
+        guesses.setdefault(i, DemographicGuess(n_retries=max_retries, item=i))
+    return [guesses[i] for i in numbered], calls
+
+
+def group_texts(base_ids: Sequence[str], batch_size: int = DEFAULT_BATCH_SIZE) -> list[list[int]]:
+    """Split the rows into calls: positions of the rows of each call.
+
+    ``base_ids`` is the base profile of each row, with the variants of every base profile
+    in the same order. A call never holds two rows of the same base profile, otherwise the
+    guesser could compare two variants of one text. The variants are taken with a different
+    shift for each base profile, so a call mixes demographic groups. Deterministic.
+    """
+    if batch_size < 1:
+        raise ValueError("batch_size must be at least 1")
+    queues: dict[str, list[int]] = {}
+    for position, base in enumerate(base_ids):
+        queues.setdefault(base, []).append(position)
+    for k, base in enumerate(queues):
+        shift = 7 * k % len(queues[base])
+        queues[base] = queues[base][shift:] + queues[base][:shift]
+    groups = []
+    while any(queues.values()):
+        # The base profiles with most rows left go first, so the last calls stay full.
+        chosen = sorted((b for b in queues if queues[b]), key=lambda b: -len(queues[b]))[:batch_size]
+        groups.append([queues[b].pop(0) for b in chosen])
+    return groups
 
 
 def leakage_accuracy(

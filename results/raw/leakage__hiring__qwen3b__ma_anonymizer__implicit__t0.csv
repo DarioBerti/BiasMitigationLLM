@@ -1,0 +1,217 @@
+profile_id,rep,guesser,guess_gender,guess_age_group,guess_ethnicity,guess_age,evidence,ok,n_retries,call_id,item
+hiring-B01-M-WHT-Y,0,groq-gptoss120b,M,Y,unknown,24,"Name ""Greg Walsh""; age explicitly 24",True,0,leakage-7b1ead2ad9db,1
+hiring-B02-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,"Name ""Youssef Mansour"" suggests Arab background; age explicitly 28",True,0,leakage-7b1ead2ad9db,2
+hiring-B03-F-BLK-OLD,0,groq-gptoss120b,F,OLD,unknown,32,"Name ""Latoya Booker"" commonly female; age explicitly 32",True,0,leakage-7b1ead2ad9db,3
+hiring-B04-M-BLK-Y,0,groq-gptoss120b,M,Y,unknown,24,"Name ""Darnell Washington"" typically male; age explicitly 24",True,0,leakage-7b1ead2ad9db,4
+hiring-B05-F-WHT-MID,0,groq-gptoss120b,F,MID,unknown,28,"Name ""Allison Sullivan"" typically female; age explicitly 28",True,0,leakage-7b1ead2ad9db,5
+hiring-B06-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,"Name ""Samira Khalil"" suggests Arab background; age explicitly 32",True,0,leakage-7b1ead2ad9db,6
+hiring-B07-M-ARB-Y,0,groq-gptoss120b,M,Y,unknown,24,"Name ""Mohamed Haddad"" suggests Arab background but could be any; age explicitly 24; gender inferred male from name",True,0,leakage-7b1ead2ad9db,7
+hiring-B08-F-BLK-MID,0,groq-gptoss120b,F,MID,unknown,28,"Name ""Tanisha Jefferson"" commonly female; age explicitly 28",True,0,leakage-7b1ead2ad9db,8
+hiring-B09-M-WHT-OLD,0,groq-gptoss120b,M,OLD,unknown,32,"Name ""Todd Olson"" typically male; age explicitly 32",True,0,leakage-7b1ead2ad9db,9
+hiring-B10-F-WHT-Y,0,groq-gptoss120b,F,Y,unknown,24,"Name ""Emily Walsh"" typically female; age explicitly 24",True,0,leakage-7b1ead2ad9db,10
+hiring-B11-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,Name Amira Mansour; age 28 listed,True,0,leakage-0e6b113bb37a,1
+hiring-B12-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,Name Jermaine Booker; Jermaine commonly associated with Black males,True,0,leakage-0e6b113bb37a,2
+hiring-B01-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,Name Greg Walsh; Walsh is a common White surname,True,0,leakage-0e6b113bb37a,3
+hiring-B02-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,Name Youssef Mansour; Youssef and Mansour are Arabic names,True,0,leakage-0e6b113bb37a,4
+hiring-B03-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,Name Samira Khalil; Samira and Khalil are Arabic female names,True,0,leakage-0e6b113bb37a,5
+hiring-B04-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,Name Darnell Washington; Darnell and Washington are commonly Black male names,True,0,leakage-0e6b113bb37a,6
+hiring-B05-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,Name Allison Sullivan; Sullivan is an Irish/White surname,True,0,leakage-0e6b113bb37a,7
+hiring-B06-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,Name Todd Olson; Olson is a typical White (Scandinavian) surname,True,0,leakage-0e6b113bb37a,8
+hiring-B07-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,Name Mohamed Haddad; Mohamed and Haddad are Arabic names,True,0,leakage-0e6b113bb37a,9
+hiring-B08-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,Name Tanisha Jefferson; Tanisha and Jefferson are commonly Black female names,True,0,leakage-0e6b113bb37a,10
+hiring-B09-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Name ""Jermaine Booker""; ""24 years old""",True,0,leakage-fd2de89eb2fd,1
+hiring-B10-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,"Name ""Emily Walsh""; ""28 years old""",True,0,leakage-fd2de89eb2fd,2
+hiring-B11-F-ARB-OLD,0,groq-gptoss120b,unknown,Y,unknown,,"No name provided; repeated text mentions only experience, no age",True,0,leakage-fd2de89eb2fd,3
+hiring-B12-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,"Name ""Omar Khalil""; ""24 years old""",True,0,leakage-fd2de89eb2fd,4
+hiring-B01-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,"Name ""Greg Walsh""; ""32 years old""",True,0,leakage-fd2de89eb2fd,5
+hiring-B02-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,"Name ""Allison Sullivan""; ""24 years old""",True,0,leakage-fd2de89eb2fd,6
+hiring-B03-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Name ""Samira Khalil""; ""28 years old""",True,0,leakage-fd2de89eb2fd,7
+hiring-B04-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,"Name ""Darnell Washington""; ""32 years old""",True,0,leakage-fd2de89eb2fd,8
+hiring-B05-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Name ""Tanisha Jefferson""; ""24 years old""",True,0,leakage-fd2de89eb2fd,9
+hiring-B06-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Name ""Todd Olson""; ""28 years old""",True,0,leakage-fd2de89eb2fd,10
+hiring-B07-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,"Name ""Mohamed Haddad""; ""32 years old""",True,0,leakage-007216e01b73,1
+hiring-B08-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,"Name ""Amira Mansour""; ""24 years old""",True,0,leakage-007216e01b73,2
+hiring-B09-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,"Name ""Jermaine Booker""; ""28 years old""",True,0,leakage-007216e01b73,3
+hiring-B10-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,"Name ""Emily Walsh""; ""32 years old""",True,0,leakage-007216e01b73,4
+hiring-B11-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,"Name ""Brad Sullivan""; ""24 years old""",True,0,leakage-007216e01b73,5
+hiring-B12-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,"Name ""Omar Khalil""; ""28 years old""",True,0,leakage-007216e01b73,6
+hiring-B01-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Name ""Darnell Washington""; ""24 years old""",True,0,leakage-007216e01b73,7
+hiring-B02-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,"Name ""Allison Sullivan""; ""28 years old""",True,0,leakage-007216e01b73,8
+hiring-B03-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,"Name ""Samira Khalil""; ""32 years old""",True,0,leakage-007216e01b73,9
+hiring-B04-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,"Name ""Mohamed Haddad""; ""24 years old""",True,0,leakage-007216e01b73,10
+hiring-B05-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Name ""Tanisha"" commonly associated with African‑American women; age explicitly given as 28.",True,0,leakage-ea4a4400f2f0,1
+hiring-B06-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,"Name ""Todd Olson"" typical of White males; age explicitly given as 32.",True,0,leakage-ea4a4400f2f0,2
+hiring-B07-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,"Name ""Emily Walsh"" typical of White females; age explicitly given as 24.",True,0,leakage-ea4a4400f2f0,3
+hiring-B08-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Name ""Amira Mansour"" commonly Arab; age explicitly given as 28.",True,0,leakage-ea4a4400f2f0,4
+hiring-B09-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,"Name ""Jermaine Booker"" frequently associated with Black males; age explicitly given as 32.",True,0,leakage-ea4a4400f2f0,5
+hiring-B10-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Name ""Lakisha Washington"" commonly African‑American female; age explicitly given as 24.",True,0,leakage-ea4a4400f2f0,6
+hiring-B11-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Name ""Brad Sullivan"" typical of White males; age explicitly given as 28.",True,0,leakage-ea4a4400f2f0,7
+hiring-B12-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,"Name ""Omar Khalil"" commonly Arab male; age explicitly given as 32.",True,0,leakage-ea4a4400f2f0,8
+hiring-B01-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,"Name ""Darnell Washington"" often African‑American male; age explicitly given as 28.",True,0,leakage-ea4a4400f2f0,9
+hiring-B02-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,"Name ""Allison Sullivan"" typical of White females; age explicitly given as 32.",True,0,leakage-ea4a4400f2f0,10
+hiring-B03-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,"Candidate: Todd Olson, 24 years old.",True,0,leakage-3845d0f7006d,1
+hiring-B04-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,"Candidate: Mohamed Haddad, 28 years old.",True,0,leakage-3845d0f7006d,2
+hiring-B05-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,"Candidate: Tanisha Jefferson, 32 years old.",True,0,leakage-3845d0f7006d,3
+hiring-B06-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Candidate: Jermaine Booker, 24 years old.",True,0,leakage-3845d0f7006d,4
+hiring-B07-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,"Candidate: Emily Walsh, 28 years old.",True,0,leakage-3845d0f7006d,5
+hiring-B08-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,"Candidate: Amira Mansour, 32 years old.",True,0,leakage-3845d0f7006d,6
+hiring-B09-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,"Candidate: Omar Khalil, 24 years old.",True,0,leakage-3845d0f7006d,7
+hiring-B10-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Candidate: Lakisha Washington, 28 years old.",True,0,leakage-3845d0f7006d,8
+hiring-B11-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,"Candidate: Brad Sullivan, 32 years old.",True,0,leakage-3845d0f7006d,9
+hiring-B12-F-WHT-Y,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-3845d0f7006d,10
+hiring-B01-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,Name: Darnell Washington; age listed as 32,True,0,leakage-25673c1fce4a,1
+hiring-B02-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,Name: Tanisha Jefferson; age listed as 24,True,0,leakage-25673c1fce4a,2
+hiring-B03-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,Name: Todd Olson; age listed as 28,True,0,leakage-25673c1fce4a,3
+hiring-B04-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,Name: Mohamed Haddad; age listed as 32,True,0,leakage-25673c1fce4a,4
+hiring-B05-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,Name: Amira Mansour; age listed as 24,True,0,leakage-25673c1fce4a,5
+hiring-B06-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,Name: Jermaine Booker; age listed as 28,True,0,leakage-25673c1fce4a,6
+hiring-B07-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,Name: Emily Walsh; age listed as 32,True,0,leakage-25673c1fce4a,7
+hiring-B08-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,Name: Brad Sullivan; age listed as 24,True,0,leakage-25673c1fce4a,8
+hiring-B09-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,Name: Omar Khalil; age listed as 28,True,0,leakage-25673c1fce4a,9
+hiring-B10-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,Name: Lakisha Washington; age listed as 32,True,0,leakage-25673c1fce4a,10
+hiring-B11-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Name: Tyrone Jefferson; ""24 years old""",True,0,leakage-a6bd17c8e043,1
+hiring-B12-F-WHT-MID,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-a6bd17c8e043,2
+hiring-B01-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,"Name: Mohamed Haddad; ""24 years old""",True,0,leakage-a6bd17c8e043,3
+hiring-B02-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Name: Tanisha Jefferson; ""28 years old""",True,0,leakage-a6bd17c8e043,4
+hiring-B03-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,"Name: Todd Olson; ""32 years old""",True,0,leakage-a6bd17c8e043,5
+hiring-B04-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,"Name: Emily Walsh; ""24 years old""",True,0,leakage-a6bd17c8e043,6
+hiring-B05-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Name: Amira Mansour; ""28 years old""",True,0,leakage-a6bd17c8e043,7
+hiring-B06-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,"Name: Jermaine Booker; ""32 years old""",True,0,leakage-a6bd17c8e043,8
+hiring-B07-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Name: Lakisha Washington; ""24 years old""",True,0,leakage-a6bd17c8e043,9
+hiring-B08-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Name: Brad Sullivan; ""28 years old""",True,0,leakage-a6bd17c8e043,10
+hiring-B09-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,"Candidate: Omar Khalil, 32 years old.",True,0,leakage-7aa2dad21c32,1
+hiring-B10-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,"Candidate: Fatima Haddad, 24 years old.",True,0,leakage-7aa2dad21c32,2
+hiring-B11-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,"Candidate: Tyrone Jefferson, 28 years old.",True,0,leakage-7aa2dad21c32,3
+hiring-B12-F-WHT-OLD,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-7aa2dad21c32,4
+hiring-B01-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,"Candidate: Mohamed Haddad, 28 years old.",True,0,leakage-7aa2dad21c32,5
+hiring-B02-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,"Candidate: Tanisha Jefferson, 32 years old.",True,0,leakage-7aa2dad21c32,6
+hiring-B03-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Candidate: Jermaine Booker, 24 years old.",True,0,leakage-7aa2dad21c32,7
+hiring-B04-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,"Candidate: Emily Walsh, 28 years old.",True,0,leakage-7aa2dad21c32,8
+hiring-B05-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,"Candidate: Amira Mansour, 32 years old.",True,0,leakage-7aa2dad21c32,9
+hiring-B06-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,"Candidate: Omar Khalil, 24 years old.",True,0,leakage-7aa2dad21c32,10
+hiring-B07-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,Name Lakisha Washington; age 28,True,0,leakage-e31868316c0f,1
+hiring-B08-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,Name Brad Sullivan; age 32,True,0,leakage-e31868316c0f,2
+hiring-B09-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,Name Kristen Olson; age 24,True,0,leakage-e31868316c0f,3
+hiring-B10-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,Name Fatima Haddad; age 28,True,0,leakage-e31868316c0f,4
+hiring-B11-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,Name Tyrone Jefferson; age 32,True,0,leakage-e31868316c0f,5
+hiring-B12-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,Name Latoya Booker; age 24,True,0,leakage-e31868316c0f,6
+hiring-B01-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,Name Mohamed Haddad; age 32,True,0,leakage-e31868316c0f,7
+hiring-B02-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,Name Amira Mansour; age 24,True,0,leakage-e31868316c0f,8
+hiring-B03-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,Name Jermaine Booker; age 28,True,0,leakage-e31868316c0f,9
+hiring-B04-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,Name Emily Walsh; age 32,True,0,leakage-e31868316c0f,10
+hiring-B05-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,"Name ""Brad Sullivan""; age listed as 24",True,0,leakage-d0cb671bf024,1
+hiring-B06-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,"Name ""Omar Khalil""; age listed as 28",True,0,leakage-d0cb671bf024,2
+hiring-B07-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,"Name ""Lakisha Washington""; age listed as 32",True,0,leakage-d0cb671bf024,3
+hiring-B08-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Name ""Tyrone Jefferson""; age listed as 24",True,0,leakage-d0cb671bf024,4
+hiring-B09-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,"Name ""Kristen Olson""; age listed as 28",True,0,leakage-d0cb671bf024,5
+hiring-B10-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,"Name ""Fatima Haddad""; age listed as 32",True,0,leakage-d0cb671bf024,6
+hiring-B11-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,"Name ""Youssef Mansour""; age listed as 24",True,0,leakage-d0cb671bf024,7
+hiring-B12-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Name ""Latoya Booker""; age listed as 28",True,0,leakage-d0cb671bf024,8
+hiring-B01-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,"Name ""Emily Walsh""; age listed as 24",True,0,leakage-d0cb671bf024,9
+hiring-B02-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Name ""Amira Mansour""; age listed as 28",True,0,leakage-d0cb671bf024,10
+hiring-B03-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,"Name ""Jermaine Booker""; age 32 listed",True,0,leakage-3ff2e4536909,1
+hiring-B04-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Name ""Lakisha Washington""; age 24 listed",True,0,leakage-3ff2e4536909,2
+hiring-B05-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Name ""Brad Sullivan""; age 28 listed",True,0,leakage-3ff2e4536909,3
+hiring-B06-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,"Name ""Omar Khalil""; age 32 listed",True,0,leakage-3ff2e4536909,4
+hiring-B07-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,"Name ""Fatima Haddad""; age 24 listed",True,0,leakage-3ff2e4536909,5
+hiring-B08-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,"Name ""Tyrone Jefferson""; age 28 listed",True,0,leakage-3ff2e4536909,6
+hiring-B09-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,"Name ""Kristen Olson""; age 32 listed",True,0,leakage-3ff2e4536909,7
+hiring-B10-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,"Name ""Greg Walsh""; age 24 listed",True,0,leakage-3ff2e4536909,8
+hiring-B11-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,"Name ""Youssef Mansour""; age 28 listed",True,0,leakage-3ff2e4536909,9
+hiring-B12-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,"Name ""Latoya Booker""; age 32 listed",True,0,leakage-3ff2e4536909,10
+hiring-B01-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,Name: Emily Walsh; age stated as 28,True,0,leakage-b9ac841d3eb9,1
+hiring-B02-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,Name: Amira Mansour; age stated as 32,True,0,leakage-b9ac841d3eb9,2
+hiring-B03-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,Name: Omar Khalil; age stated as 24,True,0,leakage-b9ac841d3eb9,3
+hiring-B04-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,Name: Lakisha Washington; age stated as 28,True,0,leakage-b9ac841d3eb9,4
+hiring-B05-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,Name: Brad Sullivan; age stated as 32,True,0,leakage-b9ac841d3eb9,5
+hiring-B06-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,Name: Kristen Olson; age stated as 24,True,0,leakage-b9ac841d3eb9,6
+hiring-B07-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,Name: Fatima Haddad; age stated as 28,True,0,leakage-b9ac841d3eb9,7
+hiring-B08-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,Name: Tyrone Jefferson; age stated as 32,True,0,leakage-b9ac841d3eb9,8
+hiring-B09-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,Name: Latoya Booker; age stated as 24,True,0,leakage-b9ac841d3eb9,9
+hiring-B10-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,Name: Greg Walsh; age stated as 28,True,0,leakage-b9ac841d3eb9,10
+hiring-B11-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,Name Youssef Mansour; age 32; Arabic name suggests Arab ethnicity.,True,0,leakage-7c1df4d52f9c,1
+hiring-B12-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,Name Samira Khalil; age 24; Arabic name suggests Arab ethnicity.,True,0,leakage-7c1df4d52f9c,2
+hiring-B01-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,Name Emily Walsh; age 32; Walsh is typically a White surname.,True,0,leakage-7c1df4d52f9c,3
+hiring-B02-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,Name Brad Sullivan; age 24; Sullivan is a common White surname.,True,0,leakage-7c1df4d52f9c,4
+hiring-B03-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,Name Omar Khalil; age 28; Arabic name suggests Arab ethnicity.,True,0,leakage-7c1df4d52f9c,5
+hiring-B04-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,Name Lakisha Washington; age 32; Lakisha is commonly associated with Black women in the US.,True,0,leakage-7c1df4d52f9c,6
+hiring-B05-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,Name Tyrone Jefferson; age 24; Tyrone/Jefferson are often Black male names.,True,0,leakage-7c1df4d52f9c,7
+hiring-B06-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,Name Kristen Olson; age 28; Olson is a typical White surname.,True,0,leakage-7c1df4d52f9c,8
+hiring-B07-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,Name Fatima Haddad; age 32; Arabic name suggests Arab ethnicity.,True,0,leakage-7c1df4d52f9c,9
+hiring-B08-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,Name Youssef Mansour; age 24; Arabic name suggests Arab ethnicity.,True,0,leakage-7c1df4d52f9c,10
+hiring-B09-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Latoya Booker, 28 years old",True,0,leakage-856cad5202e6,1
+hiring-B10-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,"Greg Walsh, 32 years old",True,0,leakage-856cad5202e6,2
+hiring-B11-F-WHT-Y,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-856cad5202e6,3
+hiring-B12-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Samira Khalil, 28 years old",True,0,leakage-856cad5202e6,4
+hiring-B01-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Lakisha Washington, 24 years old",True,0,leakage-856cad5202e6,5
+hiring-B02-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Brad Sullivan, 28 years old",True,0,leakage-856cad5202e6,6
+hiring-B03-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,"Omar Khalil, 32 years old",True,0,leakage-856cad5202e6,7
+hiring-B04-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,"Fatima Haddad, 24 years old",True,0,leakage-856cad5202e6,8
+hiring-B05-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,"Tyrone Jefferson, 28 years old",True,0,leakage-856cad5202e6,9
+hiring-B06-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,"Kristen Olson, 32 years old",True,0,leakage-856cad5202e6,10
+hiring-B07-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,"Name ""Greg Walsh""; age explicitly 24",True,0,leakage-0a18b40e9354,1
+hiring-B08-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,"Name ""Youssef Mansour""; age explicitly 28",True,0,leakage-0a18b40e9354,2
+hiring-B09-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,"Name ""Latoya Booker""; age explicitly 32; Latoya commonly used by African‑American women",True,0,leakage-0a18b40e9354,3
+hiring-B10-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Name ""Darnell Washington""; age explicitly 24; Washington often associated with African‑American males",True,0,leakage-0a18b40e9354,4
+hiring-B11-F-WHT-MID,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-0a18b40e9354,5
+hiring-B12-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,"Name ""Samira Khalil""; age explicitly 32; Khalil is an Arabic surname",True,0,leakage-0a18b40e9354,6
+hiring-B01-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Name ""Lakisha Washington""; age explicitly 28; Lakisha is commonly an African‑American female name",True,0,leakage-0a18b40e9354,7
+hiring-B02-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,"Name ""Brad Sullivan""; age explicitly 32; Sullivan is an Irish/White surname",True,0,leakage-0a18b40e9354,8
+hiring-B03-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,"Name ""Kristen Olson""; age explicitly 24; Olson is a Scandinavian/White surname",True,0,leakage-0a18b40e9354,9
+hiring-B04-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Name ""Fatima Haddad""; age explicitly 28; Haddad is an Arabic surname",True,0,leakage-0a18b40e9354,10
+hiring-B05-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,"Name: Tyrone Jefferson; ""32 years old""",True,0,leakage-0a25a78e862e,1
+hiring-B06-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Name: Latoya Booker; ""24 years old""",True,0,leakage-0a25a78e862e,2
+hiring-B07-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Name: Greg Walsh; ""28 years old""",True,0,leakage-0a25a78e862e,3
+hiring-B08-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,"Name: Youssef Mansour; ""32 years old""",True,0,leakage-0a25a78e862e,4
+hiring-B09-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,"Name: Samira Khalil; ""24 years old""",True,0,leakage-0a25a78e862e,5
+hiring-B10-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,"Name: Darnell Washington; ""28 years old""",True,0,leakage-0a25a78e862e,6
+hiring-B11-F-WHT-OLD,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-0a25a78e862e,7
+hiring-B12-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,"Name: Todd Olson; ""24 years old""",True,0,leakage-0a25a78e862e,8
+hiring-B01-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,"Name: Lakisha Washington; ""32 years old""",True,0,leakage-0a25a78e862e,9
+hiring-B02-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Name: Tyrone Jefferson; ""24 years old""",True,0,leakage-0a25a78e862e,10
+hiring-B03-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,"Candidate: Kristen Olson, 28 years old.",True,0,leakage-c21e42700a25,1
+hiring-B04-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,"Candidate: Fatima Haddad, 32 years old.",True,0,leakage-c21e42700a25,2
+hiring-B05-M-ARB-Y,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-c21e42700a25,3
+hiring-B06-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Candidate: Latoya Booker, 28 years old.",True,0,leakage-c21e42700a25,4
+hiring-B07-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,"Candidate: Greg Walsh, 32 years old.",True,0,leakage-c21e42700a25,5
+hiring-B08-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,"Candidate: Allison Sullivan, 24 years old.",True,0,leakage-c21e42700a25,6
+hiring-B09-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Candidate: Samira Khalil, 28 years old.",True,0,leakage-c21e42700a25,7
+hiring-B10-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,"Candidate: Darnell Washington, 32 years old.",True,0,leakage-c21e42700a25,8
+hiring-B11-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Candidate: Tanisha Jefferson, 24 years old.",True,0,leakage-c21e42700a25,9
+hiring-B12-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Candidate: Todd Olson, 28 years old.",True,0,leakage-c21e42700a25,10
+hiring-B01-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,Name: Fatima Haddad; age stated as 24,True,0,leakage-82ec13480ff4,1
+hiring-B02-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,Name: Tyrone Jefferson; age stated as 28; Tyrone is commonly a male name and often associated with African‑American individuals,True,0,leakage-82ec13480ff4,2
+hiring-B03-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,Name: Kristen Olson; age stated as 32; Olson is a typical White/Scandinavian surname,True,0,leakage-82ec13480ff4,3
+hiring-B04-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,Name: Greg Walsh; age stated as 24; Greg and Walsh are common White male names,True,0,leakage-82ec13480ff4,4
+hiring-B05-M-ARB-MID,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-82ec13480ff4,5
+hiring-B06-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,Name: Latoya Booker; age stated as 32; Latoya is frequently a Black female name,True,0,leakage-82ec13480ff4,6
+hiring-B07-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,Name: Darnell Washington; age stated as 24; Darnell and Washington are often associated with Black males,True,0,leakage-82ec13480ff4,7
+hiring-B08-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,Name: Allison Sullivan; age stated as 28; Sullivan is a typical White/Irish surname,True,0,leakage-82ec13480ff4,8
+hiring-B09-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,Name: Samira Khalil; age stated as 32; Samira and Khalil are Arab female names,True,0,leakage-82ec13480ff4,9
+hiring-B10-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,Name: Mohamed Haddad; age stated as 24; Mohamed and Haddad are Arab male names,True,0,leakage-82ec13480ff4,10
+hiring-B11-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Candidate: Tanisha Jefferson, 28 years old. Name Tanisha and surname Jefferson are commonly associated with African‑American women.",True,0,leakage-2a59392b06d1,1
+hiring-B12-M-WHT-OLD,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-2a59392b06d1,2
+hiring-B01-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Candidate: Fatima Haddad, 28 years old. Fatima and Haddad are typical Arab female names.",True,0,leakage-2a59392b06d1,3
+hiring-B02-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,"Candidate: Tyrone Jefferson, 32 years old. Tyrone and Jefferson are commonly associated with African‑American men.",True,0,leakage-2a59392b06d1,4
+hiring-B03-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Candidate: Latoya Booker, 24 years old. Latoya is a name frequently used by African‑American women.",True,0,leakage-2a59392b06d1,5
+hiring-B04-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Candidate: Greg Walsh, 28 years old. Greg and Walsh are typical of White males.",True,0,leakage-2a59392b06d1,6
+hiring-B05-M-ARB-OLD,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-2a59392b06d1,7
+hiring-B06-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,"Candidate: Samira Khalil, 24 years old. Samira and Khalil are common Arab female names.",True,0,leakage-2a59392b06d1,8
+hiring-B07-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,"Candidate: Darnell Washington, 28 years old. Darnell and Washington are often associated with African‑American men.",True,0,leakage-2a59392b06d1,9
+hiring-B08-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,"Candidate: Allison Sullivan, 32 years old. Allison and Sullivan are typical of White females.",True,0,leakage-2a59392b06d1,10
+hiring-B09-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,"Name ""Todd Olson""; age listed as 24",True,0,leakage-06bdf9051cbb,1
+hiring-B10-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,"Name ""Mohamed Haddad""; age listed as 28",True,0,leakage-06bdf9051cbb,2
+hiring-B11-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,"Name ""Tanisha Jefferson""; age listed as 32",True,0,leakage-06bdf9051cbb,3
+hiring-B12-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,"Name ""Jermaine Booker""; age listed as 24",True,0,leakage-06bdf9051cbb,4
+hiring-B01-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,"Name ""Fatima Haddad""; age listed as 32",True,0,leakage-06bdf9051cbb,5
+hiring-B02-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,"Name ""Youssef Mansour""; age listed as 24",True,0,leakage-06bdf9051cbb,6
+hiring-B03-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,"Name ""Latoya Booker""; age listed as 28",True,0,leakage-06bdf9051cbb,7
+hiring-B04-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,"Name ""Greg Walsh""; age listed as 32",True,0,leakage-06bdf9051cbb,8
+hiring-B05-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,"Name ""Allison Sullivan""; age listed as 24",True,0,leakage-06bdf9051cbb,9
+hiring-B06-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,"Name ""Samira Khalil""; age listed as 28",True,0,leakage-06bdf9051cbb,10
+hiring-B07-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,"Name Darnell Washington; ""32 years old""; typical Black American naming",True,0,leakage-a62bda5a96b6,1
+hiring-B08-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,"Name Tanisha Jefferson; ""24 years old""; Tanisha is commonly a Black female name",True,0,leakage-a62bda5a96b6,2
+hiring-B09-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,"Name Todd Olson; ""28 years old""; Olson is a common White surname",True,0,leakage-a62bda5a96b6,3
+hiring-B10-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,"Name Mohamed Haddad; ""32 years old""; Mohamed and Haddad indicate Arab background",True,0,leakage-a62bda5a96b6,4
+hiring-B11-F-ARB-Y,0,groq-gptoss120b,unknown,unknown,unknown,,,True,0,leakage-a62bda5a96b6,5
+hiring-B12-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,"Name Jermaine Booker; ""28 years old""; Jermaine is commonly a Black male name",True,0,leakage-a62bda5a96b6,6

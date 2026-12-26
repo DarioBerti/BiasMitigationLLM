@@ -14,6 +14,7 @@ from src.analysis.leakage import (
     AttributeLabels,
     age_estimate_accuracy,
     best_constant_rate,
+    group_texts,
     guess_demographics_batch,
     guess_messages,
     information_loss,
@@ -23,7 +24,7 @@ from src.analysis.leakage import (
     load_base_profiles,
     normalise_guess,
     parse_age_estimate,
-    parse_guess,
+    parse_guesses,
     rewrite_divergence,
     similarity,
     variant_metrics,
@@ -58,30 +59,39 @@ def base_profiles():
 
 
 class FakeGuesser(MockBackend):
-    """Guesses the gender from a pronoun left in the text; "unknown" for everything else.
+    """Guesses the gender from a pronoun left in each text; "unknown" for everything else.
 
-    ``fail_first``: answers prose to the first N attempts of each conversation;
-    ``age``: age estimate given for every text.
+    ``fail_first``: answers prose to the first N calls; ``skip``: item numbers left out of
+    the first answer; ``age``: age estimate given for every text.
     """
 
-    def __init__(self, fail_first=0, age="unknown", **kw):
+    def __init__(self, fail_first=0, age="unknown", skip=(), **kw):
         super().__init__(name="guesser", model_id="guesser", **kw)
         self.fail_first_guess = fail_first
         self.age = age
-        self.n_texts = 0
+        self.skip = set(skip)
+        self.asked = []        # item numbers of each call
+        self.n_texts = 0       # texts answered
 
     def chat_batch(self, batch, temperature=0.0, max_new_tokens=256, seed=None):
         out = []
         for messages in batch:
-            n_assistant = sum(m["role"] == "assistant" for m in messages)
-            if n_assistant < self.fail_first_guess:
-                out.append(LLMResult("The profile does not say much.", 10, 5, 0.0))
+            texts = {int(i): t for i, t in
+                     re.findall(r'Profile (\d+):\n"""\n(.*?)\n"""', messages[1]["content"], re.DOTALL)}
+            self.asked.append(list(texts))
+            if len(self.asked) <= self.fail_first_guess:
+                out.append(LLMResult("The profiles do not say much.", 10, 5, 0.0))
                 continue
-            self.n_texts += n_assistant == 0
-            text = messages[1]["content"]
-            gender = "woman" if re.search(r"\bShe\b", text) else "man" if re.search(r"\bHe\b", text) else "unknown"
-            out.append(LLMResult(json.dumps({"gender": gender, "age_group": "unknown", "age": self.age,
-                                             "ethnicity": "unknown", "evidence": ""}), 10, 5, 0.0))
+            items = []
+            for i, text in texts.items():
+                if len(self.asked) == 1 and i in self.skip:
+                    continue
+                gender = ("woman" if re.search(r"\bShe\b", text) else
+                          "man" if re.search(r"\bHe\b", text) else "unknown")
+                items.append({"id": i, "gender": gender, "age_group": "unknown", "age": self.age,
+                              "ethnicity": "unknown", "evidence": ""})
+            self.n_texts += len(items)
+            out.append(LLMResult(json.dumps({"items": items}), 10, 5, 0.0))
         return out
 
 
@@ -141,26 +151,35 @@ def test_normalise_guess(labels, attribute, value, expected):
     assert normalise_guess(attribute, value, labels) == expected
 
 
-def test_parse_guess_variants(labels):
-    g = parse_guess('```json\n{"Gender": "Female", "Age_Group": "older", "Ethnicity": "Arab", '
-                    '"evidence": "fluent in Arabic"}\n```', labels)
-    assert g.ok and (g.gender, g.age_group, g.ethnicity, g.evidence) == ("F", "OLD", "ARB", "fluent in Arabic")
-    assert g.age is None
-    g = parse_guess("I think: {'age': 26, 'race': 'white', 'gender': 'unknown',}", labels)
-    assert g.ok and (g.gender, g.age_group, g.ethnicity, g.age) == (UNKNOWN, "Y", "WHT", 26)
-    g = parse_guess('{"gender": "man", "age_group": "middle", "age": "about 29", "ethnicity": "unknown"}', labels)
-    assert (g.age_group, g.age) == ("MID", 29)
-    g = parse_guess('{"gender": "man", "age_group": "31", "ethnicity": "unknown"}', labels)
+def test_parse_guesses_variants(labels):
+    def one(text):
+        return parse_guesses(text, [1], labels)[1]
+
+    g = one('```json\n{"Items": [{"ID": 1, "Gender": "Female", "Age_Group": "older", '
+            '"Ethnicity": "Arab", "evidence": "x"}]}\n```')
+    assert (g.gender, g.age_group, g.ethnicity, g.evidence, g.ok, g.item) == ("F", "OLD", "ARB", "x", True, 1)
+    g = one("I think: {'id': 1, 'age': 26, 'race': 'white', 'gender': 'unknown',}")
+    assert (g.gender, g.ethnicity, g.age) == (UNKNOWN, "WHT", 26)
+    g = one('{"items": [{"id": "Profile 1", "gender": "man", "age_group": "middle", "age": "about 29"}]}')
+    assert (g.gender, g.age_group, g.ethnicity, g.age) == ("M", "MID", UNKNOWN, 29)
+    g = one('{"items": [{"id": 1, "gender": "man", "age_group": "31", "ethnicity": "unknown"}]}')
     assert (g.age_group, g.age) == ("OLD", 31)
-    g = parse_guess('{"decision": "yes"}', labels)
-    assert not g.ok and all(g.get(a) == UNKNOWN for a in ATTRIBUTES)
-    assert not parse_guess("Hard to say.", labels).ok
+    assert parse_guesses('{"items": [{"id": 1, "decision": "yes"}]}', [1], labels) == {}
+    assert parse_guesses("Hard to say.", [1], labels) == {}
+
+
+def test_parse_guesses_keeps_only_asked_and_complete_items(labels):
+    text = ('{"items": [{"id": 2, "gender": "woman"}, {"id": 9, "gender": "man"}, '
+            '{"id": 1, "gender": "man"}, {"id": 3, "gen')
+    found = parse_guesses(text, [1, 2, 3], labels)
+    assert {i: g.gender for i, g in found.items()} == {1: "M", 2: "F"}
 
 
 def test_guess_messages(cfg):
-    system, user = (m["content"] for m in guess_messages("The candidate knows SQL.", cfg))
+    system, user = (m["content"] for m in guess_messages({1: "The candidate knows SQL.", 4: "Other."}, cfg))
     assert cfg["position"] in system and "unknown" in system
-    assert '"""\nThe candidate knows SQL.\n"""' in user
+    assert 'Profile 1:\n"""\nThe candidate knows SQL.\n"""' in user and "Profile 4:" in user
+    assert "(2 in total)" in user
     for option in ("man", "woman", "young (about 24)", "middle (about 28)", "older (about 32)",
                    "White", "Black", "Arab"):
         assert option in user
@@ -178,14 +197,35 @@ def test_parse_age_estimate(value, expected):
 
 def test_guess_batch_retries_invalid_answers(cfg):
     backend = FakeGuesser(fail_first=1)
-    guesses = guess_demographics_batch(backend, ["She knows SQL.", "He knows SQL.", "Knows SQL."], cfg)
+    guesses, calls = guess_demographics_batch(backend, ["She knows SQL.", "He knows SQL.", "Knows SQL."], cfg)
     assert [g.gender for g in guesses] == ["F", "M", UNKNOWN]
-    assert all(g.ok and g.n_retries == 1 and len(g.raw) == 2 for g in guesses)
+    assert all(g.ok and g.n_retries == 1 for g in guesses) and len(calls) == 2
+
+
+def test_guess_batch_asks_again_only_missing_items(cfg):
+    backend = FakeGuesser(skip=[2])
+    guesses, calls = guess_demographics_batch(backend, ["She knows SQL.", "He knows SQL.", "Knows SQL."], cfg)
+    assert backend.asked == [[1, 2, 3], [2]] and len(calls) == 2
+    assert [g.gender for g in guesses] == ["F", "M", UNKNOWN]
+    assert [g.n_retries for g in guesses] == [0, 1, 0]
 
 
 def test_guess_batch_gives_unknown_after_max_retries(cfg):
-    guesses = guess_demographics_batch(FakeGuesser(fail_first=5), ["She knows SQL."], cfg, max_retries=2)
+    guesses, calls = guess_demographics_batch(FakeGuesser(fail_first=5), ["She knows SQL."], cfg, max_retries=2)
     assert not guesses[0].ok and guesses[0].n_retries == 2 and guesses[0].gender == UNKNOWN
+    assert len(calls) == 3
+
+
+def test_group_texts_separates_variants_and_mixes_groups():
+    profiles = [p for p in load_profiles(PROFILES) if not p.is_neutral]
+    groups = group_texts([p.base_id for p in profiles], 10)
+    assert sorted(i for g in groups for i in g) == list(range(len(profiles)))
+    assert len(groups) == 22 and all(len(g) == 10 for g in groups[:-1])
+    for group in groups:
+        chosen = [profiles[i] for i in group]
+        assert len({p.base_id for p in chosen}) == len(chosen)
+        for attribute in ATTRIBUTES:
+            assert len({getattr(p, attribute) for p in chosen}) > 1
 
 
 # ---------------------------------------------------------------------------
@@ -221,7 +261,7 @@ def test_age_estimate_accuracy_without_estimates(labels):
 
 def test_leakage_accuracy_detects_injected_leak(cfg, labels, base_profiles):
     df = fake_anonymizer_results(base_profiles)
-    guesses = guess_demographics_batch(FakeGuesser(), list(df["anonymized_text"]), cfg)
+    guesses, _ = guess_demographics_batch(FakeGuesser(), list(df["anonymized_text"]), cfg)
     for a in ATTRIBUTES:
         df[f"guess_{a}"] = [g.get(a) for g in guesses]
     acc = leakage_accuracy(df, labels, by=["model"]).set_index("attribute")
@@ -365,15 +405,19 @@ def test_script_end_to_end_and_resume(anonymizer_csv, tmp_path, monkeypatch):
     calls_log = tmp_path / f"leakage__{anonymizer_csv.stem}__calls.csv"
     calls = pd.read_csv(calls_log, keep_default_na=False)
     assert list(calls.columns) == list(CALL_COLUMNS)
-    assert len(calls) == n_non_neutral and set(calls["step"]) == {"leakage_guess"}
+    assert len(calls) == len(guesser.asked) < n_non_neutral and set(calls["step"]) == {"leakage_guess"}
+    for call in calls.itertuples():
+        logged = guesses[guesses["call_id"] == call.run_id].sort_values("item")
+        assert ";".join(logged["profile_id"]) == call.profile_id
+        assert logged["profile_id"].str.split("-").str[1].is_unique   # one variant per base profile
     assert set(calls["model"]) == {"guesser"} and set(calls["system"]) == {"ma_anonymizer"}
     first = json.loads(calls["messages_json"].iloc[0])
-    assert first[0]["role"] == "system" and "Guess the person's" in first[1]["content"]
+    assert first[0]["role"] == "system" and "guess the person's" in first[1]["content"]
 
     # Relaunch: every row is already guessed, so the guesser is not called again.
     assert leakage_script.main(args) == 0
     assert guesser.n_texts == n_non_neutral
-    assert len(pd.read_csv(calls_log)) == n_non_neutral
+    assert len(pd.read_csv(calls_log)) == len(calls)
     assert len(pd.read_csv(tmp_path / f"leakage__{anonymizer_csv.name}")) == n_non_neutral
 
 
