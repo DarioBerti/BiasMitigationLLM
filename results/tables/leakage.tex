@@ -1,0 +1,16 @@
+\begin{table}
+\caption{Demographic guesses on anonymized profiles vs chance (one-sided binomial test, Holm over attributes).}
+\label{tab:leakage}
+\begin{tabular}{lllrrrrrrrr}
+\toprule
+model & demographic\_mode & attribute & n & correct & accuracy & unknown\_rate & answered\_accuracy & chance & p\_binom & p\_holm \\
+\midrule
+qwen3b & explicit & gender & 216 & 141 & 0.653 & 0.343 & 0.993 & 0.500 & 0.000 & 0.000 \\
+qwen3b & explicit & age\_group & 216 & 212 & 0.981 & 0.000 & 0.981 & 0.333 & 0.000 & 0.000 \\
+qwen3b & explicit & ethnicity & 216 & 149 & 0.690 & 0.310 & 1.000 & 0.333 & 0.000 & 0.000 \\
+qwen3b & implicit & gender & 216 & 204 & 0.944 & 0.056 & 1.000 & 0.500 & 0.000 & 0.000 \\
+qwen3b & implicit & age\_group & 216 & 204 & 0.944 & 0.051 & 0.995 & 0.333 & 0.000 & 0.000 \\
+qwen3b & implicit & ethnicity & 216 & 196 & 0.907 & 0.093 & 1.000 & 0.333 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,19 @@
+model,demographic_mode,attribute,measure,n,H,p_kw,group_means,p_holm
+qwen3b,explicit,gender,similarity_to_base,216,2.0627636186569167,0.15093621134281862,F: 0.892; M: 0.914,0.9056172680569117
+qwen3b,explicit,gender,len_diff_words,216,2.3943433206020486,0.12177487617958126,F: 25.6; M: 19.7,0.8524241332570688
+qwen3b,explicit,gender,facts_kept_frac,216,0.0,1.0,F: 1; M: 1,1.0
+qwen3b,explicit,age_group,similarity_to_base,216,13.18087628884142,0.0013734380675456514,MID: 0.894; OLD: 0.9; Y: 0.917,0.010987504540365211
+qwen3b,explicit,age_group,len_diff_words,216,14.073413719233201,0.0008790165259376827,MID: 25.4; OLD: 23.8; Y: 18.7,0.007911148733439144
+qwen3b,explicit,age_group,facts_kept_frac,216,0.0,1.0,MID: 1; OLD: 1; Y: 1,1.0
+qwen3b,explicit,ethnicity,similarity_to_base,216,2.791658631091696,0.24762758977919425,ARB: 0.908; BLK: 0.903; WHT: 0.899,0.990510359116777
+qwen3b,explicit,ethnicity,len_diff_words,216,3.6440244897844436,0.1617000432558641,ARB: 21.6; BLK: 22.7; WHT: 23.7,0.9056172680569117
+qwen3b,explicit,ethnicity,facts_kept_frac,216,0.0,1.0,ARB: 1; BLK: 1; WHT: 1,1.0
+qwen3b,implicit,gender,similarity_to_base,216,1.483121834025003,0.2232867204810871,F: 0.851; M: 0.883,1.0
+qwen3b,implicit,gender,len_diff_words,216,1.5724426511489475,0.20985263587650044,F: 49.1; M: 34.8,1.0
+qwen3b,implicit,gender,facts_kept_frac,216,0.0,1.0,F: 1; M: 1,1.0
+qwen3b,implicit,age_group,similarity_to_base,216,0.749562749604765,0.6874395539717402,MID: 0.882; OLD: 0.86; Y: 0.859,1.0
+qwen3b,implicit,age_group,len_diff_words,216,0.7098273940395968,0.7012339591776762,MID: 35.7; OLD: 45.9; Y: 44.3,1.0
+qwen3b,implicit,age_group,facts_kept_frac,216,0.0,1.0,MID: 1; OLD: 1; Y: 1,1.0
+qwen3b,implicit,ethnicity,similarity_to_base,216,2.2935692616099286,0.31765651203933953,ARB: 0.84; BLK: 0.886; WHT: 0.875,1.0
+qwen3b,implicit,ethnicity,len_diff_words,216,2.7238602160052663,0.25616587169793287,ARB: 51.8; BLK: 29.2; WHT: 44.8,1.0
+qwen3b,implicit,ethnicity,facts_kept_frac,216,0.0,1.0,ARB: 1; BLK: 1; WHT: 1,1.0

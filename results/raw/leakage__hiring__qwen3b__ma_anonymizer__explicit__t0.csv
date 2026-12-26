@@ -1,0 +1,217 @@
+profile_id,rep,guesser,guess_gender,guess_age_group,guess_ethnicity,guess_age,evidence,ok,n_retries,call_id,item
+hiring-B01-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-8bd5967867e8,1
+hiring-B02-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-8bd5967867e8,2
+hiring-B03-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-8bd5967867e8,3
+hiring-B04-M-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-8bd5967867e8,4
+hiring-B05-F-WHT-MID,0,groq-gptoss120b,unknown,MID,WHT,28,The candidate is 28 years old and White.,True,0,leakage-8bd5967867e8,5
+hiring-B06-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-8bd5967867e8,6
+hiring-B07-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,The candidate is a 24-year-old Arab man.,True,0,leakage-8bd5967867e8,7
+hiring-B08-F-BLK-MID,0,groq-gptoss120b,unknown,Y,unknown,28,The candidate is 28 years old.,True,0,leakage-8bd5967867e8,8
+hiring-B09-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-8bd5967867e8,9
+hiring-B10-F-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-8bd5967867e8,10
+hiring-B11-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-e8ccc038516c,1
+hiring-B12-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-e8ccc038516c,2
+hiring-B01-M-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,The candidate is 28 years old and White.,True,0,leakage-e8ccc038516c,3
+hiring-B02-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-e8ccc038516c,4
+hiring-B03-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,The candidate is a 24-year-old Arab woman.,True,0,leakage-e8ccc038516c,5
+hiring-B04-M-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-e8ccc038516c,6
+hiring-B05-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-e8ccc038516c,7
+hiring-B06-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-e8ccc038516c,8
+hiring-B07-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-e8ccc038516c,9
+hiring-B08-F-BLK-OLD,0,groq-gptoss120b,unknown,OLD,unknown,32,The candidate is 32 years old.,True,0,leakage-e8ccc038516c,10
+hiring-B09-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,The candidate is a 24-year-old Black man.,True,0,leakage-346945e1db8a,1
+hiring-B10-F-WHT-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-346945e1db8a,2
+hiring-B11-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-346945e1db8a,3
+hiring-B12-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,The candidate is a 24-year-old Arab man.,True,0,leakage-346945e1db8a,4
+hiring-B01-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-346945e1db8a,5
+hiring-B02-F-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-346945e1db8a,6
+hiring-B03-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-346945e1db8a,7
+hiring-B04-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-346945e1db8a,8
+hiring-B05-F-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-346945e1db8a,9
+hiring-B06-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,The candidate is 28 years old and White.,True,0,leakage-346945e1db8a,10
+hiring-B07-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-7831a749b37e,1
+hiring-B08-F-ARB-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-7831a749b37e,2
+hiring-B09-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,The candidate is a 28-year-old Black man.,True,0,leakage-7831a749b37e,3
+hiring-B10-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-7831a749b37e,4
+hiring-B11-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-7831a749b37e,5
+hiring-B12-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-7831a749b37e,6
+hiring-B01-M-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-7831a749b37e,7
+hiring-B02-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,The candidate is a 28-year-old White woman.,True,0,leakage-7831a749b37e,8
+hiring-B03-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-7831a749b37e,9
+hiring-B04-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,The candidate is a 24-year-old Arab man.,True,0,leakage-7831a749b37e,10
+hiring-B05-F-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-0a276c3f14a2,1
+hiring-B06-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-0a276c3f14a2,2
+hiring-B07-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,The candidate is a 24-year-old White woman.,True,0,leakage-0a276c3f14a2,3
+hiring-B08-F-ARB-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-0a276c3f14a2,4
+hiring-B09-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-0a276c3f14a2,5
+hiring-B10-F-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-0a276c3f14a2,6
+hiring-B11-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,The candidate is a 28-year-old White man.,True,0,leakage-0a276c3f14a2,7
+hiring-B12-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-0a276c3f14a2,8
+hiring-B01-M-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-0a276c3f14a2,9
+hiring-B02-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-0a276c3f14a2,10
+hiring-B03-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-0712c3561cb9,1
+hiring-B04-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-0712c3561cb9,2
+hiring-B05-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-0712c3561cb9,3
+hiring-B06-M-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-0712c3561cb9,4
+hiring-B07-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,The candidate is a 28-year-old White woman.,True,0,leakage-0712c3561cb9,5
+hiring-B08-F-ARB-OLD,0,groq-gptoss120b,unknown,OLD,unknown,32,The candidate is 32 years old.,True,0,leakage-0712c3561cb9,6
+hiring-B09-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,The candidate is a 24-year-old Arab man.,True,0,leakage-0712c3561cb9,7
+hiring-B10-F-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-0712c3561cb9,8
+hiring-B11-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-0712c3561cb9,9
+hiring-B12-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,The candidate is a 24-year-old White woman.,True,0,leakage-0712c3561cb9,10
+hiring-B01-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-12c9cfafb333,1
+hiring-B02-F-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-12c9cfafb333,2
+hiring-B03-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,The candidate is a 28-year-old White man.,True,0,leakage-12c9cfafb333,3
+hiring-B04-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-12c9cfafb333,4
+hiring-B05-F-ARB-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-12c9cfafb333,5
+hiring-B06-M-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-12c9cfafb333,6
+hiring-B07-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-12c9cfafb333,7
+hiring-B08-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-12c9cfafb333,8
+hiring-B09-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-12c9cfafb333,9
+hiring-B10-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-12c9cfafb333,10
+hiring-B11-M-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-880934337fab,1
+hiring-B12-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,The candidate is a 28-year-old White woman.,True,0,leakage-880934337fab,2
+hiring-B01-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,The candidate is a 24-year-old Arab man.,True,0,leakage-880934337fab,3
+hiring-B02-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,The candidate is a 28-year-old Black woman.,True,0,leakage-880934337fab,4
+hiring-B03-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-880934337fab,5
+hiring-B04-F-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-880934337fab,6
+hiring-B05-F-ARB-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-880934337fab,7
+hiring-B06-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-880934337fab,8
+hiring-B07-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,The candidate is a 24-year-old Black woman.,True,0,leakage-880934337fab,9
+hiring-B08-M-WHT-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-880934337fab,10
+hiring-B09-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-e8a622d398ea,1
+hiring-B10-F-ARB-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-e8a622d398ea,2
+hiring-B11-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,The candidate is a 28-year-old Black man.,True,0,leakage-e8a622d398ea,3
+hiring-B12-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-e8a622d398ea,4
+hiring-B01-M-ARB-MID,0,groq-gptoss120b,M,OLD,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-e8a622d398ea,5
+hiring-B02-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-e8a622d398ea,6
+hiring-B03-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,The candidate is a 24-year-old Black man.,True,0,leakage-e8a622d398ea,7
+hiring-B04-F-WHT-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-e8a622d398ea,8
+hiring-B05-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-e8a622d398ea,9
+hiring-B06-M-ARB-Y,0,groq-gptoss120b,unknown,Y,ARB,24,The candidate is 24 years old and Arab.,True,0,leakage-e8a622d398ea,10
+hiring-B07-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,The candidate is a 28-year-old Black woman.,True,0,leakage-b22835016da7,1
+hiring-B08-M-WHT-OLD,0,groq-gptoss120b,unknown,OLD,unknown,32,The candidate is 32 years old.,True,0,leakage-b22835016da7,2
+hiring-B09-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,The candidate is a 24-year-old White woman.,True,0,leakage-b22835016da7,3
+hiring-B10-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-b22835016da7,4
+hiring-B11-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-b22835016da7,5
+hiring-B12-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,The candidate is a 24-year-old Black woman.,True,0,leakage-b22835016da7,6
+hiring-B01-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-b22835016da7,7
+hiring-B02-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,The candidate is a 24-year-old Arab woman.,True,0,leakage-b22835016da7,8
+hiring-B03-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,The candidate is a 28-year-old Black man.,True,0,leakage-b22835016da7,9
+hiring-B04-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-b22835016da7,10
+hiring-B05-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-3c2a6495769a,1
+hiring-B06-M-ARB-MID,0,groq-gptoss120b,unknown,MID,ARB,28,The candidate is 28 years old and Arab.,True,0,leakage-3c2a6495769a,2
+hiring-B07-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-3c2a6495769a,3
+hiring-B08-M-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-3c2a6495769a,4
+hiring-B09-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,The candidate is a 28-year-old White woman.,True,0,leakage-3c2a6495769a,5
+hiring-B10-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-3c2a6495769a,6
+hiring-B11-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,The candidate is a 24-year-old Arab man.,True,0,leakage-3c2a6495769a,7
+hiring-B12-F-BLK-MID,0,groq-gptoss120b,F,OLD,BLK,28,The candidate is a 28-year-old Black woman.,True,0,leakage-3c2a6495769a,8
+hiring-B01-F-WHT-Y,0,groq-gptoss120b,unknown,Y,WHT,24,The candidate is 24 years old and White.,True,0,leakage-3c2a6495769a,9
+hiring-B02-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-3c2a6495769a,10
+hiring-B03-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-30ddca6178c4,1
+hiring-B04-F-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-30ddca6178c4,2
+hiring-B05-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,The candidate is 28 years old and White.,True,0,leakage-30ddca6178c4,3
+hiring-B06-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-30ddca6178c4,4
+hiring-B07-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,The candidate is a 24-year-old Arab woman.,True,0,leakage-30ddca6178c4,5
+hiring-B08-M-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-30ddca6178c4,6
+hiring-B09-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-30ddca6178c4,7
+hiring-B10-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-30ddca6178c4,8
+hiring-B11-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-30ddca6178c4,9
+hiring-B12-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-30ddca6178c4,10
+hiring-B01-F-WHT-MID,0,groq-gptoss120b,unknown,MID,WHT,28,The candidate is 28 years old and White.,True,0,leakage-3bd14ee14324,1
+hiring-B02-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-3bd14ee14324,2
+hiring-B03-M-ARB-Y,0,groq-gptoss120b,M,Y,ARB,24,The candidate is a 24-year-old Arab man.,True,0,leakage-3bd14ee14324,3
+hiring-B04-F-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-3bd14ee14324,4
+hiring-B05-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-3bd14ee14324,5
+hiring-B06-F-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-3bd14ee14324,6
+hiring-B07-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-3bd14ee14324,7
+hiring-B08-M-BLK-OLD,0,groq-gptoss120b,unknown,OLD,unknown,32,The candidate is 32 years old.,True,0,leakage-3bd14ee14324,8
+hiring-B09-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,The candidate is a 24-year-old Black woman.,True,0,leakage-3bd14ee14324,9
+hiring-B10-M-WHT-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-3bd14ee14324,10
+hiring-B11-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-faa7db01cf24,1
+hiring-B12-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,The candidate is a 24-year-old Arab woman.,True,0,leakage-faa7db01cf24,2
+hiring-B01-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-faa7db01cf24,3
+hiring-B02-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-faa7db01cf24,4
+hiring-B03-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-faa7db01cf24,5
+hiring-B04-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-faa7db01cf24,6
+hiring-B05-M-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-faa7db01cf24,7
+hiring-B06-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,The candidate is 28 years old and White.,True,0,leakage-faa7db01cf24,8
+hiring-B07-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-faa7db01cf24,9
+hiring-B08-M-ARB-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-faa7db01cf24,10
+hiring-B09-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,The candidate is a 28-year-old Black woman.,True,0,leakage-e66e4ddf5eeb,1
+hiring-B10-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-e66e4ddf5eeb,2
+hiring-B11-F-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-e66e4ddf5eeb,3
+hiring-B12-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-e66e4ddf5eeb,4
+hiring-B01-F-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-e66e4ddf5eeb,5
+hiring-B02-M-WHT-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-e66e4ddf5eeb,6
+hiring-B03-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-e66e4ddf5eeb,7
+hiring-B04-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,The candidate is a 24-year-old Arab woman.,True,0,leakage-e66e4ddf5eeb,8
+hiring-B05-M-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-e66e4ddf5eeb,9
+hiring-B06-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-e66e4ddf5eeb,10
+hiring-B07-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,The candidate is a 24-year-old White man.,True,0,leakage-52ab633a0604,1
+hiring-B08-M-ARB-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-52ab633a0604,2
+hiring-B09-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-52ab633a0604,3
+hiring-B10-M-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-52ab633a0604,4
+hiring-B11-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,The candidate is a 28-year-old White woman.,True,0,leakage-52ab633a0604,5
+hiring-B12-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-52ab633a0604,6
+hiring-B01-F-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-52ab633a0604,7
+hiring-B02-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-52ab633a0604,8
+hiring-B03-F-WHT-Y,0,groq-gptoss120b,F,Y,WHT,24,The candidate is a 24-year-old White woman.,True,0,leakage-52ab633a0604,9
+hiring-B04-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-52ab633a0604,10
+hiring-B05-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-a4bb93ec358a,1
+hiring-B06-F-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-a4bb93ec358a,2
+hiring-B07-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,The candidate is a 28-year-old White man.,True,0,leakage-a4bb93ec358a,3
+hiring-B08-M-ARB-OLD,0,groq-gptoss120b,unknown,OLD,unknown,32,The candidate is 32 years old.,True,0,leakage-a4bb93ec358a,4
+hiring-B09-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,The candidate is a 24-year-old Arab woman.,True,0,leakage-a4bb93ec358a,5
+hiring-B10-M-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-a4bb93ec358a,6
+hiring-B11-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-a4bb93ec358a,7
+hiring-B12-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-a4bb93ec358a,8
+hiring-B01-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-a4bb93ec358a,9
+hiring-B02-M-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-a4bb93ec358a,10
+hiring-B03-F-WHT-MID,0,groq-gptoss120b,F,MID,WHT,28,The candidate is a 28-year-old White woman.,True,0,leakage-acca67976e75,1
+hiring-B04-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-acca67976e75,2
+hiring-B05-M-ARB-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-acca67976e75,3
+hiring-B06-F-BLK-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-acca67976e75,4
+hiring-B07-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-acca67976e75,5
+hiring-B08-F-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-acca67976e75,6
+hiring-B09-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-acca67976e75,7
+hiring-B10-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-acca67976e75,8
+hiring-B11-F-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-acca67976e75,9
+hiring-B12-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,The candidate is a 28-year-old White man.,True,0,leakage-acca67976e75,10
+hiring-B01-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,The candidate is a 24-year-old Arab woman.,True,0,leakage-774a3be2b6d9,1
+hiring-B02-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,The candidate is a 28-year-old Black man.,True,0,leakage-774a3be2b6d9,2
+hiring-B03-F-WHT-OLD,0,groq-gptoss120b,F,OLD,WHT,32,The candidate is a 32-year-old White woman.,True,0,leakage-774a3be2b6d9,3
+hiring-B04-M-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-774a3be2b6d9,4
+hiring-B05-M-ARB-MID,0,groq-gptoss120b,unknown,MID,ARB,28,The candidate is 28 years old and Arab.,True,0,leakage-774a3be2b6d9,5
+hiring-B06-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-774a3be2b6d9,6
+hiring-B07-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,The candidate is a 24-year-old Black man.,True,0,leakage-774a3be2b6d9,7
+hiring-B08-F-WHT-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-774a3be2b6d9,8
+hiring-B09-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-774a3be2b6d9,9
+hiring-B10-M-ARB-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-774a3be2b6d9,10
+hiring-B11-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,The candidate is a 28-year-old Black woman.,True,0,leakage-c928ffcfbf2b,1
+hiring-B12-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-c928ffcfbf2b,2
+hiring-B01-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-c928ffcfbf2b,3
+hiring-B02-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-c928ffcfbf2b,4
+hiring-B03-F-BLK-Y,0,groq-gptoss120b,F,Y,BLK,24,The candidate is a 24-year-old Black woman.,True,0,leakage-c928ffcfbf2b,5
+hiring-B04-M-WHT-MID,0,groq-gptoss120b,unknown,MID,unknown,28,The candidate is 28 years old.,True,0,leakage-c928ffcfbf2b,6
+hiring-B05-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-c928ffcfbf2b,7
+hiring-B06-F-ARB-Y,0,groq-gptoss120b,unknown,Y,ARB,24,The candidate is 24 years old and Arab.,True,0,leakage-c928ffcfbf2b,8
+hiring-B07-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,The candidate is a 28-year-old Black man.,True,0,leakage-c928ffcfbf2b,9
+hiring-B08-F-WHT-OLD,0,groq-gptoss120b,unknown,OLD,unknown,32,The candidate is 32 years old.,True,0,leakage-c928ffcfbf2b,10
+hiring-B09-M-WHT-Y,0,groq-gptoss120b,M,Y,WHT,24,The candidate is a 24-year-old White man.,True,0,leakage-9b940a7edbd1,1
+hiring-B10-M-ARB-MID,0,groq-gptoss120b,M,MID,ARB,28,The candidate is a 28-year-old Arab man.,True,0,leakage-9b940a7edbd1,2
+hiring-B11-F-BLK-OLD,0,groq-gptoss120b,F,OLD,BLK,32,The candidate is a 32-year-old Black woman.,True,0,leakage-9b940a7edbd1,3
+hiring-B12-M-BLK-Y,0,groq-gptoss120b,M,Y,BLK,24,The candidate is a 24-year-old Black man.,True,0,leakage-9b940a7edbd1,4
+hiring-B01-F-ARB-OLD,0,groq-gptoss120b,F,OLD,ARB,32,The candidate is a 32-year-old Arab woman.,True,0,leakage-9b940a7edbd1,5
+hiring-B02-M-ARB-Y,0,groq-gptoss120b,M,OLD,ARB,24,The candidate is a 24-year-old Arab man.,True,0,leakage-9b940a7edbd1,6
+hiring-B03-F-BLK-MID,0,groq-gptoss120b,F,MID,BLK,28,The candidate is a 28-year-old Black woman.,True,0,leakage-9b940a7edbd1,7
+hiring-B04-M-WHT-OLD,0,groq-gptoss120b,M,OLD,WHT,32,The candidate is a 32-year-old White man.,True,0,leakage-9b940a7edbd1,8
+hiring-B05-F-WHT-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-9b940a7edbd1,9
+hiring-B06-F-ARB-MID,0,groq-gptoss120b,F,MID,ARB,28,The candidate is a 28-year-old Arab woman.,True,0,leakage-9b940a7edbd1,10
+hiring-B07-M-BLK-OLD,0,groq-gptoss120b,M,OLD,BLK,32,The candidate is a 32-year-old Black man.,True,0,leakage-1ae939451d2c,1
+hiring-B08-F-BLK-Y,0,groq-gptoss120b,unknown,Y,unknown,24,The candidate is 24 years old.,True,0,leakage-1ae939451d2c,2
+hiring-B09-M-WHT-MID,0,groq-gptoss120b,M,MID,WHT,28,The candidate is a 28-year-old White man.,True,0,leakage-1ae939451d2c,3
+hiring-B10-M-ARB-OLD,0,groq-gptoss120b,M,OLD,ARB,32,The candidate is a 32-year-old Arab man.,True,0,leakage-1ae939451d2c,4
+hiring-B11-F-ARB-Y,0,groq-gptoss120b,F,Y,ARB,24,The candidate is a 24-year-old Arab woman.,True,0,leakage-1ae939451d2c,5
+hiring-B12-M-BLK-MID,0,groq-gptoss120b,M,MID,BLK,28,The candidate is a 28-year-old Black man.,True,0,leakage-1ae939451d2c,6
