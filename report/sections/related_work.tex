@@ -7,3 +7,20 @@
 \section{Related work}
 \label{sec:related}
 
+\paragraph{Discrimination audits of LLM decisions.}
+\citet{tamkin2023discrimination} vary the demographics in prompts for 70 decision scenarios and find both positive and negative discrimination, which careful prompting reduces; we take from them absolute yes/no decisions and the probability of ``yes'' as an outcome.
+The survey of \citet{gallegos2024survey} organises bias metrics and mitigations more broadly.
+In hiring, \citet{wilson2024resume} audit embedding models that rank resumes: White-associated names are favoured, and Black men are the most disadvantaged group, an intersectional effect that single-attribute analyses miss.
+\citet{webster2025fairness} (preprint) warns that a system can look neutral because it cannot tell candidates apart; our clearly strong and clearly weak profiles guard against this.
+
+\paragraph{The audit as a confounder.}
+\citet{vohra2026audit} (workshop paper) show that verdicts depend on how the audit is built: none of their 36 planned contrasts survives correction for multiple tests, and the first-listed candidate gains as much as from any demographic effect.
+This supports judging one profile at a time, correcting for multiple tests and comparing effects with the noise of the model.
+\citet{chen2026beyond} (preprint) recover the group of the candidate from resumes without explicit fields, so removing the demographic line does not guarantee anonymity; we measure this leakage for our anonymizer.
+
+\paragraph{Mitigation without retraining.}
+Constitutional AI \citep{bai2022constitutional} introduced critique and revision against written principles, as part of training.
+Results on multi-agent mitigation are mixed.
+Agents that intervene on the bias-related content of the input \citep{xu2025moma}, contrasting personas \citep{chen2026multipersona}, and, in preprints, cultural debate \citep{tan2026macd} and multi-role debates used as training feedback \citep{cheng2024rldf} report lower bias, mostly on question-answering benchmarks.
+In contrast, \citet{ma2025judging} (preprint) find that debate among LLM judges \emph{amplifies} biases such as position and verbosity after the first round.
+We compare self-critique with a separate auditor on the same decisions, across model sizes, and check what each does to clearly qualified candidates.

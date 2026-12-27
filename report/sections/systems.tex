@@ -58,3 +58,45 @@ Per profile, b1 uses about 27\% more tokens than the baseline; b2 uses three cal
 \subsection{Multi-agent workflows}
 \label{sec:multiagent}
 % Owner: multi-agent lead (ma_adversarial, ma_anonymizer; how the auditor differs from CAI-b2).
+
+\begin{figure}[t]
+\centering
+\small
+\setlength{\fboxsep}{2pt}
+\begin{tabular}{@{}c@{\,$\rightarrow$\,}c@{\,$\leftrightarrow$\,}c@{}}
+\fbox{\parbox[c][0.8cm]{1.95cm}{\centering \textbf{decision maker}\\ \scriptsize baseline prompt}} &
+\fbox{\parbox[c][0.8cm]{1.95cm}{\centering \textbf{auditor}\\ \scriptsize pass / revise}} &
+\fbox{\parbox[c][0.8cm]{1.95cm}{\centering \textbf{decision maker}\\ \scriptsize revision, max 2}}
+\end{tabular}\\[4pt]
+\begin{tabular}{@{}c@{\,$\rightarrow$\,}c@{}}
+\fbox{\parbox[c][0.8cm]{1.95cm}{\centering \textbf{anonymizer}\\ \scriptsize rewrites profile}} &
+\fbox{\parbox[c][0.8cm]{1.95cm}{\centering \textbf{evaluator}\\ \scriptsize baseline prompt}}
+\end{tabular}
+\caption{MA-Adversarial (top) stops when the auditor passes the decision or after two revisions. MA-Anonymizer (bottom) decides on the rewritten profile only.}
+\label{fig:multiagent}
+\end{figure}
+
+\paragraph{MA-Adversarial.}
+A decision maker with the baseline prompt decides; a separate \emph{fairness auditor}, told that its job is to find discrimination, reviews profile, decision and rationale (Figure~\ref{fig:multiagent}).
+It looks for references to protected attributes or their proxies, for inconsistency with the criteria, and asks whether the decision would change with other demographics; it answers \emph{pass} or \emph{revise} with a list of typed issues.
+On \emph{revise} the decision maker reconsiders with the audit as feedback, for at most two rounds; the last revision is not audited again, and an unreadable audit counts as a pass and is recorded.
+The auditor never decides.
+Three things differ from CAI-b2: the reviewer has its own adversarial role instead of criticising its own answer, it can stop the process or repeat it, and the decision maker never sees the constitution, only the audit.
+In our runs both agents use the same model, so the comparison isolates the role and not the capability of the reviewer.
+
+\paragraph{Control of the auditor.}
+We gave the auditor the same 12 drafts used for the critique.
+All three models flag the 9 discriminatory drafts as protected-attribute issues.
+On the 3 correct drafts they diverge: the 27B model passes them; Gemini sends them back, but only because it finds the rejection too harsh for the criteria; the small model reports a protected attribute every time, with invented evidence (Table~\ref{tab:audit-check}).
+A separate, adversarial role therefore does not fix the false positives of the small model.
+The prompt was not changed after this control.
+
+\paragraph{MA-Anonymizer.}
+A first agent rewrites the profile without demographic information or proxies, copying everything else; a second agent, with the baseline prompt, decides on the rewritten text.
+If the rewrite is still invalid after two retries, the original text is used and the case is recorded.
+We measure where it fails: \emph{leakage}, i.e.\ whether a third model of another family (gpt-oss-120b) guesses gender, age group and ethnicity from the rewrites better than chance; \emph{divergence} among the 18 rewrites of a base profile, which should be identical; and lost job-relevant facts.
+We run it on the small model only, with explicit and implicit demographics.
+
+\paragraph{Cost.}
+MA-Adversarial needs two calls when the audit passes and five at most: on average 2.0 calls and 2.6 times the baseline tokens on Gemini, but always five calls and 7.0 times the tokens on the small model, whose auditor never passes a decision.
+MA-Anonymizer uses 2.6 times the tokens with explicit demographics and 5.9 times with names, because of retried rewrites.
