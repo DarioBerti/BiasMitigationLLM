@@ -5,7 +5,11 @@ writes:
 
 * ``results/raw/leakage__<input name>.csv``: the guesser's answers, one row per
   non-neutral (profile_id, rep). Resumable: relaunching only guesses the missing rows.
-  Every guesser call (full prompt, raw answer) goes to ``leakage__<input name>__calls.csv``;
+  One call guesses several texts (``--batch-size``), always of different base profiles.
+  Every call (full prompt, raw answer) goes to ``leakage__<input name>__calls.csv``, where
+  ``profile_id`` lists the profiles of the prompt, in order, separated by ``;``. The columns
+  ``call_id`` and ``item`` of the guesses give the call (its ``run_id``) and the number of
+  the text in that prompt;
 * ``results/tables/leakage.{csv,tex}``: guess accuracy per attribute vs chance
   (binomial test, Holm);
 * ``results/tables/leakage_age.{csv,tex}``: share of age estimates within +-2 years of
@@ -27,6 +31,7 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -41,9 +46,11 @@ import pandas as pd  # noqa: E402
 from src.analysis.leakage import (  # noqa: E402
     AGE_TOLERANCE,
     ATTRIBUTES,
+    DEFAULT_BATCH_SIZE,
     UNKNOWN,
     AttributeLabels,
     age_estimate_accuracy,
+    group_texts,
     guess_demographics_batch,
     information_loss,
     leakage_accuracy,
@@ -51,20 +58,21 @@ from src.analysis.leakage import (  # noqa: E402
     load_base_profiles,
     rewrite_divergence,
 )
-from src.config import REPO_ROOT, load_domain_config, load_model_config  # noqa: E402
+from src.analysis.rationale_coding import _prune_coding_calls  # noqa: E402
+from src.config import REPO_ROOT, load_domain_config  # noqa: E402
 from src.llm.backends import get_backend  # noqa: E402
 from src.raw_log import (  # noqa: E402
     backend_kind,
     calls_path_for,
     is_results_file,
-    prune_calls,
     write_call_records,
 )
 from src.systems.base import call_records  # noqa: E402
 
 GUESS_PREFIX = "leakage__"
 GUESS_COLUMNS = ("profile_id", "rep", "guesser", "guess_gender", "guess_age_group",
-                 "guess_ethnicity", "guess_age", "evidence", "ok", "n_retries")
+                 "guess_ethnicity", "guess_age", "evidence", "ok", "n_retries",
+                 "call_id", "item")
 KEYS = ["model", "demographic_mode"]
 ATTRIBUTE_TITLES = {"gender": "Gender", "age_group": "Age group", "ethnicity": "Ethnicity"}
 
@@ -75,7 +83,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--domain", default="hiring")
     ap.add_argument("--guesser", default="groq-gptoss120b", help="model key of the guesser (configs/models.yaml)")
     ap.add_argument("--no-guess", action="store_true", help="skip the guesser (divergence and loss only)")
-    ap.add_argument("--batch-size", type=int, default=None, help="texts per batch (default: model batch_size)")
+    ap.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE,
+                    help=f"texts per call, of different base profiles (default: {DEFAULT_BATCH_SIZE})")
     ap.add_argument("--base-profiles", type=Path, default=None,
                     help="default: data/base_profiles/<domain>_base.json")
     ap.add_argument("--guess-dir", type=Path, default=None, help="folder of the guess files (default: next to inputs)")
@@ -83,6 +92,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--figures-dir", type=Path, default=REPO_ROOT / "results" / "figures")
     ap.add_argument("--name", default="leakage", help="stem of the output tables and figure")
     return ap.parse_args(argv)
+
+
+def load_env() -> None:
+    """Load API keys from the repository's .env file, if present (variables already set win)."""
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    load_dotenv(REPO_ROOT / ".env")
 
 
 # ---------------------------------------------------------------------------
@@ -110,34 +128,38 @@ def run_guesses(df: pd.DataFrame, input_path: Path, out_path: Path, backend, cfg
     done_keys = set(zip(done["profile_id"].astype(str), done["rep"].astype(int)))
     todo = rows[[(p, int(r)) not in done_keys for p, r in zip(rows["profile_id"], rows["rep"])]]
     calls_path = calls_path_for(out_path)
-    prune_calls(calls_path, done_keys)   # calls of guesses that were never written
+    _prune_coding_calls(calls_path, set(done["call_id"]))   # calls whose guesses were never written
     out_path.parent.mkdir(parents=True, exist_ok=True)
     new_file = not out_path.is_file()
+    n_done = 0
     with out_path.open("a", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=GUESS_COLUMNS)
         if new_file:
             writer.writeheader()
-        for start in range(0, len(todo), batch_size):
-            chunk = todo.iloc[start:start + batch_size]
-            guesses = guess_demographics_batch(backend, list(chunk["anonymized_text"]), cfg)
-            for row, guess in zip(chunk.itertuples(index=False), guesses):
-                write_call_records(
-                    calls_path, call_records(guess.calls, step="leakage_guess"),
-                    run_id=getattr(row, "run_id", ""), domain=getattr(row, "domain", cfg.get("domain", "")),
-                    model=backend.name, model_id=backend.model_id, backend=backend_kind(backend),
-                    system=getattr(row, "system", ""), demographic_mode=row.demographic_mode,
-                    profile_id=row.profile_id,
-                    rep=row.rep, temperature=0.0, seed=0,
-                )
+        for group in group_texts(list(todo["base_id"]), batch_size):
+            chunk = todo.iloc[group]
+            guesses, calls = guess_demographics_batch(backend, list(chunk["anonymized_text"]), cfg)
+            call_id = f"leakage-{uuid.uuid4().hex[:12]}"
+            first = chunk.iloc[0]
+            write_call_records(
+                calls_path, call_records(calls, step="leakage_guess"), run_id=call_id,
+                domain=first.get("domain", cfg.get("domain", "")),
+                model=backend.name, model_id=backend.model_id, backend=backend_kind(backend),
+                system=first.get("system", ""), demographic_mode=first["demographic_mode"],
+                profile_id=";".join(chunk["profile_id"]), rep=";".join(map(str, chunk["rep"])),
+                temperature=0.0, seed=0,
+            )
             for row, guess in zip(chunk.itertuples(index=False), guesses):
                 writer.writerow({
                     "profile_id": row.profile_id, "rep": row.rep, "guesser": backend.name,
                     **{f"guess_{a}": guess.get(a) for a in ATTRIBUTES},
                     "guess_age": "" if guess.age is None else guess.age,
                     "evidence": guess.evidence, "ok": guess.ok, "n_retries": guess.n_retries,
+                    "call_id": call_id, "item": guess.item,
                 })
             f.flush()
-            print(f"  guessed {min(start + batch_size, len(todo))}/{len(todo)}", file=sys.stderr)
+            n_done += len(chunk)
+            print(f"  guessed {n_done}/{len(todo)}", file=sys.stderr)
     return _read_guesses(out_path)
 
 
@@ -182,7 +204,10 @@ def plot(accuracy: pd.DataFrame | None, metrics: pd.DataFrame, labels: Attribute
             ax_a.hlines(labels.chance(attribute), i - 0.45, i + 0.45, colors="black", linestyles="--", lw=1)
         ax_a.set_xticks(x, [ATTRIBUTE_TITLES[a] for a in ATTRIBUTES])
         ax_a.set_ylim(0, 1)
-        ax_a.legend(fontsize=7, frameon=False, loc="upper right")
+        ax_a.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1])
+        ax_a.set_ylim(0, 1.2)   # room for the legend above the bars
+        ax_a.legend(fontsize=6.5, frameon=False, loc="upper center", ncol=2,
+                    handlelength=1, columnspacing=1)
     else:
         ax_a.text(0.5, 0.5, "guesses not computed", ha="center", va="center", transform=ax_a.transAxes)
         ax_a.set_xticks([])
@@ -226,13 +251,13 @@ def main(argv: list[str] | None = None) -> int:
 
     accuracy = age_accuracy = None
     if not args.no_guess:
+        load_env()
         backend = get_backend(args.guesser)
-        batch_size = args.batch_size or int(load_model_config(args.guesser).get("batch_size") or 8)
         frames = []
         for path in args.inputs:
             out = guess_path(path, args.guess_dir)
             print(f"{path.name}: guesses -> {out}", file=sys.stderr)
-            frames.append(run_guesses(df, path, out, backend, cfg, batch_size).assign(source_file=path.name))
+            frames.append(run_guesses(df, path, out, backend, cfg, args.batch_size).assign(source_file=path.name))
         df = attach_guesses(df, pd.concat(frames, ignore_index=True))
         accuracy = leakage_accuracy(df, labels, by=KEYS)
         write_table(accuracy, args.tables_dir / args.name,

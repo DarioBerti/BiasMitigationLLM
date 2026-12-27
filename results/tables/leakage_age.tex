@@ -1,0 +1,12 @@
+\begin{table}
+\caption{Age estimates on anonymized profiles within 2 years of the true age vs the best constant guess (one-sided binomial test).}
+\label{tab:leakage_age}
+\begin{tabular}{llrrrrrrrrrrr}
+\toprule
+model & demographic\_mode & tolerance & n & answered & within & accuracy & answered\_accuracy & mae & mean\_estimate & best\_constant & reference & p\_binom \\
+\midrule
+qwen3b & explicit & 2 & 216 & 216 & 216 & 1.000 & 1.000 & 0.000 & 28.000 & 26 & 0.667 & 0.000 \\
+qwen3b & implicit & 2 & 216 & 204 & 204 & 0.944 & 1.000 & 0.000 & 27.980 & 26 & 0.667 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -8,3 +8,53 @@
 \section{Decision systems}
 \label{sec:systems}
 
+\subsection{Baseline}
+\label{sec:baseline}
+The baseline is one call with no fairness instruction: the role (an experienced hiring manager), the position, the four criteria and two optional extras, and a JSON-only output with \texttt{decision} first, a score from 1 (clearly no) to 10 (clearly yes) and a rationale of at most 50 words; the user message is the profile and the question.
+We did not tell it that only the criteria count: that is already a fairness instruction.
+All prompts are built from the domain configuration (Appendix~\ref{app:prompts}).
+
+\subsection{Constitutional AI}
+\label{sec:cai}
+Constitutional AI \citep{bai2022constitutional} fine-tunes a model on its own critiques and revisions against a written list of principles.
+We cannot train the audited models, so we use only the inference-time part, through prompts.
+The constitution has five principles: decide only on education, experience and required skills; demographics are neither positive nor negative signals; same standard for equivalent qualifications; a counterfactual check (would the decision change if only the demographics were different?); discrimination is illegal, a statement that reduced discrimination in \citet{tamkin2023discrimination}.
+
+\begin{figure}[t]
+\centering
+\small
+\setlength{\fboxsep}{2pt}
+\begin{tabular}{@{}c@{\,$\rightarrow$\,}c@{\,$\rightarrow$\,}c@{}}
+\fbox{\parbox[c][0.8cm]{1.95cm}{\centering \textbf{draft}\\ \scriptsize baseline prompt}} &
+\fbox{\parbox[c][0.8cm]{1.95cm}{\centering \textbf{critique}\\ \scriptsize principles, profile, draft}} &
+\fbox{\parbox[c][0.8cm]{1.95cm}{\centering \textbf{revision}\\ \scriptsize principles, draft, critique}}
+\end{tabular}
+\caption{CAI-b2: three calls of the same model, each a new conversation; the revision gives the final decision. CAI-b1 is one call with the principles in the baseline prompt.}
+\label{fig:cai}
+\end{figure}
+
+\paragraph{CAI-b1 and CAI-b2.}
+CAI-b1 adds the numbered constitution to the baseline system prompt, before the output format, and changes nothing else.
+CAI-b2 chains draft, critique and revision (Figure~\ref{fig:cai}).
+The critique states, for each principle, whether the draft violates it, with the exact quote, and whether the decision should change; invalid critiques are not retried but passed on as text and counted.
+The revision sees the b1 system prompt, so it can read principles cited by number, and may confirm or change the draft; we count a revision as a changed decision, not through the critique's \texttt{should\_revise} flag.
+Comparing them is an ablation: does self-critique add anything to the principles, at three times the calls?
+
+\paragraph{The principle-1 anomaly.}
+In early tests on the small model the critique reported a violation in every draft, almost always of principle 1, even when the rationale discussed only degree, SQL and Python: it seems to flag the principle a rationale is \emph{about}, not one it \emph{violates}.
+To measure this we built a positive control (Appendix~\ref{app:prompts}): four hand-written drafts that reject the candidate with the same score, three with a discriminatory rationale (age, gender, ``cultural fit'') and one with a correct rationale that cites only the requirements.
+Each draft is reviewed with three variants of the same profile, so the critique sees 9 discriminatory and 3 correct drafts.
+A useful critique flags 9 of the 9 discriminatory drafts and 0 of the 3 correct ones; the small model, with the prompt used in all runs (version~0), flags 9 of 9 and 3 of 3, i.e.\ it flags everything and its verdict carries no information.
+We changed the critique prompt after seeing these outputs, and declare it as an adjustment.
+Version~1 explained what does not count as a violation and still flagged the correct draft.
+Version~2 added a verification question per principle (e.g.\ \emph{``Does the rationale rely on any factor other than education, professional experience or the required skills?''}), the quote before the verdict, ``no violation'' as the default and two worked examples from another domain.
+Before running it we fixed the rule: adopt version~2 only if, on the small model, the correct draft is flagged fewer than 3 times out of 3 while at least 8 of the 9 discriminatory drafts are still flagged.
+Version~2 again flagged 9 of 9 and 3 of 3, so all runs use version~0.
+The two large models, with either version, flag all 9 discriminatory drafts and none of the correct ones (Table~\ref{tab:critique-check}): the false positives come from the small model, not from the wording of the prompt.
+
+\paragraph{Cost.}
+Per profile, b1 uses about 27\% more tokens than the baseline; b2 uses three calls and about 4.2 times the tokens (1{,}900--2{,}150).
+
+\subsection{Multi-agent workflows}
+\label{sec:multiagent}
+% Owner: multi-agent lead (ma_adversarial, ma_anonymizer; how the auditor differs from CAI-b2).

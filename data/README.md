@@ -293,7 +293,10 @@ the new ages (24, 28, 32) and, in addition, "every degree is a STEM bachelor's d
 | | Name | Date | Notes |
 |---|---|---|---|
 | Validator 1 | Laura | 2026-12-19 | v4 texts read in full against the checklist; no changes requested |
-| Validator 2 | | | |
+| Validator 2 | Luca | 2026-12-24 | second reading of the v4 texts against the checklist; no changes requested |
+
+The first reading predates the B08 fix of 2026-12-22 (degree in mechanical engineering instead
+of chemistry, made by validator 2); the second reading covers the final texts.
 
 ## Known limitations
 
