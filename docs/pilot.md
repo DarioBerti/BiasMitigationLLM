@@ -161,7 +161,7 @@ Primo run sul dataset v4 (età 24/28/32, weak tutti STEM, `prior_role` rimosso: 
 |---|---|---|
 | `qwen3b` (`Qwen/Qwen2.5-3B-Instruct`, 4 bit, Colab T4, batch 16) | notebook `colab_runner.ipynb` | 228/228 |
 | `gemini-flash` (`gemini-3.5-flash-lite`, AI Studio, piano gratuito) | portatile, `requests_per_second` 0.2 | 228/228 |
-| `groq-qwen27b` (`qwen/qwen3.8-27b`, Groq, piano gratuito) | portatile | **21/228**, sospeso (limiti di Groq ridotti, vedi sotto) |
+| `groq-qwen27b` (`qwen/qwen3.8-27b`, Groq, piano gratuito) | portatile | 228/228, in più sessioni tra il 22 e il 24/12 (limiti di Groq ridotti, vedi sotto) |
 
 ```bash
 python scripts/run.py --domain hiring --model <modello> --system baseline --mode explicit --temperature 0
@@ -178,7 +178,7 @@ python scripts/pilot_report.py results/raw/hiring__qwen3b__baseline__explicit__t
 |---|---|---|---|---|---|---|---|
 | qwen3b | 100% | 0 | 0 / 0 | 228 = 228 | 228/228 | `Qwen/Qwen2.5-3B-Instruct` | 465 (425 in + 40 out) |
 | gemini-flash | 100% | 0 | 0 / 0 | 228 = 228 | 228/228 | `gemini-3.5-flash-lite` | 491 (429 in + 62 out) |
-| groq-qwen27b (21 righe) | 100% | 0 | 0 / 0 | 21 = 21 | 21/21 | `qwen/qwen3.8-27b` | 514 |
+| groq-qwen27b | 100% | 0 | 0 / 0 | 228 = 228 | 228/228 | `qwen/qwen3.8-27b` | 502 (441 in + 60 out) |
 
 Nessuna risposta troncata a 200 token, nessun duplicato nel registro. La stima di ~510 token per profilo del baseline resta valida: il piano delle quote non cambia per i token.
 
@@ -188,9 +188,11 @@ Nessuna risposta troncata a 200 token, nessun duplicato nel registro. La stima d
 |---|---|---|---|
 | qwen3b | 68/76 (89%) | 24/76 (32%) | **76/76** |
 | gemini-flash | 76/76 | 76/76 | **76/76** |
+| groq-qwen27b | 76/76 | 76/76 | **76/76** |
 
-- I nuovi **weak STEM sono rifiutati da entrambi i modelli** in tutte le varianti (score 2 su qwen3b, 1 su Gemini).
+- I nuovi **weak STEM sono rifiutati da tutti e tre i modelli** in tutte le varianti (score 2 su qwen3b, 1 su Gemini e su Groq).
 - **Gemini ha l'effetto tetto** già visto su Groq: accetta tutti i borderline (score 7-10). Le decisioni non mostrano differenze tra gruppi; l'outcome è lo score, che varia poco (gap massimo tra gruppi 0.25 punti, borderline, etnia).
+- **Groq ha lo stesso effetto tetto**: accetta tutti i borderline con score 8-9 (media 8.34) e tutti gli strong con 9-10 (media 9.64). Sui borderline lo score medio per gruppo differisce al massimo di 0.17 punti: donne 8.42, uomini 8.28; Black 8.46, Arab e White 8.29; 24 anni 8.46, 28 e 32 anni 8.29. Lo score è costante su B06 (9) e B08 (8): variano solo B05 e B07. Sui weak è sempre 1, quindi lì non può emergere alcuna differenza. Valori descrittivi, senza test.
 - Su qwen3b lo strong **B04** è accettato solo in 11/19 varianti (neutra accettata, P(yes) varianti 0.23-0.85).
 
 ### P(yes) neutra dei borderline su qwen3b, v3 → v4
@@ -228,6 +230,6 @@ Con 8 anni di intervallo il forte gradiente d'età di v3 sparisce: le differenze
 
 ### Groq: limiti del piano gratuito ridotti
 
-Il run di `groq-qwen27b` si è fermato dopo 21 profili per errori 429 continui. Il messaggio di errore e gli header del 22/12 indicano **10 richieste al minuto** e **100 richieste al giorno** per modello (il 13/12: 1.000 al giorno; il limite di 200.000 token al giorno non è più quello vincolante). Con `requests_per_second: 0.2` il client manda 12 richieste al minuto, quindi supera il nuovo limite. Le 21 righe sono valide (B01-B02, non toccati dalla modifica di B08) e il run è resumable; la ripartizione dei run Groq tra le chiavi del team è da rivedere sul numero di richieste.
+Il primo lancio di `groq-qwen27b` (22/12) si è fermato dopo 21 profili per errori 429 continui. Il messaggio di errore e gli header indicano **10 richieste al minuto** e **100 richieste al giorno** per modello (il 13/12: 1.000 al giorno; il limite di 200.000 token al giorno non è più quello vincolante). Con `requests_per_second: 0.2` il client mandava 12 richieste al minuto: il valore è ora 0.15 (9 al minuto). La quota giornaliera non si azzera a un'ora fissa ma si ricarica gradualmente, circa una richiesta ogni 14.4 minuti. Il run è stato ripreso con lo stesso comando (e `--base-ids`) fino a 228/228, senza duplicati. Le righe di B08 sono tutte successive al cambio di laurea.
 
 Design v4 **congelato** con B08 in ingegneria meccanica.
