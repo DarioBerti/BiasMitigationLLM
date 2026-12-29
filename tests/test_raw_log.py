@@ -178,6 +178,18 @@ def test_orphan_calls_are_pruned_on_resume(tmp_path):
     assert all(c["profile_id"] != "hiring-B99-NEUTRAL" for c in read_csv(calls_path))
 
 
+def test_incomplete_call_rows_are_pruned_on_resume(tmp_path):
+    summary = run(tmp_path, "baseline", limit=2)
+    calls_path = calls_path_for(summary.out_path)
+    incomplete = {column: "" for column in CALL_COLUMNS}
+    incomplete["run_id"] = "interrupted-run"
+    write_call_rows(calls_path, [incomplete])
+
+    assert prune_calls(calls_path, {(r["profile_id"], int(r["rep"]))
+                                    for r in read_csv(summary.out_path)}) == 1
+    assert all(c["run_id"] != "interrupted-run" for c in read_csv(calls_path))
+
+
 def test_call_row_and_header_check(tmp_path):
     record = CallRecord(step="decide", round=0, attempt=0, messages=[{"role": "user", "content": "hi"}],
                         response_text="{}", tokens_in=1, tokens_out=2, latency_s=0.123456)

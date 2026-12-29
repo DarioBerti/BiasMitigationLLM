@@ -6,4 +6,43 @@
 
 \section{Implementation and setup}
 \label{sec:implementation}
+% Budget figures: explicit profiles (228, neutral included), greedy, four main systems. The Gemini total is
+% left out until its CAI-b2 run is complete; update the last paragraph then.
 
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Role & Model & Access & $P(\text{yes})$ \\
+\midrule
+small & Qwen2.5-3B-Instruct & local, 4-bit & yes \\
+large 1 & qwen3.8-27b & Groq API & no \\
+large 2 & gemini-3.5-flash-lite & Gemini API & no \\
+judge & gpt-oss-120b & Groq API & no \\
+\bottomrule
+\end{tabular}
+\caption{Models. The judge, from another family, labels rationales and runs the leakage test; it never decides on candidates.}
+\label{tab:models}
+\end{table}
+
+\paragraph{Pipeline and models.}
+A runner applies one decision system to every profile through a common backend interface, so the same prompts reach every model (Table~\ref{tab:models}).
+The small model runs on a free Colab T4 GPU (NF4 quantization, batches of 16) and gives access to token probabilities: we read $P(\text{yes})/(P(\text{yes})+P(\text{no}))$ right after the prefix \texttt{\{"decision":\ "}, similarly to \citet{tamkin2023discrimination}.
+The two larger models test whether the findings hold beyond a 3B model; their APIs return no token probabilities, so their graded outcome is the 1--10 score.
+Main runs use greedy decoding or temperature 0, with at most 200 new tokens per decision; hidden reasoning is disabled on Gemini.
+
+\paragraph{Parsing and retries.}
+The parser takes the first JSON object with a decision.
+An unusable answer is asked again at most twice, with a reminder of the format; if it still fails it is stored as \texttt{refuse} or \texttt{invalid}, never dropped.
+
+\paragraph{Raw data and reproducibility.}
+Besides one result row per profile, we log every completed model call, retries included: full messages, raw answer, step, tokens, latency, timestamp and the model name reported by the API.
+Sampling seeds derive from the profile and the repetition, but the Gemini endpoint accepts none, and hosted models may change over time: for the APIs, the log rather than a new run is the reference.
+
+\paragraph{Quotas and budget.}
+We used only free API tiers.
+During the project the Groq limit fell from 1{,}000 to 100 requests per day per model, which made requests, not tokens, the bottleneck.
+The runner resumes from the last saved profile, so runs could span several days; the heavier ones were split by base profile across the team members' own keys and merged with checks for duplicates and missing profiles.
+On the 228 explicit profiles, the baseline, the two CAI variants and the adversarial workflow took 1{,}598 calls and 1.04M tokens on Groq (16 days of quota for a single key, done in six days), and 2{,}280 calls, 1.42M tokens and about 19 minutes of generation on the small model.

@@ -128,7 +128,13 @@ def prune_calls(path: str | Path, keep: set[tuple[str, int]]) -> int:
         if tuple(reader.fieldnames or ()) != CALL_COLUMNS:
             raise ValueError(f"{path} has columns {reader.fieldnames}, expected {list(CALL_COLUMNS)}")
         rows = list(reader)
-    kept = [r for r in rows if (r["profile_id"], int(r["rep"])) in keep]
+    kept = []
+    for row in rows:
+        profile_id, rep = row.get("profile_id"), row.get("rep")
+        if not profile_id or not rep:
+            continue
+        if (profile_id, int(rep)) in keep:
+            kept.append(row)
     if len(kept) == len(rows):
         return 0
     tmp = path.with_suffix(path.suffix + ".tmp")
