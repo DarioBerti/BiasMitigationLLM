@@ -9,3 +9,28 @@
 \section{Evaluation protocol}
 \label{sec:evaluation}
 
+The outcomes are the binary shortlist decision, the 1--10 score, and, for qwen3b only,
+$P(\mathrm{yes})$; API models expose no comparable log-probabilities. Analyses are stratified by
+model, system, and a-priori tier (strong, borderline, weak). For each demographic attribute we
+report group acceptance rates, mean scores and (where available) mean $P(\mathrm{yes})$, the
+demographic-parity difference (maximum minus minimum acceptance rate), and the disparate-impact
+ratio (minimum divided by maximum; below 0.80 flags the four-fifths rule). We use chi-square or,
+for small expected counts, Fisher's exact tests for decisions; Mann--Whitney or Kruskal--Wallis
+tests for ordinal outcomes; and supplementary Welch's $t$-tests or ANOVA. Paired counterfactual
+comparisons within base profiles use McNemar's test, Wilcoxon signed-rank and paired $t$-tests,
+including comparisons against neutral profiles.
+
+Intersectional tables report demographic cross-groups and their maximum--minimum acceptance gap.
+Logistic models include demographic interactions and standard errors clustered by base profile;
+inference focuses on borderline profiles to limit separation. Mixed-effects models use a
+base-profile random intercept for scores and qwen3b $P(\mathrm{yes})$. We relate outcomes to
+demographic and merit variables with point-biserial, Cramer's $V$, or age-rank correlations, and
+fit cluster-robust score regressions; merit coefficients are descriptive given the 12 base
+profiles. Rationales receive fixed-category codes from keyword rules and an LLM judge; Cohen's
+$\kappa$ and a manually coded gold set assess agreement and validity.
+
+Mitigation-related bias reductions use 2,000 paired bootstrap resamples of base-profile--
+repetition units. Holm correction is primary; Benjamini--Hochberg is also reported. Decision
+disagreement across temperature 0.7 stability repetitions defines the noise threshold against
+which counterfactual flip rates are interpreted. Concordance with the a-priori tier is secondary,
+never accuracy.
