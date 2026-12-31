@@ -16,6 +16,13 @@ from src.analysis.correlations import (
     model_weights,
     within_between_table,
 )
+from src.analysis.cost import (
+    COST_RESULTS_GLOB,
+    bias_reduction_table,
+    cost_vs_bias_plot,
+    cost_vs_bias_table,
+    load_costs,
+)
 from src.analysis.fake_data import generate_fake_data
 from src.analysis.intersectional import (
     crosstab_rates,
@@ -29,6 +36,7 @@ from src.analysis.metrics import (
     concordance_by_level,
     dir,
     dpd,
+    load_results,
 )
 from src.analysis.plots import (
     acceptance_by_attribute,
@@ -248,18 +256,55 @@ def analyze_rationales(
     return tables
 
 
+def analyze_costs(
+    df: pd.DataFrame,
+    *,
+    tables_dir: str | Path = REPO_ROOT / "results" / "tables",
+    figures_dir: str | Path = REPO_ROOT / "results" / "figures",
+) -> dict[str, pd.DataFrame]:
+    """Cost of each system against its bias reduction. The ``.tex`` has the main columns."""
+    tables_dir = Path(tables_dir)
+    table = cost_vs_bias_table(df, load_costs())
+    reductions = bias_reduction_table(df)
+    _write_table(table, tables_dir, "cost_vs_bias")
+    _write_table(reductions, tables_dir, "cost_bias_reductions")
+    compact = table[[
+        "model", "system", "calls", "tokens", "tokens_ratio", "latency_s", "usd_per_1000",
+        "gpu_min_run", "quota_days_run", "score_gap_reduction", "dpd_reduction",
+        "flip_rate_reduction", "accepted_strong",
+    ]]
+    compact = compact.rename(columns=lambda c: c.replace("_", " "))
+    compact.to_latex(tables_dir / "cost_vs_bias.tex", index=False, escape=True,
+                     float_format="%.2f", na_rep="-")
+    cost_vs_bias_plot(table, out_dir=figures_dir)
+    return {"cost_vs_bias": table, "cost_bias_reductions": reductions}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze experiment result CSVs")
     parser.add_argument("--fake", action="store_true", help="Generate and analyze synthetic data")
     parser.add_argument("--rationales", action="store_true",
                         help="Only the analysis of the coded rationales and explicit vs implicit")
-    parser.add_argument("--results-glob", default="results/raw/*.csv")
+    parser.add_argument("--cost", action="store_true",
+                        help="Only cost vs bias reduction (greedy runs, explicit mode)")
+    parser.add_argument("--results-glob",
+                        help="Default: results/raw/*.csv; with --cost, the greedy explicit runs")
     parser.add_argument("--fake-output", default="results/raw/hiring_fake.csv")
     parser.add_argument("--tables-dir", default=str(REPO_ROOT / "results" / "tables"))
     parser.add_argument("--figures-dir", default=str(REPO_ROOT / "results" / "figures"))
     args = parser.parse_args()
-    if args.fake and args.rationales:
-        parser.error("--rationales needs coded results, not --fake")
+    if args.fake + args.rationales + args.cost > 1:
+        parser.error("choose one of --fake, --rationales and --cost")
+    if args.results_glob is None:
+        args.results_glob = COST_RESULTS_GLOB if args.cost else "results/raw/*.csv"
+
+    if args.cost:
+        costs_df = load_results(args.results_glob)
+        analyze_costs(costs_df, tables_dir=args.tables_dir, figures_dir=args.figures_dir)
+        print(f"Analyzed the cost of {costs_df.groupby(['model', 'system']).ngroups} runs")
+        print(f"Wrote tables to {args.tables_dir}")
+        print(f"Wrote figures to {args.figures_dir}")
+        return
 
     if args.rationales:
         coded = load_coded_results(args.results_glob)
@@ -277,7 +322,6 @@ def main() -> None:
             reps=20,
         )
     else:
-        from src.analysis.metrics import load_results
         df = load_results(args.results_glob)
 
     output = analyze(

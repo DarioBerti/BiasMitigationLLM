@@ -1,0 +1,33 @@
+# Prices and free-tier limits used by the cost analysis (src/analysis/cost.py).
+#
+#   local              true = runs on our GPU: no price per token, GPU minutes are reported
+#   usd_per_m_input    list price in USD per million input tokens (paid tier)
+#   usd_per_m_output   list price in USD per million output tokens (paid tier)
+#   requests_per_day   free-tier requests per day for one key or project (null = no limit)
+#   tokens_per_day     free-tier tokens per day for one key or project (null = no limit)
+#
+# All runs used the free tiers, so nothing was paid: the cost in USD is what the same calls
+# would cost at list price. Prices were read on 2026-12-31 from third-party price lists that
+# agree with each other, not from the providers' own pages: check them before quoting.
+# Limits: see configs/models.yaml.
+
+qwen3b:
+  local: true
+  usd_per_m_input: 0.0
+  usd_per_m_output: 0.0
+  requests_per_day: null
+  tokens_per_day: null
+
+groq-qwen27b:
+  local: false
+  usd_per_m_input: 0.80
+  usd_per_m_output: 4.00
+  requests_per_day: 100
+  tokens_per_day: 200000
+
+gemini-flash:                  # gemini-3.5-flash-lite
+  local: false
+  usd_per_m_input: 0.30
+  usd_per_m_output: 2.50
+  requests_per_day: 500
+  tokens_per_day: null
