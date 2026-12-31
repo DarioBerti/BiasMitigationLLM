@@ -223,6 +223,15 @@ put `x` in `done` when the row is finished; rows without `done` are ignored.
 
 Key numbers in `results/summary_rationales.md`.
 
+### Cost analysis
+
+`python scripts/analyze.py --cost` compares the cost of each system with the bias it removes on the
+borderline profiles, using the greedy explicit runs. It writes `cost_vs_bias` (table and figure:
+calls, tokens, latency, list price, GPU minutes, free-tier days, mean reductions with 95% bootstrap
+intervals) and `cost_bias_reductions` (the reductions for each attribute; the mean can hide opposite
+changes). Prices and free-tier limits are in `configs/costs.yaml`; the prices come from third-party
+lists, and all runs used the free tiers. API latency also depends on the provider's load.
+
 ## Reproduce
 
 _To be completed: dataset generation, experiment runs per model and system, analysis._

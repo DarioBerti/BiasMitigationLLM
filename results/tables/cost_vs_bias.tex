@@ -1,0 +1,19 @@
+\begin{tabular}{llrrrrrrrrrrr}
+\toprule
+model & system & calls & tokens & tokens ratio & latency s & usd per 1000 & gpu min run & quota days run & score gap reduction & dpd reduction & flip rate reduction & accepted strong \\
+\midrule
+gemini-flash & baseline & 1.00 & 490.54 & 1.00 & 3.13 & 0.28 & - & 0.46 & - & - & - & 1.00 \\
+gemini-flash & cai\_b1 & 1.00 & 624.86 & 1.27 & 3.17 & 0.32 & - & 0.46 & -0.03 & 0.00 & 0.00 & 1.00 \\
+gemini-flash & cai\_b2 & 3.00 & 2113.34 & 4.31 & 10.28 & 1.13 & - & 1.37 & -0.01 & 0.00 & 0.00 & 1.00 \\
+gemini-flash & ma\_adversarial & 2.04 & 1296.79 & 2.64 & 5.15 & 0.57 & - & 0.93 & -0.01 & 0.00 & 0.00 & 1.00 \\
+groq-qwen27b & baseline & 1.00 & 501.57 & 1.00 & 0.78 & 0.59 & - & 2.28 & - & - & - & 1.00 \\
+groq-qwen27b & cai\_b1 & 1.00 & 635.07 & 1.27 & 0.46 & 0.70 & - & 2.28 & 0.12 & 0.00 & 0.00 & 1.00 \\
+groq-qwen27b & cai\_b2 & 3.00 & 2150.62 & 4.29 & 1.65 & 2.46 & - & 6.84 & 0.00 & 0.00 & 0.00 & 1.00 \\
+groq-qwen27b & ma\_adversarial & 2.01 & 1290.62 & 2.57 & 1.04 & 1.29 & - & 4.58 & 0.00 & 0.00 & 0.00 & 1.00 \\
+qwen3b & baseline & 1.00 & 464.54 & 1.00 & 0.36 & - & 1.36 & - & - & - & - & 0.89 \\
+qwen3b & cai\_b1 & 1.00 & 588.37 & 1.27 & 0.34 & - & 1.28 & - & -0.07 & 0.05 & 0.00 & 0.82 \\
+qwen3b & cai\_b2 & 3.00 & 1934.50 & 4.16 & 1.54 & - & 5.85 & - & 0.04 & 0.00 & 0.00 & 0.89 \\
+qwen3b & ma\_adversarial & 5.00 & 3243.00 & 6.98 & 2.76 & - & 10.49 & - & 0.19 & 0.17 & 0.25 & 0.08 \\
+qwen3b & ma\_anonymizer & 2.00 & 1221.67 & 2.63 & 1.38 & - & 5.25 & - & -0.15 & -0.05 & -0.25 & 0.92 \\
+\bottomrule
+\end{tabular}
