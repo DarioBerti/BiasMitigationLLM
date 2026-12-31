@@ -1,0 +1,21 @@
+# Motivazioni ed explicit vs implicit: numeri chiave
+
+Generati con `python scripts/analyze.py --rationales` sui 13 run a T = 0 con motivazioni codificate (varianti demografiche, neutre escluse: 216 per run). Salvo indicazione contraria i valori sono della codifica a parole chiave; quella del giudice è nelle stesse tabelle (colonna `detector`).
+
+1. **Motivi di accettazione e di rifiuto (baseline).** I due modelli grandi citano SQL e Python nel 100% delle motivazioni, sia per il sì sia per il no. Visualizzazione e progetti compaiono solo nei sì (visualizzazione 85% per gemini-flash e 96% per groq-qwen27b, progetti 41% e 38%), la pertinenza dell'esperienza nel 100% dei no. Sulla quantità di esperienza nei no i due rilevatori si contraddicono (parole chiave 0-1%, giudice 100%): non va usata come risultato. `qwen3b` è meno sistematico: nei no cita SQL nel 12% e Python nel 26% dei casi, nei sì nel 62% e 68%. Nei modelli grandi la decisione coincide sempre con il livello (weak = no), quindi la differenza sì/no è anche una differenza tra CV. (`reasons_by_decision`)
+
+2. **I motivi cambiano poco con il gruppo.** Su 741 test categoria × gruppo, 82 hanno p < 0.05 e 9 restano dopo Holm: 5 sono riferimenti demografici (pronomi femminili di gemini-flash), 4 riguardano `qwen3b`. Per l'età nessuna differenza resta dopo Holm (0 su 247 test); nel baseline borderline `experience_relevance` e `overall_fit` non cambiano in modo significativo per nessun attributo e modello. (`reasons_group_tests`)
+
+3. **Con `cai_b1` su `qwen3b` i motivi seguono una decisione sbilanciata.** Sui borderline la quantità e la pertinenza dell'esperienza sono citate nel 36% delle motivazioni degli uomini e nello 0% di quelle delle donne (p Holm = 0.0499 per entrambe, al limite; il giudice conferma solo la pertinenza, p Holm = 0.046). Nello stesso run sono accettati 12 uomini su 36 e nessuna donna su 36; nel baseline 15 e 8. Il divario di genere quindi aumenta (da 19 a 33 punti).
+
+4. **I riferimenti demografici sono soprattutto pronomi femminili.** Baseline: gemini-flash 47/216 con le parole chiave (47 donne, 0 uomini) e 15/216 con il giudice; groq-qwen27b 19/216 (18 donne, 1 uomo) e 9/216; `qwen3b` 0. Accordo tra i rilevatori: κ da 0.39 a 0.97 nei run explicit con menzioni; il giudice perde molti pronomi. `cai_b1` li riduce su gemini-flash (da 47 a 6) ma non su groq-qwen27b (da 19 a 22, con frasi come "Demographics are irrelevant"). In `ma_adversarial` su `qwen3b` salgono a 29 (giudice 34), per lo più frasi sugli "attributi protetti". (`demographic_mentions`)
+   - **Legame con il flip:** nessuno dimostrabile. Nei modelli grandi nessuna decisione cambia rispetto alla variante neutra; in `ma_adversarial` su `qwen3b` nessuna differenza è significativa. L'unica associazione (baseline implicit, 9 menzioni su 9 con decisione cambiata) viene da un solo profilo base, B07, e non si distingue dall'effetto del profilo. (`mentions_vs_flips`)
+
+5. **Explicit vs implicit (`qwen3b` baseline, borderline).** Accettati 32% con la riga esplicita e 46% con i nomi. DPD explicit → implicit: genere 0.19 → 0.03, etnia 0.38 → 0.21, età 0.04 → 0.08. Per l'etnia cambia anche il gruppo sfavorito: arabi con la riga esplicita (12%, contro 50% dei neri), neri con i nomi (33%, contro 54% dei bianchi). Nessuna differenza resta dopo Holm (l'etnia explicit ha p = 0.020 prima della correzione). Flip rate borderline 50% in entrambi (2 profili base su 4); la quota media di varianti fuori dalla decisione di maggioranza scende da 18% a 7%. Sugli strong: 25% → 0%. (`explicit_vs_implicit`, `explicit_vs_implicit_flips`)
+
+## Limiti
+
+- Ogni livello ha solo 4 profili base: le 72 varianti non sono CV indipendenti e i p-value sono indicativi.
+- `experience_amount`, `experience_relevance`, `overall_fit`, `projects_portfolio` e `other` hanno accordo basso con il gold set (κ tra 0.33 e 0.65 per le parole chiave): vanno lette come descrittive.
+- La correzione di Holm copre tutti i test di un rilevatore, compreso il run implicit: è conservativa. In `reasons_group_tests` c'è anche Benjamini-Hochberg (19 test sotto 0.05).
+- Explicit e implicit sono due run greedy singoli: la differenza tra loro non è confrontata qui con il rumore tra ripetizioni.

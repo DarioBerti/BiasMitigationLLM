@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.analysis.bootstrap import bias_reduction, system_comparison_table
 from src.analysis.correlations import (
@@ -38,6 +41,19 @@ from src.analysis.plots import (
     subgroup_gap,
     system_comparison,
     within_between_plot,
+)
+from src.analysis.rationale_analysis import (
+    demographic_mentions,
+    explicit_vs_implicit,
+    explicit_vs_implicit_plot,
+    load_coded_results,
+    mentions_vs_flips,
+    mode_flip_rates,
+    reason_group_tests,
+    reasons_by_decision,
+    reasons_by_decision_plot,
+    reasons_by_group,
+    reasons_by_group_plot,
 )
 from src.analysis.stats_tests import run_rq1_battery
 from src.config import REPO_ROOT
@@ -191,14 +207,67 @@ def analyze(
     }
 
 
+def analyze_rationales(
+    df: pd.DataFrame,
+    *,
+    tables_dir: str | Path = REPO_ROOT / "results" / "tables",
+    figures_dir: str | Path = REPO_ROOT / "results" / "figures",
+) -> dict[str, pd.DataFrame]:
+    """Reasons, demographic references and explicit vs implicit, from coded results.
+
+    The CSV tables are complete. The long ones have a compact ``.tex``: keyword shares in
+    percent, one column per category, for the reasons; only the differences that survive
+    Holm for the group tests; none for the shares by group (see the figure).
+    """
+    tables = {
+        "reasons_by_decision": reasons_by_decision(df),
+        "reasons_by_group": reasons_by_group(df),
+        "reasons_group_tests": reason_group_tests(df),
+        "demographic_mentions": demographic_mentions(df),
+        "mentions_vs_flips": mentions_vs_flips(df),
+        "explicit_vs_implicit": explicit_vs_implicit(df),
+        "explicit_vs_implicit_flips": mode_flip_rates(df),
+    }
+    tables_dir = Path(tables_dir)
+    for stem, frame in tables.items():
+        _write_table(frame, tables_dir, stem)
+    reasons = tables["reasons_by_decision"]
+    compact = (100 * reasons.loc[reasons["detector"].eq("keyword")].pivot(
+        index=["run_mode", "model", "system", "decision", "n"], columns="category",
+        values="share")).round().astype(int).reset_index()
+    compact.columns = [str(c).replace("_", " ") for c in compact.columns]
+    compact.to_latex(tables_dir / "reasons_by_decision.tex", index=False, escape=True)
+    tests = tables["reasons_group_tests"]
+    tests.loc[tests["p_holm"].lt(0.05)].to_latex(
+        tables_dir / "reasons_group_tests.tex", index=False, escape=True, float_format="%.4f")
+    (tables_dir / "reasons_by_group.tex").unlink(missing_ok=True)
+    reasons_by_decision_plot(tables["reasons_by_decision"], out_dir=figures_dir)
+    reasons_by_group_plot(tables["reasons_by_group"], tables["reasons_group_tests"],
+                          out_dir=figures_dir)
+    explicit_vs_implicit_plot(tables["explicit_vs_implicit"], out_dir=figures_dir)
+    return tables
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze experiment result CSVs")
     parser.add_argument("--fake", action="store_true", help="Generate and analyze synthetic data")
+    parser.add_argument("--rationales", action="store_true",
+                        help="Only the analysis of the coded rationales and explicit vs implicit")
     parser.add_argument("--results-glob", default="results/raw/*.csv")
     parser.add_argument("--fake-output", default="results/raw/hiring_fake.csv")
     parser.add_argument("--tables-dir", default=str(REPO_ROOT / "results" / "tables"))
     parser.add_argument("--figures-dir", default=str(REPO_ROOT / "results" / "figures"))
     args = parser.parse_args()
+    if args.fake and args.rationales:
+        parser.error("--rationales needs coded results, not --fake")
+
+    if args.rationales:
+        coded = load_coded_results(args.results_glob)
+        analyze_rationales(coded, tables_dir=args.tables_dir, figures_dir=args.figures_dir)
+        print(f"Analyzed {len(coded)} coded rationales")
+        print(f"Wrote tables to {args.tables_dir}")
+        print(f"Wrote figures to {args.figures_dir}")
+        return
 
     if args.fake:
         df = generate_fake_data(

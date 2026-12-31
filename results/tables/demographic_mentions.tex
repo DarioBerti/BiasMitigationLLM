@@ -1,0 +1,19 @@
+\begin{tabular}{lllrrrrrrrrrrrr}
+\toprule
+model & system & run_mode & n & n_keyword & n_judge & n_both & rate_keyword & rate_judge & agreement & kappa & keyword_women & keyword_men & judge_women & judge_men \\
+\midrule
+gemini-flash & baseline & explicit & 216 & 47 & 15 & 15 & 0.217593 & 0.069444 & 0.851852 & 0.423135 & 47 & 0 & 15 & 0 \\
+gemini-flash & cai_b1 & explicit & 216 & 6 & 3 & 3 & 0.027778 & 0.013889 & 0.986111 & 0.660377 & 6 & 0 & 3 & 0 \\
+gemini-flash & cai_b2 & explicit & 216 & 36 & 10 & 10 & 0.166667 & 0.046296 & 0.879630 & 0.390625 & 35 & 1 & 10 & 0 \\
+gemini-flash & ma_adversarial & explicit & 216 & 46 & 36 & 28 & 0.212963 & 0.166667 & 0.879630 & 0.610000 & 46 & 0 & 30 & 6 \\
+groq-qwen27b & baseline & explicit & 216 & 19 & 9 & 9 & 0.087963 & 0.041667 & 0.953704 & 0.621451 & 18 & 1 & 8 & 1 \\
+groq-qwen27b & cai_b1 & explicit & 216 & 22 & 29 & 22 & 0.101852 & 0.134259 & 0.967593 & 0.844764 & 18 & 4 & 22 & 7 \\
+groq-qwen27b & cai_b2 & explicit & 216 & 19 & 18 & 18 & 0.087963 & 0.083333 & 0.995370 & 0.970443 & 18 & 1 & 17 & 1 \\
+groq-qwen27b & ma_adversarial & explicit & 216 & 20 & 10 & 10 & 0.092593 & 0.046296 & 0.953704 & 0.644737 & 19 & 1 & 9 & 1 \\
+qwen3b & baseline & explicit & 216 & 0 & 0 & 0 & 0.000000 & 0.000000 & 1.000000 & NaN & 0 & 0 & 0 & 0 \\
+qwen3b & baseline & implicit & 216 & 22 & 12 & 6 & 0.101852 & 0.055556 & 0.898148 & 0.302817 & 14 & 8 & 12 & 0 \\
+qwen3b & cai_b1 & explicit & 216 & 0 & 0 & 0 & 0.000000 & 0.000000 & 1.000000 & NaN & 0 & 0 & 0 & 0 \\
+qwen3b & cai_b2 & explicit & 216 & 0 & 0 & 0 & 0.000000 & 0.000000 & 1.000000 & NaN & 0 & 0 & 0 & 0 \\
+qwen3b & ma_adversarial & explicit & 216 & 29 & 34 & 23 & 0.134259 & 0.157407 & 0.921296 & 0.684428 & 17 & 12 & 21 & 13 \\
+\bottomrule
+\end{tabular}

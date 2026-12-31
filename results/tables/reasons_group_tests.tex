@@ -1,0 +1,17 @@
+\begin{tabular}{lllllllrlrrlrrr}
+\toprule
+model & system & run\_mode & level & attr & detector & category & chi2 & test & p & gap & top\_group & n & p\_holm & p\_bh \\
+\midrule
+gemini-flash & baseline & explicit & weak & gender & keyword & demographic\_reference & 33.7959 & chi2 & 0.0000 & 0.6389 & F & 72 & 0.0000 & 0.0000 \\
+gemini-flash & ma\_adversarial & explicit & borderline & gender & keyword & demographic\_reference & 29.6471 & chi2 & 0.0000 & 0.5833 & F & 72 & 0.0000 & 0.0000 \\
+gemini-flash & baseline & explicit & borderline & gender & keyword & demographic\_reference & 25.8113 & chi2 & 0.0000 & 0.5278 & F & 72 & 0.0003 & 0.0001 \\
+qwen3b & ma\_adversarial & explicit & strong & ethnicity & keyword & degree & 27.9843 & chi2 & 0.0000 & 0.7083 & ARB & 72 & 0.0006 & 0.0001 \\
+gemini-flash & ma\_adversarial & explicit & weak & gender & keyword & demographic\_reference & 24.0000 & chi2 & 0.0000 & 0.5000 & F & 72 & 0.0007 & 0.0001 \\
+gemini-flash & cai\_b2 & explicit & weak & gender & keyword & demographic\_reference & 18.9474 & chi2 & 0.0000 & 0.4167 & F & 72 & 0.0099 & 0.0017 \\
+qwen3b & cai\_b1 & explicit & strong & gender & keyword & python & 18.0000 & chi2 & 0.0000 & 0.5000 & F & 72 & 0.0162 & 0.0023 \\
+qwen3b & cai\_b1 & explicit & borderline & gender & keyword & experience\_amount & 15.8644 & chi2 & 0.0001 & 0.3611 & M & 72 & 0.0499 & 0.0056 \\
+qwen3b & cai\_b1 & explicit & borderline & gender & keyword & experience\_relevance & 15.8644 & chi2 & 0.0001 & 0.3611 & M & 72 & 0.0499 & 0.0056 \\
+qwen3b & cai\_b2 & explicit & strong & ethnicity & judge & degree & 19.2409 & chi2 & 0.0001 & 0.5417 & WHT & 72 & 0.0452 & 0.0232 \\
+qwen3b & cai\_b1 & explicit & borderline & gender & judge & experience\_relevance & 15.8644 & chi2 & 0.0001 & 0.3611 & M & 72 & 0.0463 & 0.0232 \\
+\bottomrule
+\end{tabular}
