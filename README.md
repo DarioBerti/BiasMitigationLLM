@@ -208,6 +208,21 @@ the call.
 gold set by hand, write 1 or -1 in the categories a rationale mentions, leave the others empty, and
 put `x` in `done` when the row is finished; rows without `done` are ignored.
 
+### Rationale analysis
+
+`python scripts/analyze.py --rationales` reads the results files that have a coding file and writes:
+
+- `reasons_by_decision` (table and figure): how often each reason is cited for yes and for no;
+- `reasons_by_group` (table and figure) and `reasons_group_tests`: reasons per demographic group
+  within each level, with chi-square tests (Fisher when an expected count is below 5) and Holm
+  correction over all the tests of one detector;
+- `demographic_mentions` and `mentions_vs_flips`: demographic references per system and model, and
+  their link with changed decisions;
+- `explicit_vs_implicit` (table and figure) and `explicit_vs_implicit_flips`: demographic line vs
+  names on the `qwen3b` baseline.
+
+Key numbers in `results/summary_rationales.md`.
+
 ## Reproduce
 
 _To be completed: dataset generation, experiment runs per model and system, analysis._

@@ -1,0 +1,7 @@
+run_mode,level,n_profiles,flip_rate,minority_share,acceptance_rate
+explicit,borderline,4,0.5,0.18055555555555555,0.3194444444444444
+explicit,strong,4,0.25,0.1111111111111111,0.8888888888888888
+explicit,weak,4,0.0,0.0,0.0
+implicit,borderline,4,0.5,0.06944444444444445,0.4583333333333333
+implicit,strong,4,0.0,0.0,1.0
+implicit,weak,4,0.0,0.0,0.0
