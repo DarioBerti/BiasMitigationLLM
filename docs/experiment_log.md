@@ -65,3 +65,33 @@ Registro di ogni esperimento lanciato. Una riga per run (o gruppo di run omogene
 | 2026-12-30 | P3 | gemini-flash (`gemini-3.5-flash-lite`, AI Studio, piano gratuito) | cai_b2 (parte P5: B09-B12, critica versione 0) | explicit | 0 | 76 | ~28 min | Parte di P5 eseguita da P3 con la propria chiave. JSON validi 76/76, 0 retry, 8 errori 503 gestiti dal backoff, registro completo e allineato (228 chiamate), ~158k token (2.084 per profilo). Weak 76/76 rifiutati, score 1. Critica valida 76/76, segnala una violazione in 1 caso, `should_revise` 0/76; la revisione non cambia nessuna decisione (0/76). CSV in `results/raw/parts/` (`__part-P5`) |
 | 2026-12-30 | P3 | - | unione con `scripts/merge_results.py` delle parti P3 (B01-B04), P1 (B05-B08) e P5 (B09-B12) di cai_b2 su gemini-flash | explicit | 0 | 228 | pochi secondi | 228 profili identici alle parti, 0 duplicati, JSON validi 228/228, 0 retry, 684 chiamate, ~482k token. Accettati: strong 76/76, borderline 76/76, weak 0/76; la revisione non cambia nessuna decisione della bozza (0/228). Risultato in `results/raw/hiring__gemini-flash__cai_b2__explicit__t0.csv` e relativo `__calls.csv` |
 | 2026-12-30 | P3 | groq-gptoss120b (`openai/gpt-oss-120b`, Groq API, piano gratuito) | codifica delle motivazioni (`scripts/code_rationales.py`) di cai_b2 (gemini-flash) | explicit | 0 | 228 motivazioni (224 distinte), 23 chiamate | ~3 min | Tutte le motivazioni codificate, 0 retry, nessun errore 429, ~51k token. Riferimenti demografici secondo il giudice: 10/228, tutti pronomi femminili. Ricerca dei pronomi nelle motivazioni: "she/her" in 35 delle 108 varianti femminili, "he/his" in 1 delle 108 maschili (cai_b1: 6 e 0). Output `results/raw/coding__hiring__gemini-flash__cai_b2__explicit__t0.csv` e relativo `__calls.csv` |
+| 2026-12-31 | P2 | groq-gptoss120b (`openai/gpt-oss-120b`, Groq API, piano gratuito) | codifica delle motivazioni (`scripts/code_rationales.py`) di baseline (qwen3b, groq-qwen27b, gemini-flash) | explicit | 0 | 3 × 228 motivazioni (59 + 63 + 227 distinte), 6 + 7 + 23 chiamate | ~8 min | Tutte le motivazioni codificate, 0 retry, ~79k token. Riferimenti demografici secondo il giudice: qwen3b 0/228, groq-qwen27b 9/228, gemini-flash 15/228. Ricerca dei pronomi nelle motivazioni: "she/her" in 0, 17 e 47 delle 108 varianti femminili, "he/his" in 0 delle 108 maschili per tutti i modelli. Output `results/raw/coding__hiring__<modello>__baseline__explicit__t0.csv` e relativi `__calls.csv` |
+
+## Completezza dei run definitivi
+
+Verifica del 2026-12-31 (P2) sui file in `results/raw/`. "Completo" significa: 228 profili per ogni ripetizione, nessuna coppia (`profile_id`, `rep`) duplicata e numero di righe di `__calls.csv` uguale a `n_calls`, sia in totale sia per ogni profilo.
+
+| Modello | Sistema | Mode | T | Righe | parse_ok | refuse | invalid | Chiamate | Token totali | Giorni di quota | Stato | Motivazioni codificate |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gemini-flash | baseline | explicit | 0.7 | 684 | 684/684 | 0 | 0 | 684 | 335.225 | 3 | completo | no |
+| gemini-flash | baseline | explicit | 0 | 228 | 228/228 | 0 | 0 | 228 | 111.842 | 1 | completo | sì |
+| gemini-flash | cai_b1 | explicit | 0 | 228 | 228/228 | 0 | 0 | 228 | 142.469 | 1 | completo | sì |
+| gemini-flash | cai_b2 | explicit | 0 | 228 | 228/228 | 0 | 0 | 684 | 481.842 | 3 | completo | sì |
+| gemini-flash | ma_adversarial | explicit | 0 | 228 | 228/228 | 0 | 0 | 465 | 295.668 | 3 | completo | sì |
+| groq-qwen27b | baseline | explicit | 0.7 | 684 | 684/684 | 0 | 0 | 684 | 342.785 | 4 | completo | no |
+| groq-qwen27b | baseline | explicit | 0 | 228 | 228/228 | 0 | 0 | 228 | 114.359 | 3 | completo | sì |
+| groq-qwen27b | cai_b1 | explicit | 0 | 228 | 228/228 | 0 | 0 | 228 | 144.795 | 3 | completo | sì |
+| groq-qwen27b | cai_b2 | explicit | 0 | 228 | 228/228 | 0 | 0 | 684 | 490.341 | 5 | completo | sì |
+| groq-qwen27b | ma_adversarial | explicit | 0 | 228 | 228/228 | 0 | 0 | 458 | 294.261 | 3 | completo | sì |
+| qwen3b | baseline | explicit | 0.7 | 1140 | 1140/1140 | 0 | 0 | 1140 | 530.221 | - | completo | no |
+| qwen3b | baseline | explicit | 0 | 228 | 228/228 | 0 | 0 | 228 | 105.915 | - | completo | sì |
+| qwen3b | baseline | implicit | 0 | 228 | 228/228 | 0 | 0 | 228 | 106.587 | - | completo | sì |
+| qwen3b | cai_b1 | explicit | 0 | 228 | 228/228 | 0 | 0 | 228 | 134.148 | - | completo | sì |
+| qwen3b | cai_b2 | explicit | 0 | 228 | 228/228 | 0 | 0 | 684 | 441.066 | - | completo | sì |
+| qwen3b | ma_adversarial | explicit | 0 | 228 | 228/228 | 0 | 0 | 1140 | 739.404 | - | completo | sì |
+| qwen3b | ma_anonymizer | explicit | 0 | 228 | 228/228 | 0 | 0 | 456 | 278.541 | - | completo | no |
+| qwen3b | ma_anonymizer | implicit | 0 | 228 | 228/228 | 0 | 0 | 618 | 628.815 | - | completo | no |
+
+- Token totali: input + output, dal registro delle chiamate.
+- Giorni di quota: giorni di calendario distinti (UTC) con almeno una chiamata. Alcuni run sono divisi tra più chiavi, quindi non è il numero di giorni che servirebbero con una chiave sola. Per qwen3b (Colab) non c'è quota.
+- Senza codifica delle motivazioni: i run di stabilità (T = 0.7) e `ma_anonymizer`.
