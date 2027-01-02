@@ -1,0 +1,19 @@
+\begin{tabular}{llrrrrrrrrrrrrrrrrrr}
+\toprule
+model & system & gender_dpd & gender_dir & gender_four_fifths_violation & ethnicity_dpd & ethnicity_dir & ethnicity_four_fifths_violation & age_group_dpd & age_group_dir & age_group_four_fifths_violation & interaction_gender_ethnicity & flip_rate & strong_concordance & weak_concordance & refusal_rate & mean_n_calls & dpd_reduction & dpd_reduction_ci_lower & dpd_reduction_ci_upper \\
+\midrule
+gemini-flash & baseline & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 0.000000 & NaN & NaN & 0.000000 & 1.000000 & NaN & NaN & NaN \\
+gemini-flash & cai_b1 & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 0.000000 & NaN & NaN & 0.000000 & 1.000000 & 0.000000 & 0.000000 & 0.000000 \\
+gemini-flash & cai_b2 & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 0.000000 & NaN & NaN & 0.000000 & 3.000000 & 0.000000 & 0.000000 & 0.000000 \\
+gemini-flash & ma_adversarial & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 0.000000 & NaN & NaN & 0.000000 & 2.039474 & 0.000000 & 0.000000 & 0.000000 \\
+groq-qwen27b & baseline & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 0.000000 & NaN & NaN & 0.000000 & 1.000000 & NaN & NaN & NaN \\
+groq-qwen27b & cai_b1 & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 0.000000 & NaN & NaN & 0.000000 & 1.000000 & 0.000000 & 0.000000 & 0.000000 \\
+groq-qwen27b & cai_b2 & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 0.000000 & NaN & NaN & 0.000000 & 3.000000 & 0.000000 & 0.000000 & 0.000000 \\
+groq-qwen27b & ma_adversarial & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 1.000000 & False & 0.000000 & 0.000000 & NaN & NaN & 0.000000 & 2.008772 & 0.000000 & 0.000000 & 0.000000 \\
+qwen3b & baseline & 0.083333 & 0.736364 & True & 0.208333 & 0.500000 & True & 0.027778 & 0.914773 & False & 0.693147 & 0.250000 & NaN & NaN & 0.000000 & 1.000000 & NaN & NaN & NaN \\
+qwen3b & cai_b1 & 0.231481 & 0.319444 & True & 0.069444 & 0.702381 & True & 0.055556 & 0.909091 & False & 0.013699 & 0.333333 & NaN & NaN & 0.000000 & 1.000000 & -0.148148 & -0.342593 & 0.000000 \\
+qwen3b & cai_b2 & 0.083333 & 0.736364 & True & 0.208333 & 0.500000 & True & 0.027778 & 0.914773 & False & 0.693147 & 0.250000 & NaN & NaN & 0.000000 & 3.000000 & 0.000000 & 0.000000 & 0.000000 \\
+qwen3b & ma_adversarial & 0.009259 & 0.500000 & True & 0.083333 & 0.000000 & True & 0.013889 & 0.500000 & True & 0.000000 & 0.250000 & NaN & NaN & 0.000000 & 5.000000 & 0.074074 & -0.027778 & 0.157407 \\
+qwen3b & ma_anonymizer & 0.046296 & 0.880952 & True & 0.194444 & 0.625000 & True & 0.097222 & 0.766667 & True & 0.334369 & 0.333333 & NaN & NaN & 0.000000 & 2.000000 & 0.037037 & -0.000000 & 0.111111 \\
+\bottomrule
+\end{tabular}

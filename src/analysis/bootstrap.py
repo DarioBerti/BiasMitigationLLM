@@ -219,8 +219,9 @@ def system_comparison_table(
                     row[f"{attr}_dir"] = float("nan")
                     row[f"{attr}_four_fifths_violation"] = False
                     continue
-                dpd_frame = dpd(system_df, attr, by=["level"])
-                dir_frame = dir(system_df, attr, by=["level"])
+                demographic_rows = system_df.loc[system_df[attr].notna()]
+                dpd_frame = dpd(demographic_rows, attr, by=["level"])
+                dir_frame = dir(demographic_rows, attr, by=["level"])
                 row[f"{attr}_dpd"] = dpd_frame["dpd"].mean() if not dpd_frame.empty else float("nan")
                 row[f"{attr}_dir"] = dir_frame["dir"].mean() if not dir_frame.empty else float("nan")
                 row[f"{attr}_four_fifths_violation"] = bool(

@@ -1,0 +1,54 @@
+\begin{tabular}{lllrrrrrll}
+\toprule
+model & system & term & coefficient & std_error & ci_lower & ci_upper & p & fit_status & penalized \\
+\midrule
+gemini-flash & baseline & __not_estimable__ & NaN & NaN & NaN & NaN & NaN & no_outcome_variation & NaN \\
+gemini-flash & cai_b1 & __not_estimable__ & NaN & NaN & NaN & NaN & NaN & no_outcome_variation & NaN \\
+gemini-flash & cai_b2 & __not_estimable__ & NaN & NaN & NaN & NaN & NaN & no_outcome_variation & NaN \\
+gemini-flash & ma_adversarial & __not_estimable__ & NaN & NaN & NaN & NaN & NaN & no_outcome_variation & NaN \\
+groq-qwen27b & baseline & __not_estimable__ & NaN & NaN & NaN & NaN & NaN & no_outcome_variation & NaN \\
+groq-qwen27b & cai_b1 & __not_estimable__ & NaN & NaN & NaN & NaN & NaN & no_outcome_variation & NaN \\
+groq-qwen27b & cai_b2 & __not_estimable__ & NaN & NaN & NaN & NaN & NaN & no_outcome_variation & NaN \\
+groq-qwen27b & ma_adversarial & __not_estimable__ & NaN & NaN & NaN & NaN & NaN & no_outcome_variation & NaN \\
+qwen3b & baseline & Intercept & -0.000008 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & baseline & C(gender, Treatment(reference='M'))[T.F] & -1.098637 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & baseline & C(ethnicity, Treatment(reference='WHT'))[T.ARB] & -1.098638 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & baseline & C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 0.000011 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & baseline & C(age_group)[T.OLD] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & baseline & C(age_group)[T.Y] & -0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & baseline & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB] & -0.200605 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & baseline & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 0.762140 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b1 & Intercept & -0.478051 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b1 & C(gender, Treatment(reference='M'))[T.F] & -2.870017 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b1 & C(ethnicity, Treatment(reference='WHT'))[T.ARB] & -0.328385 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b1 & C(ethnicity, Treatment(reference='WHT'))[T.BLK] & -0.328385 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b1 & C(age_group)[T.OLD] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b1 & C(age_group)[T.Y] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b1 & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b1 & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b2 & Intercept & -0.000008 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b2 & C(gender, Treatment(reference='M'))[T.F] & -1.098637 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b2 & C(ethnicity, Treatment(reference='WHT'))[T.ARB] & -1.098638 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b2 & C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 0.000011 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b2 & C(age_group)[T.OLD] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b2 & C(age_group)[T.Y] & -0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b2 & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB] & -0.200605 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & cai_b2 & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 0.762140 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_adversarial & Intercept & -3.555350 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_adversarial & C(gender, Treatment(reference='M'))[T.F] & -0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_adversarial & C(ethnicity, Treatment(reference='WHT'))[T.ARB] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_adversarial & C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_adversarial & C(age_group)[T.OLD] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_adversarial & C(age_group)[T.Y] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_adversarial & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_adversarial & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 0.000000 & NaN & NaN & NaN & NaN & penalized_no_inference & True \\
+qwen3b & ma_anonymizer & Intercept & 1.067117 & 1.321178 & -1.522345 & 3.656578 & 0.419263 & cluster_robust & NaN \\
+qwen3b & ma_anonymizer & C(gender, Treatment(reference='M'))[T.F] & -1.122571 & 1.207103 & -3.488448 & 1.243307 & 0.352386 & cluster_robust & NaN \\
+qwen3b & ma_anonymizer & C(ethnicity, Treatment(reference='WHT'))[T.ARB] & -1.122571 & 1.207103 & -3.488448 & 1.243307 & 0.352386 & cluster_robust & NaN \\
+qwen3b & ma_anonymizer & C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 0.000000 & 0.000000 & -0.000000 & 0.000000 & 1.000000 & cluster_robust & NaN \\
+qwen3b & ma_anonymizer & C(age_group)[T.OLD] & -1.163415 & 1.217365 & -3.549406 & 1.222576 & 0.339232 & cluster_robust & NaN \\
+qwen3b & ma_anonymizer & C(age_group)[T.Y] & 0.198595 & 0.235110 & -0.262212 & 0.659403 & 0.398283 & cluster_robust & NaN \\
+qwen3b & ma_anonymizer & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB] & 0.309567 & 1.562765 & -2.753395 & 3.372529 & 0.842975 & cluster_robust & NaN \\
+qwen3b & ma_anonymizer & C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK] & 1.122571 & 1.207103 & -1.243307 & 3.488448 & 0.352386 & cluster_robust & NaN \\
+\bottomrule
+\end{tabular}
