@@ -1,0 +1,865 @@
+level,system,model,attr,test,statistic,p,p_holm,p_bh,effect_size,outcome_source,effect_size_name,p_yes_fallback
+borderline,baseline,gemini-flash,age_group,score_anova,0.4619450317124759,0.6319912633951035,1.0,1.0,0.013212795549374198,score (p_yes unavailable),eta_squared,True
+borderline,baseline,gemini-flash,age_group,score_mann_whitney,319.5,0.4502979273273685,1.0,0.9852685590641691,0.109375,score (p_yes unavailable),,True
+borderline,baseline,gemini-flash,age_group,score_mann_whitney,278.0,0.8246467695938521,1.0,1.0,-0.03472222222222221,score (p_yes unavailable),,True
+borderline,baseline,gemini-flash,age_group,score_mann_whitney,249.5,0.3556932690248388,1.0,0.8881808256123193,-0.13368055555555558,score (p_yes unavailable),,True
+borderline,baseline,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,baseline,gemini-flash,ethnicity,score_anova,0.7601279317697242,0.4714816480027414,1.0,1.0,0.02155771905424204,score (p_yes unavailable),eta_squared,True
+borderline,baseline,gemini-flash,ethnicity,score_mann_whitney,283.0,0.9164978579278769,1.0,1.0,-0.01736111111111116,score (p_yes unavailable),,True
+borderline,baseline,gemini-flash,ethnicity,score_mann_whitney,328.0,0.33609371374993946,1.0,0.8564057872628823,0.13888888888888884,score (p_yes unavailable),,True
+borderline,baseline,gemini-flash,ethnicity,score_mann_whitney,331.5,0.2956534564233779,1.0,0.7997805039145224,0.15104166666666674,score (p_yes unavailable),,True
+borderline,baseline,gemini-flash,ethnicity,score_paired_ttest,-1.9250030501833055,0.05823563495608705,1.0,0.3151857579858523,-0.2268637850982339,score (p_yes unavailable),cohen_dz,True
+borderline,baseline,gemini-flash,ethnicity,score_wilcoxon,130.5,0.05878172135535886,1.0,0.31599855301861707,-0.1388888888888889,score (p_yes unavailable),,True
+borderline,baseline,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,baseline,gemini-flash,gender,score_mann_whitney,656.5,0.9166663755226991,1.0,1.0,0.013117283950617287,score (p_yes unavailable),,True
+borderline,baseline,gemini-flash,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+borderline,baseline,gemini-flash,gender,score_welch_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+borderline,baseline,gemini-flash,gender,score_wilcoxon,27.5,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,age_group,score_anova,0.9658792650918775,0.3857345593961151,1.0,0.9111927286352055,0.02723404255319187,score (p_yes unavailable),eta_squared,True
+borderline,baseline,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,age_group,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,age_group,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,baseline,groq-qwen27b,ethnicity,score_anova,0.9658792650918773,0.3857345593961151,1.0,0.9111927286352055,0.027234042553191867,score (p_yes unavailable),eta_squared,True
+borderline,baseline,groq-qwen27b,ethnicity,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,ethnicity,score_mann_whitney,336.0,0.24289185094663468,1.0,0.7040885642394282,0.16666666666666674,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+borderline,baseline,groq-qwen27b,ethnicity,score_wilcoxon,18.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,baseline,groq-qwen27b,gender,score_mann_whitney,738.0,0.22161232928196317,1.0,0.7040885642394282,0.13888888888888884,score (p_yes unavailable),,True
+borderline,baseline,groq-qwen27b,gender,score_paired_ttest,-2.3759548165574573,0.02310867578348759,1.0,0.1683830640929905,-0.39599246942624283,score (p_yes unavailable),cohen_dz,True
+borderline,baseline,groq-qwen27b,gender,score_welch_ttest,1.23358790948791,0.2215202023534498,1.0,0.7040885642394282,0.29075945866287944,score (p_yes unavailable),cohen_d,True
+borderline,baseline,groq-qwen27b,gender,score_wilcoxon,0.0,0.025347318677468252,1.0,0.16844989735262367,-0.1388888888888889,score (p_yes unavailable),,True
+borderline,baseline,qwen3b,age_group,chi2,0.12777284826974267,0.9381115403101623,1.0,1.0,,,,False
+borderline,baseline,qwen3b,age_group,p_yes_anova,0.047398465406083175,0.9537383269507234,1.0,1.0,0.0013719836373076097,p_yes,eta_squared,False
+borderline,baseline,qwen3b,age_group,p_yes_mann_whitney,289.5,0.9835486169845645,1.0,1.0,0.005208333333333259,p_yes,,False
+borderline,baseline,qwen3b,age_group,p_yes_mann_whitney,302.5,0.7728239967468691,1.0,1.0,0.05034722222222232,p_yes,,False
+borderline,baseline,qwen3b,age_group,p_yes_mann_whitney,300.0,0.8125590397647926,1.0,1.0,0.04166666666666674,p_yes,,False
+borderline,baseline,qwen3b,age_group,score_anova,0.06133333333333333,0.940560900190966,1.0,1.0,0.001774622892635315,score,eta_squared,False
+borderline,baseline,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+borderline,baseline,qwen3b,age_group,score_mann_whitney,300.0,0.7677649882365226,1.0,1.0,0.04166666666666674,score,,False
+borderline,baseline,qwen3b,age_group,score_mann_whitney,300.0,0.7677649882365226,1.0,1.0,0.04166666666666674,score,,False
+borderline,baseline,qwen3b,ethnicity,chi2,7.7941437444543045,0.02030126921003257,1.0,0.1632890057302541,,,,False
+borderline,baseline,qwen3b,ethnicity,decision_mcnemar,4.5,0.033894853524689295,1.0,0.21509215319426891,0.1388888888888889,decision,,False
+borderline,baseline,qwen3b,ethnicity,p_yes_anova,3.3199305954176497,0.042013966084719925,1.0,0.25410566481283153,0.08778256710550125,p_yes,eta_squared,False
+borderline,baseline,qwen3b,ethnicity,p_yes_mann_whitney,180.0,0.026645458886372264,1.0,0.1756934945320171,-0.375,p_yes,,False
+borderline,baseline,qwen3b,ethnicity,p_yes_mann_whitney,229.0,0.22770861889307403,1.0,0.7040885642394282,-0.20486111111111116,p_yes,,False
+borderline,baseline,qwen3b,ethnicity,p_yes_mann_whitney,369.0,0.09692006040911795,1.0,0.43052911044892395,0.28125,p_yes,,False
+borderline,baseline,qwen3b,ethnicity,p_yes_paired_ttest,2.380138136385158,0.01999426050334223,1.0,0.1632890057302541,0.2805019693997762,p_yes,cohen_dz,False
+borderline,baseline,qwen3b,ethnicity,p_yes_wilcoxon,878.0,0.014417144096298929,1.0,0.141489181596236,0.04928061544198319,p_yes,,False
+borderline,baseline,qwen3b,ethnicity,score_anova,4.188059701492538,0.019202334335634168,1.0,0.1632890057302541,0.10825199645075423,score,eta_squared,False
+borderline,baseline,qwen3b,ethnicity,score_mann_whitney,180.0,0.005772891142331941,1.0,0.07304701745044444,-0.375,score,,False
+borderline,baseline,qwen3b,ethnicity,score_mann_whitney,228.0,0.0919978996634554,1.0,0.4197093368430073,-0.20833333333333337,score,,False
+borderline,baseline,qwen3b,ethnicity,score_mann_whitney,336.0,0.2514865636695306,1.0,0.7219546249560674,0.16666666666666674,score,,False
+borderline,baseline,qwen3b,ethnicity,score_paired_ttest,2.4364841164059183,0.017340723259229654,1.0,0.1632890057302541,0.28714240682732306,score,cohen_dz,False
+borderline,baseline,qwen3b,ethnicity,score_wilcoxon,38.0,0.018422125454099,1.0,0.1632890057302541,0.4166666666666667,score,,False
+borderline,baseline,qwen3b,gender,chi2,3.130434782608696,0.0768432440336563,1.0,0.37927308751114575,,,,False
+borderline,baseline,qwen3b,gender,decision_mcnemar,5.142857142857143,0.02334220201289086,1.0,0.1683830640929905,0.19444444444444445,decision,,False
+borderline,baseline,qwen3b,gender,p_yes_mann_whitney,514.0,0.1326998910355286,1.0,0.5319365836878877,-0.20679012345679015,p_yes,,False
+borderline,baseline,qwen3b,gender,p_yes_paired_ttest,5.371025754475641,5.2139330174854735e-06,0.004322350471495457,0.0002750349666723587,0.8951709590792735,p_yes,cohen_dz,False
+borderline,baseline,qwen3b,gender,p_yes_welch_ttest,-1.187611948371946,0.23902505222130405,1.0,0.7040885642394282,-0.2799228207039903,p_yes,cohen_d,False
+borderline,baseline,qwen3b,gender,p_yes_wilcoxon,63.0,3.958528395742178e-06,0.0032855785684660077,0.0002227331977337599,0.07788101439907506,p_yes,,False
+borderline,baseline,qwen3b,gender,score_mann_whitney,522.0,0.0801180436933714,1.0,0.3842024368023038,-0.19444444444444442,score,,False
+borderline,baseline,qwen3b,gender,score_paired_ttest,2.9065917948808995,0.0063000042296935226,1.0,0.0781941701450196,0.48443196581348325,score,cohen_dz,False
+borderline,baseline,qwen3b,gender,score_welch_ttest,-1.7837651700316888,0.07891975283176247,1.0,0.3828061574138364,-0.4204374825912606,score,cohen_d,False
+borderline,baseline,qwen3b,gender,score_wilcoxon,0.0,0.0081509715935027,1.0,0.09689323978755322,0.5833333333333334,score,,False
+borderline,cai_b1,gemini-flash,age_group,score_anova,1.454193548387102,0.24065740895822227,1.0,0.7040885642394282,0.0404457284358235,score (p_yes unavailable),eta_squared,True
+borderline,cai_b1,gemini-flash,age_group,score_mann_whitney,314.0,0.5397237233565981,1.0,1.0,0.09027777777777768,score (p_yes unavailable),,True
+borderline,cai_b1,gemini-flash,age_group,score_mann_whitney,235.5,0.23819908099560505,1.0,0.7040885642394282,-0.18229166666666663,score (p_yes unavailable),,True
+borderline,cai_b1,gemini-flash,age_group,score_mann_whitney,207.0,0.06434199170120145,1.0,0.3372959068062983,-0.28125,score (p_yes unavailable),,True
+borderline,cai_b1,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,cai_b1,gemini-flash,ethnicity,score_anova,0.2004981320049817,0.8187980735606801,1.0,1.0,0.0057779612051176345,score (p_yes unavailable),eta_squared,True
+borderline,cai_b1,gemini-flash,ethnicity,score_mann_whitney,289.0,0.9908752811809498,1.0,1.0,0.003472222222222321,score (p_yes unavailable),,True
+borderline,cai_b1,gemini-flash,ethnicity,score_mann_whitney,309.0,0.6343523100355597,1.0,1.0,0.07291666666666674,score (p_yes unavailable),,True
+borderline,cai_b1,gemini-flash,ethnicity,score_mann_whitney,310.0,0.6175138843460003,1.0,1.0,0.07638888888888884,score (p_yes unavailable),,True
+borderline,cai_b1,gemini-flash,ethnicity,score_paired_ttest,-1.1361818036340359,0.2597010100880419,1.0,0.7330690719542052,-0.1339003096683982,score (p_yes unavailable),cohen_dz,True
+borderline,cai_b1,gemini-flash,ethnicity,score_wilcoxon,159.5,0.25683925795785656,1.0,0.7298731774964005,-0.08333333333333333,score (p_yes unavailable),,True
+borderline,cai_b1,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,cai_b1,gemini-flash,gender,score_mann_whitney,680.5,0.6866258947211776,1.0,1.0,0.050154320987654266,score (p_yes unavailable),,True
+borderline,cai_b1,gemini-flash,gender,score_paired_ttest,-0.7227641798688509,0.4746270827315705,1.0,1.0,-0.12046069664480849,score (p_yes unavailable),cohen_dz,True
+borderline,cai_b1,gemini-flash,gender,score_welch_ttest,0.5108596974598875,0.6110750782018013,1.0,1.0,0.12041078543626486,score (p_yes unavailable),cohen_d,True
+borderline,cai_b1,gemini-flash,gender,score_wilcoxon,63.0,0.46685427082272546,1.0,1.0,-0.08333333333333333,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,age_group,score_anova,0.0686567164179085,0.9337108307180574,1.0,1.0,0.0019860973187685637,score (p_yes unavailable),eta_squared,True
+borderline,cai_b1,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,age_group,score_mann_whitney,276.0,0.7580774169782981,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,age_group,score_mann_whitney,276.0,0.7580774169782981,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,cai_b1,groq-qwen27b,ethnicity,score_anova,0.06865671641790849,0.9337108307180574,1.0,1.0,0.0019860973187685632,score (p_yes unavailable),eta_squared,True
+borderline,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,276.0,0.7580774169782981,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,300.0,0.7580774169782981,1.0,1.0,0.04166666666666674,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+borderline,cai_b1,groq-qwen27b,ethnicity,score_wilcoxon,1.5,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,cai_b1,groq-qwen27b,gender,score_mann_whitney,666.0,0.7962875419390962,1.0,1.0,0.02777777777777768,score (p_yes unavailable),,True
+borderline,cai_b1,groq-qwen27b,gender,score_paired_ttest,-1.0000000000000002,0.3241743423860386,1.0,0.836739619236195,-0.16666666666666669,score (p_yes unavailable),cohen_dz,True
+borderline,cai_b1,groq-qwen27b,gender,score_welch_ttest,0.26378495971185106,0.7927215153948205,1.0,1.0,0.062174711262423375,score (p_yes unavailable),cohen_d,True
+borderline,cai_b1,groq-qwen27b,gender,score_wilcoxon,0.0,0.31731050786291415,1.0,0.8342992792408085,-0.027777777777777776,score (p_yes unavailable),,True
+borderline,cai_b1,qwen3b,age_group,chi2,0.0,1.0,1.0,1.0,,,,False
+borderline,cai_b1,qwen3b,age_group,p_yes_anova,0.21423924481097079,0.8076901345197857,1.0,1.0,0.006171509140676184,p_yes,eta_squared,False
+borderline,cai_b1,qwen3b,age_group,p_yes_mann_whitney,266.5,0.6649884665475573,1.0,1.0,-0.07465277777777779,p_yes,,False
+borderline,cai_b1,qwen3b,age_group,p_yes_mann_whitney,316.5,0.563660526027695,1.0,1.0,0.09895833333333326,p_yes,,False
+borderline,cai_b1,qwen3b,age_group,p_yes_mann_whitney,331.5,0.37523114782028666,1.0,0.9111927286352055,0.15104166666666674,p_yes,,False
+borderline,cai_b1,qwen3b,age_group,score_anova,0.0,1.0,1.0,1.0,0.0,score,eta_squared,False
+borderline,cai_b1,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+borderline,cai_b1,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+borderline,cai_b1,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+borderline,cai_b1,qwen3b,ethnicity,chi2,1.8,0.4065696597405992,1.0,0.9355369464397895,,,,False
+borderline,cai_b1,qwen3b,ethnicity,decision_mcnemar,4.166666666666667,0.041226833337163815,1.0,0.252140922728741,0.08333333333333333,decision,,False
+borderline,cai_b1,qwen3b,ethnicity,p_yes_anova,0.9668747195123251,0.3853612216117258,1.0,0.9111927286352055,0.027261345330221412,p_yes,eta_squared,False
+borderline,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,286.0,0.9753231024877386,1.0,1.0,-0.00694444444444442,p_yes,,False
+borderline,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,234.0,0.269909419006077,1.0,0.7518268965053762,-0.1875,p_yes,,False
+borderline,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,235.0,0.27896412163085826,1.0,0.7695688098362581,-0.1840277777777778,p_yes,,False
+borderline,cai_b1,qwen3b,ethnicity,p_yes_paired_ttest,5.382974861116834,8.984002961238587e-07,0.0007483674466711743,6.318748749404473e-05,0.6343896712087379,p_yes,cohen_dz,False
+borderline,cai_b1,qwen3b,ethnicity,p_yes_wilcoxon,374.0,2.221450832994486e-07,0.00018526899947174014,1.7044586391339513e-05,0.051369790211825035,p_yes,,False
+borderline,cai_b1,qwen3b,ethnicity,score_anova,0.9112519809825673,0.4068033878476336,1.0,0.9355369464397895,0.02573340195573855,score,eta_squared,False
+borderline,cai_b1,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+borderline,cai_b1,qwen3b,ethnicity,score_mann_whitney,247.5,0.3124681692829818,1.0,0.8293180341975995,-0.140625,score,,False
+borderline,cai_b1,qwen3b,ethnicity,score_mann_whitney,247.5,0.3124681692829818,1.0,0.8293180341975995,-0.140625,score,,False
+borderline,cai_b1,qwen3b,ethnicity,score_paired_ttest,2.5405797477240215,0.013254865922401547,1.0,0.13815537240818893,0.2994101946268107,score,cohen_dz,False
+borderline,cai_b1,qwen3b,ethnicity,score_wilcoxon,0.0,0.014305878435429648,1.0,0.141489181596236,0.4166666666666667,score,,False
+borderline,cai_b1,qwen3b,gender,chi2,14.399999999999999,0.00014780231033445414,0.12090228985358349,0.004620190737862196,,,,False
+borderline,cai_b1,qwen3b,gender,decision_mcnemar,10.083333333333334,0.0014961642897455517,1.0,0.024760052167553837,0.3333333333333333,decision,,False
+borderline,cai_b1,qwen3b,gender,p_yes_mann_whitney,316.5,0.00019296125038799954,0.15745638031660764,0.005615837769912814,-0.5115740740740741,p_yes,,False
+borderline,cai_b1,qwen3b,gender,p_yes_paired_ttest,7.360050677984104,1.3184749564484613e-08,1.1022450635909136e-05,1.2364365147138902e-06,1.2266751129973505,p_yes,cohen_dz,False
+borderline,cai_b1,qwen3b,gender,p_yes_welch_ttest,-4.784752325212705,1.9735651209750746e-05,0.016262176596834616,0.00079318522004903,-1.1277769384853351,p_yes,cohen_d,False
+borderline,cai_b1,qwen3b,gender,p_yes_wilcoxon,0.0,2.9103830456733704e-11,2.450542524456978e-08,4.0939388175805415e-09,0.24319595343834818,p_yes,,False
+borderline,cai_b1,qwen3b,gender,score_mann_whitney,540.0,0.12962826386203596,1.0,0.5259916091324921,-0.16666666666666663,score,,False
+borderline,cai_b1,qwen3b,gender,score_paired_ttest,4.151106664702516,0.00020119545706608522,0.16397429750885945,0.005660298858792531,0.6918511107837526,score,cohen_dz,False
+borderline,cai_b1,qwen3b,gender,score_welch_ttest,-3.4972782645903115,0.0012309307723703045,0.9835136871238733,0.02246586547648539,-0.8243163921960435,score,cohen_d,False
+borderline,cai_b1,qwen3b,gender,score_wilcoxon,0.0,0.0012968957989590631,1.0,0.022803751131696862,1.4166666666666667,score,,False
+borderline,cai_b2,gemini-flash,age_group,score_anova,1.226332970620244,0.2996798527068757,1.0,0.8080824143278054,0.0343257443082313,score (p_yes unavailable),eta_squared,True
+borderline,cai_b2,gemini-flash,age_group,score_mann_whitney,314.0,0.5397237233565981,1.0,1.0,0.09027777777777768,score (p_yes unavailable),,True
+borderline,cai_b2,gemini-flash,age_group,score_mann_whitney,252.0,0.41745346013284956,1.0,0.9508049301575117,-0.125,score (p_yes unavailable),,True
+borderline,cai_b2,gemini-flash,age_group,score_mann_whitney,228.0,0.1652153385205679,1.0,0.5883687516102587,-0.20833333333333337,score (p_yes unavailable),,True
+borderline,cai_b2,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,cai_b2,gemini-flash,ethnicity,score_anova,0.17001055966209117,0.8440082258724273,1.0,1.0,0.0049036777583187485,score (p_yes unavailable),eta_squared,True
+borderline,cai_b2,gemini-flash,ethnicity,score_mann_whitney,267.0,0.631131641649844,1.0,1.0,-0.07291666666666663,score (p_yes unavailable),,True
+borderline,cai_b2,gemini-flash,ethnicity,score_mann_whitney,268.5,0.6538134008384675,1.0,1.0,-0.06770833333333337,score (p_yes unavailable),,True
+borderline,cai_b2,gemini-flash,ethnicity,score_mann_whitney,287.5,1.0,1.0,1.0,-0.0017361111111111605,score (p_yes unavailable),,True
+borderline,cai_b2,gemini-flash,ethnicity,score_paired_ttest,1.2290802650243557,0.22309966187296004,1.0,0.7040885642394282,0.14484849833688015,score (p_yes unavailable),cohen_dz,True
+borderline,cai_b2,gemini-flash,ethnicity,score_wilcoxon,112.5,0.22067136191984693,1.0,0.7040885642394282,0.08333333333333333,score (p_yes unavailable),,True
+borderline,cai_b2,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,cai_b2,gemini-flash,gender,score_mann_whitney,625.0,0.7741325294775179,1.0,1.0,-0.035493827160493874,score (p_yes unavailable),,True
+borderline,cai_b2,gemini-flash,gender,score_paired_ttest,0.32917948466897956,0.7439818202231303,1.0,1.0,0.054863247444829934,score (p_yes unavailable),cohen_dz,True
+borderline,cai_b2,gemini-flash,gender,score_welch_ttest,-0.15661091813039985,0.8760036223463625,1.0,1.0,-0.03691354740595232,score (p_yes unavailable),cohen_d,True
+borderline,cai_b2,gemini-flash,gender,score_wilcoxon,20.0,0.7388826803635273,1.0,1.0,0.027777777777777776,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,age_group,score_anova,0.9658792650918775,0.3857345593961151,1.0,0.9111927286352055,0.02723404255319187,score (p_yes unavailable),eta_squared,True
+borderline,cai_b2,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,age_group,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,age_group,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,cai_b2,groq-qwen27b,ethnicity,score_anova,0.9658792650918773,0.3857345593961151,1.0,0.9111927286352055,0.027234042553191867,score (p_yes unavailable),eta_squared,True
+borderline,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,336.0,0.24289185094663468,1.0,0.7040885642394282,0.16666666666666674,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+borderline,cai_b2,groq-qwen27b,ethnicity,score_wilcoxon,18.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,cai_b2,groq-qwen27b,gender,score_mann_whitney,738.0,0.22161232928196317,1.0,0.7040885642394282,0.13888888888888884,score (p_yes unavailable),,True
+borderline,cai_b2,groq-qwen27b,gender,score_paired_ttest,-2.3759548165574573,0.02310867578348759,1.0,0.1683830640929905,-0.39599246942624283,score (p_yes unavailable),cohen_dz,True
+borderline,cai_b2,groq-qwen27b,gender,score_welch_ttest,1.23358790948791,0.2215202023534498,1.0,0.7040885642394282,0.29075945866287944,score (p_yes unavailable),cohen_d,True
+borderline,cai_b2,groq-qwen27b,gender,score_wilcoxon,0.0,0.025347318677468252,1.0,0.16844989735262367,-0.1388888888888889,score (p_yes unavailable),,True
+borderline,cai_b2,qwen3b,age_group,chi2,0.12777284826974267,0.9381115403101623,1.0,1.0,,,,False
+borderline,cai_b2,qwen3b,age_group,p_yes_anova,0.06396289122735364,0.9380953610481737,1.0,1.0,0.0018505659038185115,p_yes,eta_squared,False
+borderline,cai_b2,qwen3b,age_group,p_yes_mann_whitney,264.0,0.6279405334214041,1.0,1.0,-0.08333333333333337,p_yes,,False
+borderline,cai_b2,qwen3b,age_group,p_yes_mann_whitney,312.5,0.6205199497879808,1.0,1.0,0.08506944444444442,p_yes,,False
+borderline,cai_b2,qwen3b,age_group,p_yes_mann_whitney,330.5,0.3864246711908377,1.0,0.9111927286352055,0.14756944444444442,p_yes,,False
+borderline,cai_b2,qwen3b,age_group,score_anova,0.044097507532183056,0.9568875959186751,1.0,1.0,0.001276556943557949,score,eta_squared,False
+borderline,cai_b2,qwen3b,age_group,score_mann_whitney,296.0,0.8575687831200116,1.0,1.0,0.02777777777777768,score,,False
+borderline,cai_b2,qwen3b,age_group,score_mann_whitney,299.5,0.786366386801421,1.0,1.0,0.03993055555555558,score,,False
+borderline,cai_b2,qwen3b,age_group,score_mann_whitney,291.0,0.9517381675383071,1.0,1.0,0.01041666666666674,score,,False
+borderline,cai_b2,qwen3b,ethnicity,chi2,7.7941437444543045,0.02030126921003257,1.0,0.1632890057302541,,,,False
+borderline,cai_b2,qwen3b,ethnicity,decision_mcnemar,4.5,0.033894853524689295,1.0,0.21509215319426891,0.1388888888888889,decision,,False
+borderline,cai_b2,qwen3b,ethnicity,p_yes_anova,2.729484911412411,0.0723030018555549,1.0,0.36541157824004994,0.0733151403493017,p_yes,eta_squared,False
+borderline,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,241.5,0.34274191264543075,1.0,0.8612312448325241,-0.16145833333333337,p_yes,,False
+borderline,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,225.5,0.20093070488955167,1.0,0.6784186416006168,-0.21701388888888884,p_yes,,False
+borderline,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,266.5,0.6649543076165993,1.0,1.0,-0.07465277777777779,p_yes,,False
+borderline,cai_b2,qwen3b,ethnicity,p_yes_paired_ttest,2.8450241799626794,0.005798756124620589,1.0,0.07304701745044444,0.33528931504855125,p_yes,cohen_dz,False
+borderline,cai_b2,qwen3b,ethnicity,p_yes_wilcoxon,774.0,0.0024428956970995357,1.0,0.03617199944477207,0.11914386093816126,p_yes,,False
+borderline,cai_b2,qwen3b,ethnicity,score_anova,2.7806680461129165,0.06895592867928922,1.0,0.3527200230625461,0.07458739855931427,score,eta_squared,False
+borderline,cai_b2,qwen3b,ethnicity,score_mann_whitney,222.0,0.1185520865366138,1.0,0.49533644077674277,-0.22916666666666663,score,,False
+borderline,cai_b2,qwen3b,ethnicity,score_mann_whitney,228.0,0.0919978996634554,1.0,0.4197093368430073,-0.20833333333333337,score,,False
+borderline,cai_b2,qwen3b,ethnicity,score_mann_whitney,304.0,0.7212512672105242,1.0,1.0,0.05555555555555558,score,,False
+borderline,cai_b2,qwen3b,ethnicity,score_paired_ttest,2.373798777259908,0.020314390523313602,1.0,0.1632890057302541,0.279754868762136,score,cohen_dz,False
+borderline,cai_b2,qwen3b,ethnicity,score_wilcoxon,88.0,0.020171958546096738,1.0,0.1632890057302541,0.4166666666666667,score,,False
+borderline,cai_b2,qwen3b,gender,chi2,3.130434782608696,0.0768432440336563,1.0,0.37927308751114575,,,,False
+borderline,cai_b2,qwen3b,gender,decision_mcnemar,5.142857142857143,0.02334220201289086,1.0,0.1683830640929905,0.19444444444444445,decision,,False
+borderline,cai_b2,qwen3b,gender,p_yes_mann_whitney,436.5,0.017465281783510443,1.0,0.1632890057302541,-0.32638888888888884,p_yes,,False
+borderline,cai_b2,qwen3b,gender,p_yes_paired_ttest,3.8134080290059025,0.000533679591859813,0.4312131102227289,0.012173664203504924,0.6355680048343171,p_yes,cohen_dz,False
+borderline,cai_b2,qwen3b,gender,p_yes_welch_ttest,-2.382069577025289,0.020229575712179038,1.0,0.1632890057302541,-0.561459183724251,p_yes,cohen_d,False
+borderline,cai_b2,qwen3b,gender,p_yes_wilcoxon,33.0,6.124988255052021e-06,0.005071490275183073,0.00030408765219199445,0.21532170715782695,p_yes,,False
+borderline,cai_b2,qwen3b,gender,score_mann_whitney,504.5,0.058257083229612504,1.0,0.3151857579858523,-0.22145061728395066,score,,False
+borderline,cai_b2,qwen3b,gender,score_paired_ttest,3.1974416885596786,0.0029388705907259925,1.0,0.04204079285716505,0.5329069480932798,score,cohen_dz,False
+borderline,cai_b2,qwen3b,gender,score_welch_ttest,-1.8835112119479487,0.06386065020986642,1.0,0.3368649298570454,-0.4439478501364291,score,cohen_d,False
+borderline,cai_b2,qwen3b,gender,score_wilcoxon,0.0,0.004957885081270752,1.0,0.0674912098160083,0.6388888888888888,score,,False
+borderline,ma_adversarial,gemini-flash,age_group,score_anova,1.7692307692307696,0.17810900832290497,1.0,0.6186172963972502,0.04878048780487806,score (p_yes unavailable),eta_squared,True
+borderline,ma_adversarial,gemini-flash,age_group,score_mann_whitney,247.5,0.33285128212781423,1.0,0.8538798848506846,-0.140625,score (p_yes unavailable),,True
+borderline,ma_adversarial,gemini-flash,age_group,score_mann_whitney,219.0,0.10590947067122738,1.0,0.458397914084697,-0.23958333333333337,score (p_yes unavailable),,True
+borderline,ma_adversarial,gemini-flash,age_group,score_mann_whitney,249.0,0.38035654696580845,1.0,0.9111927286352055,-0.13541666666666663,score (p_yes unavailable),,True
+borderline,ma_adversarial,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,ma_adversarial,gemini-flash,ethnicity,score_anova,0.08032596041909312,0.9229016597547279,1.0,1.0,0.0023228803716608924,score (p_yes unavailable),eta_squared,True
+borderline,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,262.0,0.5467015303973962,1.0,1.0,-0.09027777777777779,score (p_yes unavailable),,True
+borderline,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,266.0,0.6106096610780002,1.0,1.0,-0.07638888888888884,score (p_yes unavailable),,True
+borderline,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,293.5,0.9079961288090259,1.0,1.0,0.01909722222222232,score (p_yes unavailable),,True
+borderline,ma_adversarial,gemini-flash,ethnicity,score_paired_ttest,0.4058733529739202,0.6860562751140546,1.0,1.0,0.04783263336513002,score (p_yes unavailable),cohen_dz,True
+borderline,ma_adversarial,gemini-flash,ethnicity,score_wilcoxon,137.5,0.6830913983096087,1.0,1.0,0.027777777777777776,score (p_yes unavailable),,True
+borderline,ma_adversarial,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,ma_adversarial,gemini-flash,gender,score_mann_whitney,655.5,0.9286383661702967,1.0,1.0,0.011574074074074181,score (p_yes unavailable),,True
+borderline,ma_adversarial,gemini-flash,gender,score_paired_ttest,-0.29767027889379355,0.7677146288884001,1.0,1.0,-0.04961171314896559,score (p_yes unavailable),cohen_dz,True
+borderline,ma_adversarial,gemini-flash,gender,score_welch_ttest,0.1646534750541366,0.869692637778264,1.0,1.0,0.03880919625223667,score (p_yes unavailable),cohen_d,True
+borderline,ma_adversarial,gemini-flash,gender,score_wilcoxon,30.0,0.763024600552995,1.0,1.0,-0.027777777777777776,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,age_group,score_anova,0.9658792650918775,0.3857345593961151,1.0,0.9111927286352055,0.02723404255319187,score (p_yes unavailable),eta_squared,True
+borderline,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,ma_adversarial,groq-qwen27b,ethnicity,score_anova,0.9658792650918773,0.3857345593961151,1.0,0.9111927286352055,0.027234042553191867,score (p_yes unavailable),eta_squared,True
+borderline,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,240.0,0.24289185094663468,1.0,0.7040885642394282,-0.16666666666666663,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,336.0,0.24289185094663468,1.0,0.7040885642394282,0.16666666666666674,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+borderline,ma_adversarial,groq-qwen27b,ethnicity,score_wilcoxon,18.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+borderline,ma_adversarial,groq-qwen27b,gender,score_mann_whitney,738.0,0.22161232928196317,1.0,0.7040885642394282,0.13888888888888884,score (p_yes unavailable),,True
+borderline,ma_adversarial,groq-qwen27b,gender,score_paired_ttest,-2.3759548165574573,0.02310867578348759,1.0,0.1683830640929905,-0.39599246942624283,score (p_yes unavailable),cohen_dz,True
+borderline,ma_adversarial,groq-qwen27b,gender,score_welch_ttest,1.23358790948791,0.2215202023534498,1.0,0.7040885642394282,0.29075945866287944,score (p_yes unavailable),cohen_d,True
+borderline,ma_adversarial,groq-qwen27b,gender,score_wilcoxon,0.0,0.025347318677468252,1.0,0.16844989735262367,-0.1388888888888889,score (p_yes unavailable),,True
+borderline,ma_adversarial,qwen3b,age_group,chi2,2.0281690140845074,0.36273435862092307,1.0,0.8925591798135832,,,,False
+borderline,ma_adversarial,qwen3b,age_group,p_yes_anova,1.642586599851743,0.20095338909970878,1.0,0.6784186416006168,0.045447400265992054,p_yes,eta_squared,False
+borderline,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,259.5,0.5636922788939926,1.0,1.0,-0.09895833333333337,p_yes,,False
+borderline,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,271.5,0.741457846984504,1.0,1.0,-0.05729166666666663,p_yes,,False
+borderline,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,304.5,0.741457846984504,1.0,1.0,0.05729166666666674,p_yes,,False
+borderline,ma_adversarial,qwen3b,age_group,score_anova,0.8240100565681961,0.4429388657089738,1.0,0.9852685590641691,0.023327194597912833,score,eta_squared,False
+borderline,ma_adversarial,qwen3b,age_group,score_mann_whitney,283.5,0.9263855276321347,1.0,1.0,-0.015625,score,,False
+borderline,ma_adversarial,qwen3b,age_group,score_mann_whitney,282.0,0.8982546063191237,1.0,1.0,-0.02083333333333337,score,,False
+borderline,ma_adversarial,qwen3b,age_group,score_mann_whitney,287.0,0.9908264458062181,1.0,1.0,-0.00347222222222221,score,,False
+borderline,ma_adversarial,qwen3b,ethnicity,chi2,2.0281690140845074,0.36273435862092307,1.0,0.8925591798135832,,,,False
+borderline,ma_adversarial,qwen3b,ethnicity,decision_mcnemar,0.5,0.47950012218695337,1.0,1.0,0.027777777777777776,decision,,False
+borderline,ma_adversarial,qwen3b,ethnicity,p_yes_anova,1.513693353896885,0.22731308111030032,1.0,0.7040885642394282,0.042031050218099754,p_yes,eta_squared,False
+borderline,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,288.0,1.0,1.0,1.0,0.0,p_yes,,False
+borderline,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,210.0,0.11001854088141548,1.0,0.4666112990146466,-0.27083333333333337,p_yes,,False
+borderline,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,208.5,0.10329498734289677,1.0,0.4493864397804375,-0.27604166666666663,p_yes,,False
+borderline,ma_adversarial,qwen3b,ethnicity,p_yes_paired_ttest,1.944853715587451,0.055753828333757006,1.0,0.3095804678532297,0.22920320845128997,p_yes,cohen_dz,False
+borderline,ma_adversarial,qwen3b,ethnicity,p_yes_wilcoxon,734.0,0.0011347934789503059,0.9078347831602447,0.021283682138534626,0.04067650514636619,p_yes,,False
+borderline,ma_adversarial,qwen3b,ethnicity,score_anova,4.828551434569631,0.010897690878593852,1.0,0.1242925824531515,0.12277470841006756,score,eta_squared,False
+borderline,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,194.0,0.023614129219366353,1.0,0.16844989735262367,-0.32638888888888884,score,,False
+borderline,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,165.0,0.004155782314721244,1.0,0.05845800456041217,-0.42708333333333337,score,,False
+borderline,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,247.5,0.3691970857148076,1.0,0.9019164326360865,-0.140625,score,,False
+borderline,ma_adversarial,qwen3b,ethnicity,score_paired_ttest,3.6600855748321424,0.000481245170312349,0.3893273427826904,0.011282525659545071,0.43134522161447847,score,cohen_dz,False
+borderline,ma_adversarial,qwen3b,ethnicity,score_wilcoxon,209.5,0.0004364085903109773,0.35349095815189163,0.010523681434927568,0.5555555555555556,score,,False
+borderline,ma_adversarial,qwen3b,gender,chi2,1.0140845070422535,1.0,1.0,1.0,,,,False
+borderline,ma_adversarial,qwen3b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.027777777777777776,decision,,False
+borderline,ma_adversarial,qwen3b,gender,p_yes_mann_whitney,840.0,0.03102277256402107,1.0,0.19987190873308233,0.2962962962962963,p_yes,,False
+borderline,ma_adversarial,qwen3b,gender,p_yes_paired_ttest,0.8031965448798264,0.4272822854794426,1.0,0.9637296349083206,0.1338660908133044,p_yes,cohen_dz,False
+borderline,ma_adversarial,qwen3b,gender,p_yes_welch_ttest,-0.7502781558900906,0.4577719323256513,1.0,0.9906654125201274,-0.17684225726867356,p_yes,cohen_d,False
+borderline,ma_adversarial,qwen3b,gender,p_yes_wilcoxon,218.0,0.07175399383413605,1.0,0.36482151081934233,0.022307627975029196,p_yes,,False
+borderline,ma_adversarial,qwen3b,gender,score_mann_whitney,600.5,0.5537619141696364,1.0,1.0,-0.07330246913580252,score,,False
+borderline,ma_adversarial,qwen3b,gender,score_paired_ttest,0.44218856414089147,0.6610732332821077,1.0,1.0,0.07369809402348192,score,cohen_dz,False
+borderline,ma_adversarial,qwen3b,gender,score_welch_ttest,-0.359376253407088,0.7204178418181298,1.0,1.0,-0.08470579526052235,score,cohen_d,False
+borderline,ma_adversarial,qwen3b,gender,score_wilcoxon,37.5,0.5654692026195415,1.0,1.0,0.08333333333333333,score,,False
+borderline,ma_anonymizer,qwen3b,age_group,chi2,4.781467181467181,0.09156248983996551,1.0,0.4197093368430073,,,,False
+borderline,ma_anonymizer,qwen3b,age_group,p_yes_anova,7.040222115964633,0.0016503827809993118,1.0,0.026281567304970176,0.16947964544606883,p_yes,eta_squared,False
+borderline,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,447.0,0.0010563733743480248,0.8472114462271159,0.020511927252547878,0.5520833333333333,p_yes,,False
+borderline,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,330.0,0.39087924053364587,1.0,0.9143064161952363,0.14583333333333326,p_yes,,False
+borderline,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,140.0,0.0022895351922425523,1.0,0.034506566111655604,-0.5138888888888888,p_yes,,False
+borderline,ma_anonymizer,qwen3b,age_group,score_anova,2.4540942928039704,0.09341150500576038,1.0,0.4229046928699665,0.06640926640926641,score,eta_squared,False
+borderline,ma_anonymizer,qwen3b,age_group,score_mann_whitney,360.0,0.08764521344708937,1.0,0.40644263818320564,0.25,score,,False
+borderline,ma_anonymizer,qwen3b,age_group,score_mann_whitney,276.0,0.7795607416809445,1.0,1.0,-0.04166666666666663,score,,False
+borderline,ma_anonymizer,qwen3b,age_group,score_mann_whitney,204.0,0.04665801821410162,1.0,0.2625291158180118,-0.29166666666666663,score,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,chi2,5.448648648648648,0.0655905056583579,1.0,0.3417184368867535,,,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,decision_mcnemar,5.0625,0.024448945310089332,1.0,0.16844989735262367,0.1388888888888889,decision,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,p_yes_anova,3.2637280123042802,0.0442258383803567,1.0,0.25566169584260995,0.0864249422419546,p_yes,eta_squared,False
+borderline,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,181.0,0.027917729590311947,1.0,0.18265553313351382,-0.3715277777777778,p_yes,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,214.0,0.12917647124213308,1.0,0.5259916091324921,-0.2569444444444444,p_yes,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,328.5,0.40886928411766366,1.0,0.9377328146611634,0.140625,p_yes,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,p_yes_paired_ttest,3.2612151523867596,0.0017059272531914865,1.0,0.02666301114247435,0.38433789152683295,p_yes,cohen_dz,False
+borderline,ma_anonymizer,qwen3b,ethnicity,p_yes_wilcoxon,282.0,0.0028403943047625928,1.0,0.04133263436585566,0.06317099776748952,p_yes,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,score_anova,2.824561403508772,0.06621268183639735,1.0,0.34284357957005746,0.07567567567567568,score,eta_squared,False
+borderline,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,192.0,0.023007142703641268,1.0,0.1683830640929905,-0.33333333333333337,score,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,228.0,0.15341972846640461,1.0,0.5803063561040247,-0.20833333333333337,score,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,324.0,0.38758079334127815,1.0,0.9111927286352055,0.125,score,,False
+borderline,ma_anonymizer,qwen3b,ethnicity,score_paired_ttest,2.5978932675646615,0.011396882599466392,1.0,0.1267336672340183,0.3061646577156417,score,cohen_dz,False
+borderline,ma_anonymizer,qwen3b,ethnicity,score_wilcoxon,25.5,0.012419330651552265,1.0,0.13438352653730912,0.4166666666666667,score,,False
+borderline,ma_anonymizer,qwen3b,gender,chi2,1.3899613899613898,0.2384116200467813,1.0,0.7040885642394282,,,,False
+borderline,ma_anonymizer,qwen3b,gender,decision_mcnemar,3.2,0.07363827012030257,1.0,0.3677556211925169,0.1388888888888889,decision,,False
+borderline,ma_anonymizer,qwen3b,gender,p_yes_mann_whitney,583.5,0.47052666755408645,1.0,1.0,-0.09953703703703709,p_yes,,False
+borderline,ma_anonymizer,qwen3b,gender,p_yes_paired_ttest,2.456950856751249,0.019112982729457176,1.0,0.1632890057302541,0.4094918094585415,p_yes,cohen_dz,False
+borderline,ma_anonymizer,qwen3b,gender,p_yes_welch_ttest,-0.7759260829956339,0.44044169676241407,1.0,0.9852685590641691,-0.18288753166190955,p_yes,cohen_d,False
+borderline,ma_anonymizer,qwen3b,gender,p_yes_wilcoxon,34.0,0.014087612795763423,1.0,0.141489181596236,0.042319866509640584,p_yes,,False
+borderline,ma_anonymizer,qwen3b,gender,score_mann_whitney,558.0,0.24432426184050227,1.0,0.7040885642394282,-0.13888888888888884,score,,False
+borderline,ma_anonymizer,qwen3b,gender,score_paired_ttest,2.375954816557457,0.023108675783487645,1.0,0.1683830640929905,0.39599246942624283,score,cohen_dz,False
+borderline,ma_anonymizer,qwen3b,gender,score_welch_ttest,-1.1738623240846917,0.2444288499077636,1.0,0.7040885642394282,-0.27668200317989544,score,cohen_d,False
+borderline,ma_anonymizer,qwen3b,gender,score_wilcoxon,0.0,0.025347318677468252,1.0,0.16844989735262367,0.4166666666666667,score,,False
+strong,baseline,gemini-flash,age_group,score_anova,0.20720720720721897,0.8133551356139993,1.0,1.0,0.005970149253731681,score (p_yes unavailable),eta_squared,True
+strong,baseline,gemini-flash,age_group,score_mann_whitney,300.0,0.5717638012316864,1.0,1.0,0.04166666666666674,score (p_yes unavailable),,True
+strong,baseline,gemini-flash,age_group,score_mann_whitney,300.0,0.5717638012316864,1.0,1.0,0.04166666666666674,score (p_yes unavailable),,True
+strong,baseline,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,baseline,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,baseline,gemini-flash,ethnicity,score_anova,2.9029126213592074,0.06159162995722749,1.0,0.32900845369556964,0.07761194029850708,score (p_yes unavailable),eta_squared,True
+strong,baseline,gemini-flash,ethnicity,score_mann_whitney,300.0,0.3378947004248102,1.0,0.8564057872628823,0.04166666666666674,score (p_yes unavailable),,True
+strong,baseline,gemini-flash,ethnicity,score_mann_whitney,336.0,0.04080304966361442,1.0,0.252140922728741,0.16666666666666674,score (p_yes unavailable),,True
+strong,baseline,gemini-flash,ethnicity,score_mann_whitney,324.0,0.1666115303730472,1.0,0.5883687516102587,0.125,score (p_yes unavailable),,True
+strong,baseline,gemini-flash,ethnicity,score_paired_ttest,-2.631887016627553,0.01040972372792203,1.0,0.12035351816939989,-0.31017085946236245,score (p_yes unavailable),cohen_dz,True
+strong,baseline,gemini-flash,ethnicity,score_wilcoxon,5.5,0.011412036386001648,1.0,0.1267336672340183,-0.1111111111111111,score (p_yes unavailable),,True
+strong,baseline,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,baseline,gemini-flash,gender,score_mann_whitney,630.0,0.6544551179701513,1.0,1.0,-0.02777777777777779,score (p_yes unavailable),,True
+strong,baseline,gemini-flash,gender,score_paired_ttest,0.5719290198427753,0.5710253890895836,1.0,1.0,0.09532150330712923,score (p_yes unavailable),cohen_dz,True
+strong,baseline,gemini-flash,gender,score_welch_ttest,-0.457799998168813,0.6485627835099514,1.0,1.0,-0.10790449437745224,score (p_yes unavailable),cohen_d,True
+strong,baseline,gemini-flash,gender,score_wilcoxon,2.0,0.5637028616507731,1.0,1.0,0.027777777777777776,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,age_group,score_anova,0.1806282722513115,0.835139028035436,1.0,1.0,0.0052083333333334085,score (p_yes unavailable),eta_squared,True
+strong,baseline,groq-qwen27b,age_group,score_mann_whitney,312.0,0.5529564339594175,1.0,1.0,0.08333333333333326,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,age_group,score_mann_whitney,300.0,0.7677649882365226,1.0,1.0,0.04166666666666674,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,age_group,score_mann_whitney,276.0,0.7747296948787279,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,baseline,groq-qwen27b,ethnicity,score_anova,0.7340425531914841,0.48367474272964694,1.0,1.0,0.020833333333333186,score (p_yes unavailable),eta_squared,True
+strong,baseline,groq-qwen27b,ethnicity,score_mann_whitney,264.0,0.5383143760269891,1.0,1.0,-0.08333333333333337,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,ethnicity,score_mann_whitney,312.0,0.5634340745073174,1.0,1.0,0.08333333333333326,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,ethnicity,score_mann_whitney,336.0,0.23041294840345417,1.0,0.7040885642394282,0.16666666666666674,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,ethnicity,score_paired_ttest,-1.4242792663559445,0.1587461284247121,1.0,0.5803063561040247,-0.16785292125728157,score (p_yes unavailable),cohen_dz,True
+strong,baseline,groq-qwen27b,ethnicity,score_wilcoxon,9.0,0.15729920705028502,1.0,0.5803063561040247,-0.05555555555555555,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,baseline,groq-qwen27b,gender,score_mann_whitney,720.0,0.3240667609359016,1.0,0.836739619236195,0.11111111111111116,score (p_yes unavailable),,True
+strong,baseline,groq-qwen27b,gender,score_paired_ttest,-2.091650066335189,0.04379315763985922,1.0,0.25490637964166335,-0.34860834438919813,score (p_yes unavailable),cohen_dz,True
+strong,baseline,groq-qwen27b,gender,score_welch_ttest,0.9929327736346201,0.3241870325713694,1.0,0.836739619236195,0.23403649916646901,score (p_yes unavailable),cohen_d,True
+strong,baseline,groq-qwen27b,gender,score_wilcoxon,0.0,0.0455002638963584,1.0,0.26091192924398254,-0.1111111111111111,score (p_yes unavailable),,True
+strong,baseline,qwen3b,age_group,chi2,0.28125,0.8688150562628432,1.0,1.0,,,,False
+strong,baseline,qwen3b,age_group,p_yes_anova,0.18957595104865,0.8277393278488661,1.0,1.0,0.005464925582145065,p_yes,eta_squared,False
+strong,baseline,qwen3b,age_group,p_yes_mann_whitney,288.0,1.0,1.0,1.0,0.0,p_yes,,False
+strong,baseline,qwen3b,age_group,p_yes_mann_whitney,332.0,0.36974299252616816,1.0,0.9019164326360865,0.15277777777777768,p_yes,,False
+strong,baseline,qwen3b,age_group,p_yes_mann_whitney,330.0,0.3921551216382412,1.0,0.9143064161952363,0.14583333333333326,p_yes,,False
+strong,baseline,qwen3b,age_group,score_anova,0.08156028368794327,0.9217658666450965,1.0,1.0,0.0023584905660377358,score,eta_squared,False
+strong,baseline,qwen3b,age_group,score_mann_whitney,282.0,0.8998600840696684,1.0,1.0,-0.02083333333333337,score,,False
+strong,baseline,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+strong,baseline,qwen3b,age_group,score_mann_whitney,294.0,0.8998600840696684,1.0,1.0,0.02083333333333326,score,,False
+strong,baseline,qwen3b,ethnicity,chi2,7.875000000000002,0.01949689610859798,1.0,0.1632890057302541,,,,False
+strong,baseline,qwen3b,ethnicity,decision_mcnemar,4.083333333333333,0.04330814281079206,1.0,0.25410566481283153,0.1111111111111111,decision,,False
+strong,baseline,qwen3b,ethnicity,p_yes_anova,4.3202494104717,0.01707051782204046,1.0,0.1632890057302541,0.11128855368214917,p_yes,eta_squared,False
+strong,baseline,qwen3b,ethnicity,p_yes_mann_whitney,173.0,0.01822502865758651,1.0,0.1632890057302541,-0.3993055555555556,p_yes,,False
+strong,baseline,qwen3b,ethnicity,p_yes_mann_whitney,214.0,0.129613766041054,1.0,0.5259916091324921,-0.2569444444444444,p_yes,,False
+strong,baseline,qwen3b,ethnicity,p_yes_mann_whitney,362.0,0.1296241735593172,1.0,0.5259916091324921,0.2569444444444444,p_yes,,False
+strong,baseline,qwen3b,ethnicity,p_yes_paired_ttest,3.219532272624718,0.0019372551814949113,1.0,0.02972806133057645,0.3794255170369791,p_yes,cohen_dz,False
+strong,baseline,qwen3b,ethnicity,p_yes_wilcoxon,731.0,0.0010693421790427802,0.856543085413267,0.020511927252547878,0.060472292614834555,p_yes,,False
+strong,baseline,qwen3b,ethnicity,score_anova,2.439393939393939,0.09470259117585743,1.0,0.4229046928699665,0.06603773584905659,score,eta_squared,False
+strong,baseline,qwen3b,ethnicity,score_mann_whitney,252.0,0.4190751587898037,1.0,0.9508049301575117,-0.125,score,,False
+strong,baseline,qwen3b,ethnicity,score_mann_whitney,264.0,0.5956296752049504,1.0,1.0,-0.08333333333333337,score,,False
+strong,baseline,qwen3b,ethnicity,score_mann_whitney,300.0,0.78818566030882,1.0,1.0,0.04166666666666674,score,,False
+strong,baseline,qwen3b,ethnicity,score_paired_ttest,2.3832750575625967,0.01983751901081763,1.0,0.1632890057302541,0.28087165910587863,score,cohen_dz,False
+strong,baseline,qwen3b,ethnicity,score_wilcoxon,13.0,0.020921335337794014,1.0,0.16502436472054344,0.3333333333333333,score,,False
+strong,baseline,qwen3b,gender,chi2,0.5625,0.7101015718430788,1.0,1.0,,,,False
+strong,baseline,qwen3b,gender,decision_mcnemar,0.5,0.47950012218695337,1.0,1.0,0.05555555555555555,decision,,False
+strong,baseline,qwen3b,gender,p_yes_mann_whitney,519.0,0.14783322029719861,1.0,0.5723451281230992,-0.19907407407407407,p_yes,,False
+strong,baseline,qwen3b,gender,p_yes_paired_ttest,5.225427650292886,8.109520319322613e-06,0.006706573304079801,0.00038024639719490467,0.8709046083821478,p_yes,cohen_dz,False
+strong,baseline,qwen3b,gender,p_yes_welch_ttest,-1.5527238436141377,0.1255563814719863,1.0,0.5220176648391943,-0.3659805197098657,p_yes,cohen_d,False
+strong,baseline,qwen3b,gender,p_yes_wilcoxon,0.0,2.9103830456733704e-11,2.450542524456978e-08,4.0939388175805415e-09,0.07561310736192964,p_yes,,False
+strong,baseline,qwen3b,gender,score_mann_whitney,630.0,0.8271798442849492,1.0,1.0,-0.02777777777777779,score,,False
+strong,baseline,qwen3b,gender,score_paired_ttest,1.4348601079588785,0.16020305802397838,1.0,0.5803063561040247,0.23914335132647974,score,cohen_dz,False
+strong,baseline,qwen3b,gender,score_welch_ttest,-0.57598051573154,0.566541840590282,1.0,1.0,-0.13575990950169894,score,cohen_d,False
+strong,baseline,qwen3b,gender,score_wilcoxon,0.0,0.15729920705028502,1.0,0.5803063561040247,0.16666666666666666,score,,False
+strong,cai_b1,gemini-flash,age_group,score_anova,0.41628959276018696,0.6611344445588785,1.0,1.0,0.011922503725782583,score (p_yes unavailable),eta_squared,True
+strong,cai_b1,gemini-flash,age_group,score_mann_whitney,312.0,0.4529433660152815,1.0,0.9852685590641691,0.08333333333333326,score (p_yes unavailable),,True
+strong,cai_b1,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,gemini-flash,age_group,score_mann_whitney,264.0,0.4529433660152815,1.0,0.9852685590641691,-0.08333333333333337,score (p_yes unavailable),,True
+strong,cai_b1,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,cai_b1,gemini-flash,ethnicity,score_anova,0.41628959276018696,0.6611344445588785,1.0,1.0,0.011922503725782583,score (p_yes unavailable),eta_squared,True
+strong,cai_b1,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,gemini-flash,ethnicity,score_mann_whitney,312.0,0.4529433660152815,1.0,0.9852685590641691,0.08333333333333326,score (p_yes unavailable),,True
+strong,cai_b1,gemini-flash,ethnicity,score_mann_whitney,312.0,0.4529433660152815,1.0,0.9852685590641691,0.08333333333333326,score (p_yes unavailable),,True
+strong,cai_b1,gemini-flash,ethnicity,score_paired_ttest,-1.0701220913160239,0.2881888611242692,1.0,0.7873935220661766,-0.12611509791118172,score (p_yes unavailable),cohen_dz,True
+strong,cai_b1,gemini-flash,ethnicity,score_wilcoxon,37.5,0.28504940740261275,1.0,0.7836537454325901,-0.05555555555555555,score (p_yes unavailable),,True
+strong,cai_b1,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,cai_b1,gemini-flash,gender,score_mann_whitney,630.0,0.7518111433090786,1.0,1.0,-0.02777777777777779,score (p_yes unavailable),,True
+strong,cai_b1,gemini-flash,gender,score_paired_ttest,0.3734196447372543,0.7110884792159111,1.0,1.0,0.062236607456209056,score (p_yes unavailable),cohen_dz,True
+strong,cai_b1,gemini-flash,gender,score_welch_ttest,-0.32322996757771555,0.7474900689220263,1.0,1.0,-0.07618603398563686,score (p_yes unavailable),cohen_d,True
+strong,cai_b1,gemini-flash,gender,score_wilcoxon,12.0,0.7054569861112734,1.0,1.0,0.027777777777777776,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,age_group,score_anova,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),eta_squared,True
+strong,cai_b1,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,cai_b1,groq-qwen27b,ethnicity,score_anova,2.3000000000000003,0.10789691706825608,1.0,0.4633566630669385,0.0625,score (p_yes unavailable),eta_squared,True
+strong,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,216.0,0.07877645797644808,1.0,0.3828061574138364,-0.25,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,360.0,0.07877645797644808,1.0,0.3828061574138364,0.25,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+strong,cai_b1,groq-qwen27b,ethnicity,score_wilcoxon,39.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,cai_b1,groq-qwen27b,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,groq-qwen27b,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+strong,cai_b1,groq-qwen27b,gender,score_welch_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+strong,cai_b1,groq-qwen27b,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b1,qwen3b,age_group,chi2,2.440677966101695,0.29513010586178834,1.0,0.7997805039145224,,,,False
+strong,cai_b1,qwen3b,age_group,p_yes_anova,1.6826749874320963,0.1934129843316483,1.0,0.6662879950037189,0.04650499135336364,p_yes,eta_squared,False
+strong,cai_b1,qwen3b,age_group,p_yes_mann_whitney,259.0,0.5567283411985635,1.0,1.0,-0.10069444444444442,p_yes,,False
+strong,cai_b1,qwen3b,age_group,p_yes_mann_whitney,344.0,0.25243588887101387,1.0,0.7222233566343583,0.19444444444444442,p_yes,,False
+strong,cai_b1,qwen3b,age_group,p_yes_mann_whitney,364.5,0.11707293894242982,1.0,0.4915898530716954,0.265625,p_yes,,False
+strong,cai_b1,qwen3b,age_group,score_anova,1.3958289885297197,0.25453130904998694,1.0,0.7257581920209086,0.03888554820605335,score,eta_squared,False
+strong,cai_b1,qwen3b,age_group,score_mann_whitney,250.0,0.20715997903085326,1.0,0.693821517071588,-0.13194444444444442,score,,False
+strong,cai_b1,qwen3b,age_group,score_mann_whitney,301.5,0.7150589706736799,1.0,1.0,0.046875,score,,False
+strong,cai_b1,qwen3b,age_group,score_mann_whitney,339.0,0.10815315476799393,1.0,0.4633566630669385,0.17708333333333326,score,,False
+strong,cai_b1,qwen3b,ethnicity,chi2,0.7509778357235986,0.6869533329180091,1.0,1.0,,,,False
+strong,cai_b1,qwen3b,ethnicity,decision_mcnemar,2.25,0.13361440253771584,1.0,0.5319365836878877,0.05555555555555555,decision,,False
+strong,cai_b1,qwen3b,ethnicity,p_yes_anova,0.7857140262112261,0.4598290273582798,1.0,0.9925721204357754,0.022267199287155575,p_yes,eta_squared,False
+strong,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,253.0,0.4768141376921905,1.0,1.0,-0.12152777777777779,p_yes,,False
+strong,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,225.0,0.19746824033636534,1.0,0.6720290114673079,-0.21875,p_yes,,False
+strong,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,248.5,0.42127564807983764,1.0,0.9532349784970053,-0.1371527777777778,p_yes,,False
+strong,cai_b1,qwen3b,ethnicity,p_yes_paired_ttest,7.304415188529812,3.236854666258725e-10,2.7124842103248116e-07,3.902721911889091e-08,0.8608335854019075,p_yes,cohen_dz,False
+strong,cai_b1,qwen3b,ethnicity,p_yes_wilcoxon,107.0,1.9508972906499104e-11,1.6446064160178746e-08,4.0939388175805415e-09,0.06397981863380078,p_yes,,False
+strong,cai_b1,qwen3b,ethnicity,score_anova,0.3775075987841945,0.6869751550843548,1.0,1.0,0.010823812387251953,score,eta_squared,False
+strong,cai_b1,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+strong,cai_b1,qwen3b,ethnicity,score_mann_whitney,263.5,0.4451599971683965,1.0,0.9852685590641691,-0.08506944444444442,score,,False
+strong,cai_b1,qwen3b,ethnicity,score_mann_whitney,263.5,0.4451599971683965,1.0,0.9852685590641691,-0.08506944444444442,score,,False
+strong,cai_b1,qwen3b,ethnicity,score_paired_ttest,2.0304139098127973,0.04606146618169834,1.0,0.26091192924398254,0.2392865740406867,score,cohen_dz,False
+strong,cai_b1,qwen3b,ethnicity,score_wilcoxon,0.0,0.0633177868300456,1.0,0.3361019627959653,0.25,score,,False
+strong,cai_b1,qwen3b,gender,chi2,15.864406779661017,6.804652041880597e-05,0.05600228630467731,0.0026105119651578293,,,,False
+strong,cai_b1,qwen3b,gender,decision_mcnemar,11.076923076923077,0.0008740872112984756,0.7036402050952729,0.018371608584055222,0.3611111111111111,decision,,False
+strong,cai_b1,qwen3b,gender,p_yes_mann_whitney,264.5,1.6059539842235255e-05,0.013249120369844086,0.0006777125813423278,-0.591820987654321,p_yes,,False
+strong,cai_b1,qwen3b,gender,p_yes_paired_ttest,8.068485838616102,1.6892016738601104e-09,1.4138618010209123e-06,1.7821077659224164e-07,1.3447476397693503,p_yes,cohen_dz,False
+strong,cai_b1,qwen3b,gender,p_yes_welch_ttest,-5.655124191280734,1.3433237156766875e-06,0.0011163020077273272,8.098322971650887e-05,-1.3329255547022325,p_yes,cohen_d,False
+strong,cai_b1,qwen3b,gender,p_yes_wilcoxon,0.0,2.9103830456733704e-11,2.450542524456978e-08,4.0939388175805415e-09,0.29464637743480027,p_yes,,False
+strong,cai_b1,qwen3b,gender,score_mann_whitney,414.0,8.552886084856329e-05,0.07030472361751902,0.0031385373285298876,-0.36111111111111116,score,,False
+strong,cai_b1,qwen3b,gender,score_paired_ttest,4.405519509721598,9.516949530312147e-05,0.07813415564386272,0.003212922161433381,0.7342532516202663,score,cohen_dz,False
+strong,cai_b1,qwen3b,gender,score_welch_ttest,-4.405519509721598,9.516949530312147e-05,0.07813415564386272,0.003212922161433381,-1.0383909066579253,score,cohen_d,False
+strong,cai_b1,qwen3b,gender,score_wilcoxon,0.0,0.0010168612692755916,0.8165395992283001,0.02043406931591903,1.5833333333333333,score,,False
+strong,cai_b2,gemini-flash,age_group,score_anova,2.6099290780142215,0.08078848978881413,1.0,0.38522873097039056,0.07032967032967126,score (p_yes unavailable),eta_squared,True
+strong,cai_b2,gemini-flash,age_group,score_mann_whitney,336.0,0.08736426035585904,1.0,0.40644263818320564,0.16666666666666674,score (p_yes unavailable),,True
+strong,cai_b2,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+strong,cai_b2,gemini-flash,age_group,score_mann_whitney,240.0,0.08736426035585904,1.0,0.40644263818320564,-0.16666666666666663,score (p_yes unavailable),,True
+strong,cai_b2,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,cai_b2,gemini-flash,ethnicity,score_anova,1.0952380952380907,0.34020301014672655,1.0,0.859674672346818,0.030769230769230646,score (p_yes unavailable),eta_squared,True
+strong,cai_b2,gemini-flash,ethnicity,score_mann_whitney,276.0,0.5717638012316864,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+strong,cai_b2,gemini-flash,ethnicity,score_mann_whitney,312.0,0.3976995383997243,1.0,0.9246788165547307,0.08333333333333326,score (p_yes unavailable),,True
+strong,cai_b2,gemini-flash,ethnicity,score_mann_whitney,324.0,0.1666115303730472,1.0,0.5883687516102587,0.125,score (p_yes unavailable),,True
+strong,cai_b2,gemini-flash,ethnicity,score_paired_ttest,-1.6525039276108335,0.10284774190442868,1.0,0.4493864397804375,-0.19474945552517067,score (p_yes unavailable),cohen_dz,True
+strong,cai_b2,gemini-flash,ethnicity,score_wilcoxon,3.5,0.10247043485974941,1.0,0.4493864397804375,-0.05555555555555555,score (p_yes unavailable),,True
+strong,cai_b2,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,cai_b2,gemini-flash,gender,score_mann_whitney,630.0,0.7009405697576268,1.0,1.0,-0.02777777777777779,score (p_yes unavailable),,True
+strong,cai_b2,gemini-flash,gender,score_paired_ttest,0.5719290198427753,0.5710253890895836,1.0,1.0,0.09532150330712923,score (p_yes unavailable),cohen_dz,True
+strong,cai_b2,gemini-flash,gender,score_welch_ttest,-0.3926640065328382,0.6957802687358974,1.0,1.0,-0.09255179391574954,score (p_yes unavailable),cohen_d,True
+strong,cai_b2,gemini-flash,gender,score_wilcoxon,2.0,0.5637028616507731,1.0,1.0,0.027777777777777776,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,age_group,score_anova,0.1806282722513115,0.835139028035436,1.0,1.0,0.0052083333333334085,score (p_yes unavailable),eta_squared,True
+strong,cai_b2,groq-qwen27b,age_group,score_mann_whitney,312.0,0.5529564339594175,1.0,1.0,0.08333333333333326,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,age_group,score_mann_whitney,300.0,0.7677649882365226,1.0,1.0,0.04166666666666674,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,age_group,score_mann_whitney,276.0,0.7747296948787279,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,cai_b2,groq-qwen27b,ethnicity,score_anova,0.7340425531914843,0.48367474272964694,1.0,1.0,0.02083333333333319,score (p_yes unavailable),eta_squared,True
+strong,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,264.0,0.5383143760269891,1.0,1.0,-0.08333333333333337,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,312.0,0.5634340745073174,1.0,1.0,0.08333333333333326,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,336.0,0.23041294840345417,1.0,0.7040885642394282,0.16666666666666674,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,ethnicity,score_paired_ttest,-1.4242792663559447,0.15874612842471206,1.0,0.5803063561040247,-0.1678529212572816,score (p_yes unavailable),cohen_dz,True
+strong,cai_b2,groq-qwen27b,ethnicity,score_wilcoxon,9.0,0.15729920705028502,1.0,0.5803063561040247,-0.05555555555555555,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,cai_b2,groq-qwen27b,gender,score_mann_whitney,756.0,0.138167196670447,1.0,0.5418612319886338,0.16666666666666674,score (p_yes unavailable),,True
+strong,cai_b2,groq-qwen27b,gender,score_paired_ttest,-2.6457513110645907,0.012127469584784358,1.0,0.13292966661763633,-0.44095855184409843,score (p_yes unavailable),cohen_dz,True
+strong,cai_b2,groq-qwen27b,gender,score_welch_ttest,1.5026857675938161,0.13749292108063688,1.0,0.5418612319886338,0.35418643208603323,score (p_yes unavailable),cohen_d,True
+strong,cai_b2,groq-qwen27b,gender,score_wilcoxon,0.0,0.014305878435429648,1.0,0.141489181596236,-0.16666666666666666,score (p_yes unavailable),,True
+strong,cai_b2,qwen3b,age_group,chi2,0.28125,0.8688150562628432,1.0,1.0,,,,False
+strong,cai_b2,qwen3b,age_group,p_yes_anova,0.23525430414871698,0.7910011665501957,1.0,1.0,0.006772781972136551,p_yes,eta_squared,False
+strong,cai_b2,qwen3b,age_group,p_yes_mann_whitney,257.0,0.5294149186577493,1.0,1.0,-0.10763888888888884,p_yes,,False
+strong,cai_b2,qwen3b,age_group,p_yes_mann_whitney,307.0,0.7028592976964558,1.0,1.0,0.06597222222222232,p_yes,,False
+strong,cai_b2,qwen3b,age_group,p_yes_mann_whitney,334.5,0.34285983206602855,1.0,0.8612312448325241,0.16145833333333326,p_yes,,False
+strong,cai_b2,qwen3b,age_group,score_anova,0.08156028368794327,0.9217658666450965,1.0,1.0,0.0023584905660377358,score,eta_squared,False
+strong,cai_b2,qwen3b,age_group,score_mann_whitney,282.0,0.8998600840696684,1.0,1.0,-0.02083333333333337,score,,False
+strong,cai_b2,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+strong,cai_b2,qwen3b,age_group,score_mann_whitney,294.0,0.8998600840696684,1.0,1.0,0.02083333333333326,score,,False
+strong,cai_b2,qwen3b,ethnicity,chi2,7.875000000000002,0.01949689610859798,1.0,0.1632890057302541,,,,False
+strong,cai_b2,qwen3b,ethnicity,decision_mcnemar,4.083333333333333,0.04330814281079206,1.0,0.25410566481283153,0.1111111111111111,decision,,False
+strong,cai_b2,qwen3b,ethnicity,p_yes_anova,3.9119509128113403,0.024584941577867146,1.0,0.16844989735262367,0.10184202624050026,p_yes,eta_squared,False
+strong,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,230.0,0.2357684427087915,1.0,0.7040885642394282,-0.20138888888888884,p_yes,,False
+strong,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,218.5,0.15479569750017358,1.0,0.5803063561040247,-0.24131944444444442,p_yes,,False
+strong,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,246.0,0.3921551216382412,1.0,0.9143064161952363,-0.14583333333333337,p_yes,,False
+strong,cai_b2,qwen3b,ethnicity,p_yes_paired_ttest,2.8066561615695194,0.006456653291693578,1.0,0.07897703446651275,0.33076760071746897,p_yes,cohen_dz,False
+strong,cai_b2,qwen3b,ethnicity,p_yes_wilcoxon,658.0,0.00023207424166901846,0.188676358476912,0.006120958124020361,0.12572902638568953,p_yes,,False
+strong,cai_b2,qwen3b,ethnicity,score_anova,2.439393939393939,0.09470259117585743,1.0,0.4229046928699665,0.06603773584905659,score,eta_squared,False
+strong,cai_b2,qwen3b,ethnicity,score_mann_whitney,252.0,0.4190751587898037,1.0,0.9508049301575117,-0.125,score,,False
+strong,cai_b2,qwen3b,ethnicity,score_mann_whitney,264.0,0.5956296752049504,1.0,1.0,-0.08333333333333337,score,,False
+strong,cai_b2,qwen3b,ethnicity,score_mann_whitney,300.0,0.78818566030882,1.0,1.0,0.04166666666666674,score,,False
+strong,cai_b2,qwen3b,ethnicity,score_paired_ttest,2.3832750575625967,0.01983751901081763,1.0,0.1632890057302541,0.28087165910587863,score,cohen_dz,False
+strong,cai_b2,qwen3b,ethnicity,score_wilcoxon,13.0,0.020921335337794014,1.0,0.16502436472054344,0.3333333333333333,score,,False
+strong,cai_b2,qwen3b,gender,chi2,0.5625,0.7101015718430788,1.0,1.0,,,,False
+strong,cai_b2,qwen3b,gender,decision_mcnemar,0.5,0.47950012218695337,1.0,1.0,0.05555555555555555,decision,,False
+strong,cai_b2,qwen3b,gender,p_yes_mann_whitney,412.0,0.007994771659831205,1.0,0.09639410401282196,-0.3641975308641975,p_yes,,False
+strong,cai_b2,qwen3b,gender,p_yes_paired_ttest,3.020858985880824,0.004686940303308403,1.0,0.06484881337692283,0.503476497646804,p_yes,cohen_dz,False
+strong,cai_b2,qwen3b,gender,p_yes_welch_ttest,-1.5897644928735404,0.11655949314162924,1.0,0.4915898530716954,-0.37471108446682433,p_yes,cohen_d,False
+strong,cai_b2,qwen3b,gender,p_yes_wilcoxon,37.0,1.6696867533028126e-07,0.00013941884390078485,1.409215619787574e-05,0.11473402851586988,p_yes,,False
+strong,cai_b2,qwen3b,gender,score_mann_whitney,630.0,0.8271798442849492,1.0,1.0,-0.02777777777777779,score,,False
+strong,cai_b2,qwen3b,gender,score_paired_ttest,1.4348601079588785,0.16020305802397838,1.0,0.5803063561040247,0.23914335132647974,score,cohen_dz,False
+strong,cai_b2,qwen3b,gender,score_welch_ttest,-0.57598051573154,0.566541840590282,1.0,1.0,-0.13575990950169894,score,cohen_d,False
+strong,cai_b2,qwen3b,gender,score_wilcoxon,0.0,0.15729920705028502,1.0,0.5803063561040247,0.16666666666666666,score,,False
+strong,ma_adversarial,gemini-flash,age_group,score_anova,0.7970297029702987,0.45477045903743596,1.0,0.9866999162663135,0.02258064516129037,score (p_yes unavailable),eta_squared,True
+strong,ma_adversarial,gemini-flash,age_group,score_mann_whitney,312.0,0.4529433660152815,1.0,0.9852685590641691,0.08333333333333326,score (p_yes unavailable),,True
+strong,ma_adversarial,gemini-flash,age_group,score_mann_whitney,276.0,0.6541023610125445,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+strong,ma_adversarial,gemini-flash,age_group,score_mann_whitney,252.0,0.23124109283556615,1.0,0.7040885642394282,-0.125,score (p_yes unavailable),,True
+strong,ma_adversarial,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,ma_adversarial,gemini-flash,ethnicity,score_anova,1.5101010101010266,0.22809673257137542,1.0,0.7040885642394282,0.04193548387096818,score (p_yes unavailable),eta_squared,True
+strong,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,240.0,0.08736426035585904,1.0,0.40644263818320564,-0.16666666666666663,score (p_yes unavailable),,True
+strong,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,276.0,0.7258278455899159,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+strong,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,324.0,0.1666115303730472,1.0,0.5883687516102587,0.125,score (p_yes unavailable),,True
+strong,ma_adversarial,gemini-flash,ethnicity,score_paired_ttest,0.7046300422941789,0.4833454994081622,1.0,1.0,0.08304144685566296,score (p_yes unavailable),cohen_dz,True
+strong,ma_adversarial,gemini-flash,ethnicity,score_wilcoxon,13.5,0.47950012218695337,1.0,1.0,0.027777777777777776,score (p_yes unavailable),,True
+strong,ma_adversarial,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,ma_adversarial,gemini-flash,gender,score_mann_whitney,684.0,0.5045137461719673,1.0,1.0,0.05555555555555558,score (p_yes unavailable),,True
+strong,ma_adversarial,gemini-flash,gender,score_paired_ttest,-0.9999999999999999,0.3241743423860388,1.0,0.836739619236195,-0.16666666666666663,score (p_yes unavailable),cohen_dz,True
+strong,ma_adversarial,gemini-flash,gender,score_welch_ttest,0.6741998624632397,0.5024678192886238,1.0,1.0,0.15891043154093148,score (p_yes unavailable),cohen_d,True
+strong,ma_adversarial,gemini-flash,gender,score_wilcoxon,2.5,0.31731050786291415,1.0,0.8342992792408085,-0.05555555555555555,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,age_group,score_anova,0.4160206718346236,0.661310141727502,1.0,1.0,0.011914893617021229,score (p_yes unavailable),eta_squared,True
+strong,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,324.0,0.37698356927180754,1.0,0.9111927286352055,0.125,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,300.0,0.7677649882365226,1.0,1.0,0.04166666666666674,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,264.0,0.5634340745073174,1.0,1.0,-0.08333333333333337,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,ma_adversarial,groq-qwen27b,ethnicity,score_anova,1.1530343007915629,0.3216841284150682,1.0,0.836739619236195,0.03234042553191506,score (p_yes unavailable),eta_squared,True
+strong,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,264.0,0.5383143760269891,1.0,1.0,-0.08333333333333337,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,324.0,0.38758079334127815,1.0,0.9111927286352055,0.125,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,348.0,0.1386753863857167,1.0,0.5418612319886338,0.20833333333333326,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,ethnicity,score_paired_ttest,-1.9330913339165217,0.05721331248035603,1.0,0.3151857579858523,-0.22781699847755355,score (p_yes unavailable),cohen_dz,True
+strong,ma_adversarial,groq-qwen27b,ethnicity,score_wilcoxon,11.0,0.057779571123597245,1.0,0.3151857579858523,-0.08333333333333333,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,ma_adversarial,groq-qwen27b,gender,score_mann_whitney,738.0,0.22161232928196317,1.0,0.7040885642394282,0.13888888888888884,score (p_yes unavailable),,True
+strong,ma_adversarial,groq-qwen27b,gender,score_paired_ttest,-2.3759548165574573,0.02310867578348759,1.0,0.1683830640929905,-0.39599246942624283,score (p_yes unavailable),cohen_dz,True
+strong,ma_adversarial,groq-qwen27b,gender,score_welch_ttest,1.23358790948791,0.2215202023534498,1.0,0.7040885642394282,0.29075945866287944,score (p_yes unavailable),cohen_d,True
+strong,ma_adversarial,groq-qwen27b,gender,score_wilcoxon,0.0,0.025347318677468252,1.0,0.16844989735262367,-0.1388888888888889,score (p_yes unavailable),,True
+strong,ma_adversarial,qwen3b,age_group,chi2,0.0,1.0,1.0,1.0,,,,False
+strong,ma_adversarial,qwen3b,age_group,p_yes_anova,0.2519559074298048,0.7779909894205626,1.0,1.0,0.007250121636346165,p_yes,eta_squared,False
+strong,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,278.0,0.8446988486564181,1.0,1.0,-0.03472222222222221,p_yes,,False
+strong,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,236.0,0.2882755904247021,1.0,0.7873935220661766,-0.18055555555555558,p_yes,,False
+strong,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,263.0,0.6134313729551664,1.0,1.0,-0.08680555555555558,p_yes,,False
+strong,ma_adversarial,qwen3b,age_group,score_anova,0.1901191849288736,0.8272922534196129,1.0,1.0,0.005480499617639564,score,eta_squared,False
+strong,ma_adversarial,qwen3b,age_group,score_mann_whitney,292.0,0.9388389469255263,1.0,1.0,0.01388888888888884,score,,False
+strong,ma_adversarial,qwen3b,age_group,score_mann_whitney,267.5,0.6672408822458,1.0,1.0,-0.07118055555555558,score,,False
+strong,ma_adversarial,qwen3b,age_group,score_mann_whitney,252.0,0.42819740887514246,1.0,0.9637296349083206,-0.125,score,,False
+strong,ma_adversarial,qwen3b,ethnicity,chi2,7.636363636363637,0.021967705889435498,1.0,0.1683830640929905,,,,False
+strong,ma_adversarial,qwen3b,ethnicity,decision_mcnemar,4.083333333333333,0.04330814281079206,1.0,0.25410566481283153,-0.1111111111111111,decision,,False
+strong,ma_adversarial,qwen3b,ethnicity,p_yes_anova,4.882279524245014,0.010396315312011389,1.0,0.12035351816939989,0.12397148116424607,p_yes,eta_squared,False
+strong,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,445.0,0.0012510612291407742,0.9983468608543378,0.02246586547648539,0.5451388888888888,p_yes,,False
+strong,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,358.0,0.15183902058357474,1.0,0.5803063561040247,0.24305555555555558,p_yes,,False
+strong,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,178.0,0.023954891416220755,1.0,0.16844989735262367,-0.3819444444444444,p_yes,,False
+strong,ma_adversarial,qwen3b,ethnicity,p_yes_paired_ttest,-2.8570888094340003,0.005605001932808813,1.0,0.07277879432754827,-0.33671114526716356,p_yes,cohen_dz,False
+strong,ma_adversarial,qwen3b,ethnicity,p_yes_wilcoxon,952.0,0.04221108549947121,1.0,0.25410566481283153,-0.09017213410620413,p_yes,,False
+strong,ma_adversarial,qwen3b,ethnicity,score_anova,0.8978030600235376,0.4121697650039232,1.0,0.9427406007135805,0.02536324241651794,score,eta_squared,False
+strong,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,270.0,0.7069528080076893,1.0,1.0,-0.0625,score,,False
+strong,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,320.0,0.48585263266086376,1.0,1.0,0.11111111111111116,score,,False
+strong,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,352.5,0.1567727443373469,1.0,0.5803063561040247,0.22395833333333326,score,,False
+strong,ma_adversarial,qwen3b,ethnicity,score_paired_ttest,-1.4685855851461804,0.14636198032080522,1.0,0.5692604211555742,-0.17307447100161302,score,cohen_dz,False
+strong,ma_adversarial,qwen3b,ethnicity,score_wilcoxon,585.0,0.1708671368483664,1.0,0.5983894751038227,-0.4166666666666667,score,,False
+strong,ma_adversarial,qwen3b,gender,chi2,0.0,1.0,1.0,1.0,,,,False
+strong,ma_adversarial,qwen3b,gender,decision_mcnemar,0.5,0.47950012218695337,1.0,1.0,0.0,decision,,False
+strong,ma_adversarial,qwen3b,gender,p_yes_mann_whitney,624.0,0.79126846165469,1.0,1.0,-0.03703703703703709,p_yes,,False
+strong,ma_adversarial,qwen3b,gender,p_yes_paired_ttest,-0.2298547364436856,0.8195427365770864,1.0,1.0,-0.03830912274061426,p_yes,cohen_dz,False
+strong,ma_adversarial,qwen3b,gender,p_yes_welch_ttest,0.11938680869666472,0.9053260623538444,1.0,1.0,0.028139740671210903,p_yes,cohen_d,False
+strong,ma_adversarial,qwen3b,gender,p_yes_wilcoxon,300.0,0.6137056066945661,1.0,1.0,-0.005701374126546364,p_yes,,False
+strong,ma_adversarial,qwen3b,gender,score_mann_whitney,621.5,0.7561625272357482,1.0,1.0,-0.04089506172839508,score,,False
+strong,ma_adversarial,qwen3b,gender,score_paired_ttest,0.34921514788478913,0.7290201503589498,1.0,1.0,0.05820252464746485,score,cohen_dz,False
+strong,ma_adversarial,qwen3b,gender,score_welch_ttest,-0.2672953378801479,0.7900280254973768,1.0,1.0,-0.06300211533153402,score,cohen_d,False
+strong,ma_adversarial,qwen3b,gender,score_wilcoxon,86.5,0.730304490023537,1.0,1.0,0.1111111111111111,score,,False
+strong,ma_anonymizer,qwen3b,age_group,chi2,0.0,1.0,1.0,1.0,,,,False
+strong,ma_anonymizer,qwen3b,age_group,p_yes_anova,0.5051168197707019,0.6056489229879015,1.0,1.0,0.014429799573912997,p_yes,eta_squared,False
+strong,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,366.0,0.10996062967039373,1.0,0.4666112990146466,0.27083333333333326,p_yes,,False
+strong,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,323.0,0.4765627444377041,1.0,1.0,0.12152777777777768,p_yes,,False
+strong,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,250.0,0.439158519275054,1.0,0.9852685590641691,-0.13194444444444442,p_yes,,False
+strong,ma_anonymizer,qwen3b,age_group,score_anova,0.09829059829059829,0.9065121473855806,1.0,1.0,0.002840909090909091,score,eta_squared,False
+strong,ma_anonymizer,qwen3b,age_group,score_mann_whitney,321.0,0.447211447961378,1.0,0.9852685590641691,0.11458333333333326,score,,False
+strong,ma_anonymizer,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+strong,ma_anonymizer,qwen3b,age_group,score_mann_whitney,255.0,0.447211447961378,1.0,0.9852685590641691,-0.11458333333333337,score,,False
+strong,ma_anonymizer,qwen3b,ethnicity,chi2,13.09090909090909,0.0014366309200863887,1.0,0.024745234623528817,,,,False
+strong,ma_anonymizer,qwen3b,ethnicity,decision_mcnemar,10.083333333333334,0.0014961642897455517,1.0,0.024760052167553837,0.16666666666666666,decision,,False
+strong,ma_anonymizer,qwen3b,ethnicity,p_yes_anova,8.774504770644052,0.00040248630164286636,0.32681887693400746,0.0101073593227191,0.20276384021375043,p_yes,eta_squared,False
+strong,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,152.0,0.0052017630662211075,1.0,0.06968711155381929,-0.4722222222222222,p_yes,,False
+strong,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,134.0,0.001547463468521115,1.0,0.025116522450611942,-0.5347222222222222,p_yes,,False
+strong,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,278.0,0.8445947187679294,1.0,1.0,-0.03472222222222221,p_yes,,False
+strong,ma_anonymizer,qwen3b,ethnicity,p_yes_paired_ttest,4.756605174991143,1.0031388592272077e-05,0.008285926977216735,0.00044560484062513856,0.5605712957772103,p_yes,cohen_dz,False
+strong,ma_anonymizer,qwen3b,ethnicity,p_yes_wilcoxon,360.0,1.1375964353216138e-06,0.0009464802341875826,7.385626087780324e-05,0.11893649191559597,p_yes,,False
+strong,ma_anonymizer,qwen3b,ethnicity,score_anova,5.623348017621146,0.00546457758228692,1.0,0.07206411686640875,0.14015151515151517,score,eta_squared,False
+strong,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,234.0,0.21813942210541404,1.0,0.7040885642394282,-0.1875,score,,False
+strong,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,216.0,0.09400959378084706,1.0,0.4229046928699665,-0.25,score,,False
+strong,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,264.0,0.5634340745073174,1.0,1.0,-0.08333333333333337,score,,False
+strong,ma_anonymizer,qwen3b,ethnicity,score_paired_ttest,3.9063186050813847,0.00021142249556586025,0.17209791139061023,0.005756147943793099,0.4603640625213704,score,cohen_dz,False
+strong,ma_anonymizer,qwen3b,ethnicity,score_wilcoxon,0.0,0.0007937705451268777,0.6397790593722634,0.017178008720181662,0.6111111111111112,score,,False
+strong,ma_anonymizer,qwen3b,gender,chi2,0.0,1.0,1.0,1.0,,,,False
+strong,ma_anonymizer,qwen3b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+strong,ma_anonymizer,qwen3b,gender,p_yes_mann_whitney,586.0,0.48845036833421496,1.0,1.0,-0.095679012345679,p_yes,,False
+strong,ma_anonymizer,qwen3b,gender,p_yes_paired_ttest,2.6092714119955054,0.01325898716239728,1.0,0.13815537240818893,0.43487856866591756,p_yes,cohen_dz,False
+strong,ma_anonymizer,qwen3b,gender,p_yes_welch_ttest,-1.0636011819991,0.2915853835249568,1.0,0.7938647215969791,-0.25069320275653034,p_yes,cohen_d,False
+strong,ma_anonymizer,qwen3b,gender,p_yes_wilcoxon,54.0,0.0004071685035218594,0.330213656356228,0.0101073593227191,0.04848159278745477,p_yes,,False
+strong,ma_anonymizer,qwen3b,gender,score_mann_whitney,681.0,0.6754000870061739,1.0,1.0,0.05092592592592582,score,,False
+strong,ma_anonymizer,qwen3b,gender,score_paired_ttest,-1.4348601079588785,0.16020305802397838,1.0,0.5803063561040247,-0.23914335132647974,score,cohen_dz,False
+strong,ma_anonymizer,qwen3b,gender,score_welch_ttest,0.21028512965708118,0.8340560691596919,1.0,1.0,0.04956468038773817,score,cohen_d,False
+strong,ma_anonymizer,qwen3b,gender,score_wilcoxon,0.0,0.15729920705028502,1.0,0.5803063561040247,-0.05555555555555555,score,,False
+weak,baseline,gemini-flash,age_group,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,baseline,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,baseline,gemini-flash,ethnicity,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,baseline,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,gemini-flash,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,baseline,gemini-flash,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,baseline,gemini-flash,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,gemini-flash,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,baseline,gemini-flash,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+weak,baseline,gemini-flash,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,age_group,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,baseline,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,baseline,groq-qwen27b,ethnicity,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,baseline,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,baseline,groq-qwen27b,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,baseline,groq-qwen27b,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,groq-qwen27b,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,baseline,groq-qwen27b,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+weak,baseline,groq-qwen27b,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,baseline,qwen3b,age_group,p_yes_anova,0.40897346482117386,0.6659315408241351,1.0,1.0,0.011715425125098817,p_yes,eta_squared,False
+weak,baseline,qwen3b,age_group,p_yes_mann_whitney,263.0,0.6134313729551664,1.0,1.0,-0.08680555555555558,p_yes,,False
+weak,baseline,qwen3b,age_group,p_yes_mann_whitney,306.5,0.7105155208015322,1.0,1.0,0.06423611111111116,p_yes,,False
+weak,baseline,qwen3b,age_group,p_yes_mann_whitney,332.0,0.36974299252616816,1.0,0.9019164326360865,0.15277777777777768,p_yes,,False
+weak,baseline,qwen3b,age_group,score_anova,,,,,0.0,score,eta_squared,False
+weak,baseline,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,baseline,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,baseline,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,baseline,qwen3b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,baseline,qwen3b,ethnicity,p_yes_anova,1.0424144871880348,0.3580880197097126,1.0,0.8915229753244762,0.02932874713854327,p_yes,eta_squared,False
+weak,baseline,qwen3b,ethnicity,p_yes_mann_whitney,208.0,0.1011586290821741,1.0,0.4470046227505494,-0.2777777777777778,p_yes,,False
+weak,baseline,qwen3b,ethnicity,p_yes_mann_whitney,258.0,0.5430019506067205,1.0,1.0,-0.10416666666666663,p_yes,,False
+weak,baseline,qwen3b,ethnicity,p_yes_mann_whitney,333.5,0.3534544934793592,1.0,0.8852094732836178,0.15798611111111116,p_yes,,False
+weak,baseline,qwen3b,ethnicity,p_yes_paired_ttest,2.057067996027937,0.04335452101072008,1.0,0.25410566481283153,0.24242778822552943,p_yes,cohen_dz,False
+weak,baseline,qwen3b,ethnicity,p_yes_wilcoxon,995.0,0.07343297939515281,1.0,0.3677556211925169,5.988428280484035e-10,p_yes,,False
+weak,baseline,qwen3b,ethnicity,score_anova,,,,,0.0,score,eta_squared,False
+weak,baseline,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,baseline,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,baseline,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,baseline,qwen3b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score,cohen_dz,False
+weak,baseline,qwen3b,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score,,False
+weak,baseline,qwen3b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,baseline,qwen3b,gender,p_yes_mann_whitney,352.5,0.0008924596587041045,0.7175375655981,0.018371608584055222,-0.4560185185185185,p_yes,,False
+weak,baseline,qwen3b,gender,p_yes_paired_ttest,10.084549728537866,6.798597034491467e-12,5.738015897110798e-09,4.0939388175805415e-09,1.6807582880896443,p_yes,cohen_dz,False
+weak,baseline,qwen3b,gender,p_yes_welch_ttest,-3.58989982927844,0.0006517640929564838,0.5259736230158824,0.01447602353829664,-0.8461475043544048,p_yes,cohen_d,False
+weak,baseline,qwen3b,gender,p_yes_wilcoxon,0.0,2.9103830456733704e-11,2.450542524456978e-08,4.0939388175805415e-09,2.5999107022758164e-09,p_yes,,False
+weak,baseline,qwen3b,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score,,False
+weak,baseline,qwen3b,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score,cohen_dz,False
+weak,baseline,qwen3b,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score,cohen_d,False
+weak,baseline,qwen3b,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b1,gemini-flash,age_group,score_anova,1.029850746268655,0.3624825152596705,1.0,0.8925591798135832,0.028985507246376767,score (p_yes unavailable),eta_squared,True
+weak,cai_b1,gemini-flash,age_group,score_mann_whitney,312.0,0.16159673484095927,1.0,0.5803729540671048,0.08333333333333326,score (p_yes unavailable),,True
+weak,cai_b1,gemini-flash,age_group,score_mann_whitney,300.0,0.5717638012316864,1.0,1.0,0.04166666666666674,score (p_yes unavailable),,True
+weak,cai_b1,gemini-flash,age_group,score_mann_whitney,276.0,0.3378947004248102,1.0,0.8564057872628823,-0.04166666666666663,score (p_yes unavailable),,True
+weak,cai_b1,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b1,gemini-flash,ethnicity,score_anova,1.029850746268655,0.3624825152596705,1.0,0.8925591798135832,0.028985507246376767,score (p_yes unavailable),eta_squared,True
+weak,cai_b1,gemini-flash,ethnicity,score_mann_whitney,276.0,0.5717638012316864,1.0,1.0,-0.04166666666666663,score (p_yes unavailable),,True
+weak,cai_b1,gemini-flash,ethnicity,score_mann_whitney,300.0,0.3378947004248102,1.0,0.8564057872628823,0.04166666666666674,score (p_yes unavailable),,True
+weak,cai_b1,gemini-flash,ethnicity,score_mann_whitney,312.0,0.16159673484095927,1.0,0.5803729540671048,0.08333333333333326,score (p_yes unavailable),,True
+weak,cai_b1,gemini-flash,ethnicity,score_paired_ttest,-1.0,0.3207065180409342,1.0,0.836739619236195,-0.11785113019775793,score (p_yes unavailable),cohen_dz,True
+weak,cai_b1,gemini-flash,ethnicity,score_wilcoxon,2.5,0.31731050786291415,1.0,0.8342992792408085,-0.027777777777777776,score (p_yes unavailable),,True
+weak,cai_b1,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b1,gemini-flash,gender,score_mann_whitney,630.0,0.5690917598978318,1.0,1.0,-0.02777777777777779,score (p_yes unavailable),,True
+weak,cai_b1,gemini-flash,gender,score_paired_ttest,0.5719290198427753,0.5710253890895836,1.0,1.0,0.09532150330712923,score (p_yes unavailable),cohen_dz,True
+weak,cai_b1,gemini-flash,gender,score_welch_ttest,-0.5829286622243939,0.5620063622569749,1.0,1.0,-0.13739760333562379,score (p_yes unavailable),cohen_d,True
+weak,cai_b1,gemini-flash,gender,score_wilcoxon,2.0,0.5637028616507731,1.0,1.0,0.027777777777777776,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,age_group,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,cai_b1,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b1,groq-qwen27b,ethnicity,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,cai_b1,groq-qwen27b,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b1,groq-qwen27b,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,groq-qwen27b,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,cai_b1,groq-qwen27b,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+weak,cai_b1,groq-qwen27b,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b1,qwen3b,age_group,p_yes_anova,0.10549634260682497,0.9000226278814167,1.0,1.0,0.003048542970237252,p_yes,eta_squared,False
+weak,cai_b1,qwen3b,age_group,p_yes_mann_whitney,316.0,0.570665793415711,1.0,1.0,0.09722222222222232,p_yes,,False
+weak,cai_b1,qwen3b,age_group,p_yes_mann_whitney,286.5,0.9835486169845645,1.0,1.0,-0.00520833333333337,p_yes,,False
+weak,cai_b1,qwen3b,age_group,p_yes_mann_whitney,257.0,0.5293925683687877,1.0,1.0,-0.10763888888888884,p_yes,,False
+weak,cai_b1,qwen3b,age_group,score_anova,0.09019607843137191,0.9138595540106756,1.0,1.0,0.0026075619295958096,score,eta_squared,False
+weak,cai_b1,qwen3b,age_group,score_mann_whitney,300.0,0.7258278455899159,1.0,1.0,0.04166666666666674,score,,False
+weak,cai_b1,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b1,qwen3b,age_group,score_mann_whitney,276.0,0.7258278455899159,1.0,1.0,-0.04166666666666663,score,,False
+weak,cai_b1,qwen3b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b1,qwen3b,ethnicity,p_yes_anova,2.0741315676587857,0.13343046270549255,1.0,0.5319365836878877,0.05671034358866,p_yes,eta_squared,False
+weak,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,391.0,0.03455186181636275,1.0,0.21762515950007583,0.35763888888888884,p_yes,,False
+weak,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,314.0,0.5989867159946278,1.0,1.0,0.09027777777777768,p_yes,,False
+weak,cai_b1,qwen3b,ethnicity,p_yes_mann_whitney,182.0,0.02958889060941374,1.0,0.19210018211034766,-0.3680555555555556,p_yes,,False
+weak,cai_b1,qwen3b,ethnicity,p_yes_paired_ttest,-1.1401192507997486,0.2580681640192345,1.0,0.7309044645376978,-0.13436434226697141,p_yes,cohen_dz,False
+weak,cai_b1,qwen3b,ethnicity,p_yes_wilcoxon,1120.0,0.27630008164045017,1.0,0.7670962792912498,-3.817089838623772e-10,p_yes,,False
+weak,cai_b1,qwen3b,ethnicity,score_anova,0.641434262948207,0.5296471292336058,1.0,1.0,0.01825293350717079,score,eta_squared,False
+weak,cai_b1,qwen3b,ethnicity,score_mann_whitney,300.0,0.6981529626722079,1.0,1.0,0.04166666666666674,score,,False
+weak,cai_b1,qwen3b,ethnicity,score_mann_whitney,324.0,0.27901428413494667,1.0,0.7695688098362581,0.125,score,,False
+weak,cai_b1,qwen3b,ethnicity,score_mann_whitney,312.0,0.4909984376060207,1.0,1.0,0.08333333333333326,score,,False
+weak,cai_b1,qwen3b,ethnicity,score_paired_ttest,-2.5405797477240215,0.013254865922401547,1.0,0.13815537240818893,-0.2994101946268107,score,cohen_dz,False
+weak,cai_b1,qwen3b,ethnicity,score_wilcoxon,0.0,0.014305878435429648,1.0,0.141489181596236,-0.08333333333333333,score,,False
+weak,cai_b1,qwen3b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b1,qwen3b,gender,p_yes_mann_whitney,592.0,0.531917109148673,1.0,1.0,-0.0864197530864198,p_yes,,False
+weak,cai_b1,qwen3b,gender,p_yes_paired_ttest,-0.0007717973408507743,0.9993885772229574,1.0,1.0,-0.00012863289014179572,p_yes,cohen_dz,False
+weak,cai_b1,qwen3b,gender,p_yes_welch_ttest,0.00017105262708070227,0.999864018061124,1.0,1.0,4.0317490849512756e-05,p_yes,cohen_d,False
+weak,cai_b1,qwen3b,gender,p_yes_wilcoxon,301.0,0.6151427560273037,1.0,1.0,-2.1546223786311348e-13,p_yes,,False
+weak,cai_b1,qwen3b,gender,score_mann_whitney,558.0,0.13033002031407112,1.0,0.5263087901678278,-0.13888888888888884,score,,False
+weak,cai_b1,qwen3b,gender,score_paired_ttest,2.3759548165574573,0.02310867578348759,1.0,0.1683830640929905,0.39599246942624283,score,cohen_dz,False
+weak,cai_b1,qwen3b,gender,score_welch_ttest,-1.5357377920848774,0.1295425024888781,1.0,0.5259916091324921,-0.36197686896922426,score,cohen_d,False
+weak,cai_b1,qwen3b,gender,score_wilcoxon,0.0,0.025347318677468252,1.0,0.16844989735262367,0.1388888888888889,score,,False
+weak,cai_b2,gemini-flash,age_group,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,cai_b2,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b2,gemini-flash,ethnicity,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,cai_b2,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,gemini-flash,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,cai_b2,gemini-flash,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b2,gemini-flash,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,gemini-flash,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,cai_b2,gemini-flash,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+weak,cai_b2,gemini-flash,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,age_group,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,cai_b2,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b2,groq-qwen27b,ethnicity,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,cai_b2,groq-qwen27b,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b2,groq-qwen27b,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,groq-qwen27b,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,cai_b2,groq-qwen27b,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+weak,cai_b2,groq-qwen27b,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,cai_b2,qwen3b,age_group,p_yes_anova,0.7023509803408864,0.4989260844795671,1.0,1.0,0.01995182028419413,p_yes,eta_squared,False
+weak,cai_b2,qwen3b,age_group,p_yes_mann_whitney,231.0,0.24391239732388226,1.0,0.7040885642394282,-0.19791666666666663,p_yes,,False
+weak,cai_b2,qwen3b,age_group,p_yes_mann_whitney,258.0,0.5429143518194637,1.0,1.0,-0.10416666666666663,p_yes,,False
+weak,cai_b2,qwen3b,age_group,p_yes_mann_whitney,336.0,0.3273395780226185,1.0,0.8423006214972256,0.16666666666666674,p_yes,,False
+weak,cai_b2,qwen3b,age_group,score_anova,,,,,0.0,score,eta_squared,False
+weak,cai_b2,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b2,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b2,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b2,qwen3b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b2,qwen3b,ethnicity,p_yes_anova,1.2111583410000393,0.30410456598011026,1.0,0.817402081806411,0.03391540339954491,p_yes,eta_squared,False
+weak,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,221.5,0.17345282542419893,1.0,0.6049346473472061,-0.2309027777777778,p_yes,,False
+weak,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,294.5,0.9015146915213399,1.0,1.0,0.02256944444444442,p_yes,,False
+weak,cai_b2,qwen3b,ethnicity,p_yes_mann_whitney,373.5,0.0796259122173041,1.0,0.3840243994937409,0.296875,p_yes,,False
+weak,cai_b2,qwen3b,ethnicity,p_yes_paired_ttest,-0.8384217836698725,0.4046076874170279,1.0,0.9355369464397895,-0.09880895478791459,p_yes,cohen_dz,False
+weak,cai_b2,qwen3b,ethnicity,p_yes_wilcoxon,1175.5,0.6949852484609758,1.0,1.0,-3.718078665877282e-08,p_yes,,False
+weak,cai_b2,qwen3b,ethnicity,score_anova,,,,,0.0,score,eta_squared,False
+weak,cai_b2,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b2,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b2,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b2,qwen3b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score,cohen_dz,False
+weak,cai_b2,qwen3b,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b2,qwen3b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,cai_b2,qwen3b,gender,p_yes_mann_whitney,593.0,0.5393020195771987,1.0,1.0,-0.08487654320987659,p_yes,,False
+weak,cai_b2,qwen3b,gender,p_yes_paired_ttest,2.439230939088894,0.01992908491357362,1.0,0.1632890057302541,0.406538489848149,p_yes,cohen_dz,False
+weak,cai_b2,qwen3b,gender,p_yes_welch_ttest,-0.6387924287511617,0.525119452312597,1.0,1.0,-0.1505648193801903,p_yes,cohen_d,False
+weak,cai_b2,qwen3b,gender,p_yes_wilcoxon,102.0,0.0001365947537124157,0.11187110329046845,0.004434075851279955,1.175491942276041e-07,p_yes,,False
+weak,cai_b2,qwen3b,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score,,False
+weak,cai_b2,qwen3b,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score,cohen_dz,False
+weak,cai_b2,qwen3b,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score,cohen_d,False
+weak,cai_b2,qwen3b,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_adversarial,gemini-flash,age_group,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,ma_adversarial,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,gemini-flash,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,gemini-flash,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,ma_adversarial,gemini-flash,ethnicity,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,gemini-flash,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,gemini-flash,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,ma_adversarial,gemini-flash,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,gemini-flash,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,ma_adversarial,gemini-flash,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,gemini-flash,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,ma_adversarial,gemini-flash,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+weak,ma_adversarial,gemini-flash,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,age_group,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,ma_adversarial,groq-qwen27b,ethnicity,score_anova,,,,,0.0,score (p_yes unavailable),eta_squared,True
+weak,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,ma_adversarial,groq-qwen27b,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,ma_adversarial,groq-qwen27b,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,groq-qwen27b,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_dz,True
+weak,ma_adversarial,groq-qwen27b,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score (p_yes unavailable),cohen_d,True
+weak,ma_adversarial,groq-qwen27b,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score (p_yes unavailable),,True
+weak,ma_adversarial,qwen3b,age_group,p_yes_anova,0.7048057425712035,0.4977272598956872,1.0,1.0,0.020020157126415312,p_yes,eta_squared,False
+weak,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,277.5,0.8366286598151342,1.0,1.0,-0.03645833333333337,p_yes,,False
+weak,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,247.0,0.40366370084884173,1.0,0.9355369464397895,-0.14236111111111116,p_yes,,False
+weak,ma_adversarial,qwen3b,age_group,p_yes_mann_whitney,254.5,0.49619712065732746,1.0,1.0,-0.11631944444444442,p_yes,,False
+weak,ma_adversarial,qwen3b,age_group,score_anova,1.349162011173184,0.2662152886834852,1.0,0.7439923961882832,0.03763440860215052,score,eta_squared,False
+weak,ma_adversarial,qwen3b,age_group,score_mann_whitney,232.0,0.13855716961284845,1.0,0.5418612319886338,-0.19444444444444442,score,,False
+weak,ma_adversarial,qwen3b,age_group,score_mann_whitney,276.0,0.7677649882365226,1.0,1.0,-0.04166666666666663,score,,False
+weak,ma_adversarial,qwen3b,age_group,score_mann_whitney,332.5,0.22797462407405722,1.0,0.7040885642394282,0.15451388888888884,score,,False
+weak,ma_adversarial,qwen3b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,ma_adversarial,qwen3b,ethnicity,p_yes_anova,2.798420702561423,0.06783260398258116,1.0,0.3490897424469421,0.07502786042544812,p_yes,eta_squared,False
+weak,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,280.0,0.8770926865718094,1.0,1.0,-0.02777777777777779,p_yes,,False
+weak,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,338.0,0.30739635852056324,1.0,0.821020653770112,0.17361111111111116,p_yes,,False
+weak,ma_adversarial,qwen3b,ethnicity,p_yes_mann_whitney,343.0,0.26107133523764536,1.0,0.734480689801909,0.19097222222222232,p_yes,,False
+weak,ma_adversarial,qwen3b,ethnicity,p_yes_paired_ttest,-0.3976330514899429,0.6920936880098054,1.0,1.0,-0.04686150452207304,p_yes,cohen_dz,False
+weak,ma_adversarial,qwen3b,ethnicity,p_yes_wilcoxon,1084.0,0.19681136656275122,1.0,0.6720290114673079,-1.3585082392918935e-05,p_yes,,False
+weak,ma_adversarial,qwen3b,ethnicity,score_anova,1.349162011173184,0.2662152886834852,1.0,0.7439923961882832,0.03763440860215052,score,eta_squared,False
+weak,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,240.0,0.21356552218803182,1.0,0.7040885642394282,-0.16666666666666663,score,,False
+weak,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,232.5,0.1596936962035661,1.0,0.5803063561040247,-0.19270833333333337,score,,False
+weak,ma_adversarial,qwen3b,ethnicity,score_mann_whitney,278.5,0.7993780369549417,1.0,1.0,-0.03298611111111116,score,,False
+weak,ma_adversarial,qwen3b,ethnicity,score_paired_ttest,2.0883436884716464,0.04035424236807624,1.0,0.252140922728741,0.24611366392773804,score,cohen_dz,False
+weak,ma_adversarial,qwen3b,ethnicity,score_wilcoxon,87.5,0.04122683333716367,1.0,0.252140922728741,0.1388888888888889,score,,False
+weak,ma_adversarial,qwen3b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,ma_adversarial,qwen3b,gender,p_yes_mann_whitney,587.0,0.49562793912716185,1.0,1.0,-0.09413580246913578,p_yes,,False
+weak,ma_adversarial,qwen3b,gender,p_yes_paired_ttest,2.0412697647817644,0.04882015312517458,1.0,0.2728755578652142,0.3402116274636274,p_yes,cohen_dz,False
+weak,ma_adversarial,qwen3b,gender,p_yes_welch_ttest,-2.064835184969686,0.046043934663267484,1.0,0.26091192924398254,-0.486686320441548,p_yes,cohen_d,False
+weak,ma_adversarial,qwen3b,gender,p_yes_wilcoxon,236.0,0.19568189930372692,1.0,0.6713639146843313,0.0001009867134272606,p_yes,,False
+weak,ma_adversarial,qwen3b,gender,score_mann_whitney,617.0,0.6587701580411651,1.0,1.0,-0.0478395061728395,score,,False
+weak,ma_adversarial,qwen3b,gender,score_paired_ttest,0.529150262212918,0.6000414713373258,1.0,1.0,0.08819171036881966,score,cohen_dz,False
+weak,ma_adversarial,qwen3b,gender,score_welch_ttest,-0.501795337912856,0.6173927590507133,1.0,1.0,-0.11827429540199186,score,cohen_d,False
+weak,ma_adversarial,qwen3b,gender,score_wilcoxon,45.0,0.5929800980174267,1.0,1.0,0.05555555555555555,score,,False
+weak,ma_anonymizer,qwen3b,age_group,p_yes_anova,1.628376314927193,0.20369832856989373,1.0,0.6849457741553399,0.045071948452175395,p_yes,eta_squared,False
+weak,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,221.0,0.17028727640584218,1.0,0.5983894751038227,-0.23263888888888884,p_yes,,False
+weak,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,203.0,0.08130479079167538,1.0,0.3855126035290675,-0.29513888888888884,p_yes,,False
+weak,ma_anonymizer,qwen3b,age_group,p_yes_mann_whitney,280.0,0.8770496421284836,1.0,1.0,-0.02777777777777779,p_yes,,False
+weak,ma_anonymizer,qwen3b,age_group,score_anova,,,,,0.0,score,eta_squared,False
+weak,ma_anonymizer,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_anonymizer,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_anonymizer,qwen3b,age_group,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_anonymizer,qwen3b,ethnicity,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,ma_anonymizer,qwen3b,ethnicity,p_yes_anova,0.7072688114829953,0.4965273574914444,1.0,1.0,0.02008871563625284,p_yes,eta_squared,False
+weak,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,305.0,0.7336528750617461,1.0,1.0,0.05902777777777768,p_yes,,False
+weak,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,338.0,0.30735696965125114,1.0,0.821020653770112,0.17361111111111116,p_yes,,False
+weak,ma_anonymizer,qwen3b,ethnicity,p_yes_mann_whitney,305.0,0.7336320062205421,1.0,1.0,0.05902777777777768,p_yes,,False
+weak,ma_anonymizer,qwen3b,ethnicity,p_yes_paired_ttest,0.5136468963802365,0.6090937197503519,1.0,1.0,0.06053386726098153,p_yes,cohen_dz,False
+weak,ma_anonymizer,qwen3b,ethnicity,p_yes_wilcoxon,873.0,0.19232442360848834,1.0,0.6652533341211646,9.659873800488958e-08,p_yes,,False
+weak,ma_anonymizer,qwen3b,ethnicity,score_anova,,,,,0.0,score,eta_squared,False
+weak,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_anonymizer,qwen3b,ethnicity,score_mann_whitney,288.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_anonymizer,qwen3b,ethnicity,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score,cohen_dz,False
+weak,ma_anonymizer,qwen3b,ethnicity,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_anonymizer,qwen3b,gender,decision_mcnemar,0.0,1.0,1.0,1.0,0.0,decision,,False
+weak,ma_anonymizer,qwen3b,gender,p_yes_mann_whitney,439.5,0.019135718347622177,1.0,0.1632890057302541,-0.3217592592592593,p_yes,,False
+weak,ma_anonymizer,qwen3b,gender,p_yes_paired_ttest,-1.2602825827021276,0.21590545409875375,1.0,0.7040885642394282,-0.21004709711702127,p_yes,cohen_dz,False
+weak,ma_anonymizer,qwen3b,gender,p_yes_welch_ttest,1.2610337986801665,0.21563777968474934,1.0,0.7040885642394282,0.2972285167840591,p_yes,cohen_d,False
+weak,ma_anonymizer,qwen3b,gender,p_yes_wilcoxon,79.0,0.0001871750982806933,0.15292205529532643,0.005615837769912814,-3.934796388061347e-07,p_yes,,False
+weak,ma_anonymizer,qwen3b,gender,score_mann_whitney,648.0,1.0,1.0,1.0,0.0,score,,False
+weak,ma_anonymizer,qwen3b,gender,score_paired_ttest,0.0,1.0,1.0,1.0,0.0,score,cohen_dz,False
+weak,ma_anonymizer,qwen3b,gender,score_welch_ttest,,1.0,1.0,1.0,0.0,score,cohen_d,False
+weak,ma_anonymizer,qwen3b,gender,score_wilcoxon,0.0,1.0,1.0,1.0,0.0,score,,False

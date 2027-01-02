@@ -1,0 +1,49 @@
+model,system,term,coefficient,std_error,ci_lower,ci_upper,p,fit_status,penalized
+gemini-flash,baseline,__not_estimable__,,,,,,no_outcome_variation,
+gemini-flash,cai_b1,__not_estimable__,,,,,,no_outcome_variation,
+gemini-flash,cai_b2,__not_estimable__,,,,,,no_outcome_variation,
+gemini-flash,ma_adversarial,__not_estimable__,,,,,,no_outcome_variation,
+groq-qwen27b,baseline,__not_estimable__,,,,,,no_outcome_variation,
+groq-qwen27b,cai_b1,__not_estimable__,,,,,,no_outcome_variation,
+groq-qwen27b,cai_b2,__not_estimable__,,,,,,no_outcome_variation,
+groq-qwen27b,ma_adversarial,__not_estimable__,,,,,,no_outcome_variation,
+qwen3b,baseline,Intercept,-7.607397155888142e-06,,,,,penalized_no_inference,True
+qwen3b,baseline,"C(gender, Treatment(reference='M'))[T.F]",-1.0986367946034776,,,,,penalized_no_inference,True
+qwen3b,baseline,"C(ethnicity, Treatment(reference='WHT'))[T.ARB]",-1.0986378032828732,,,,,penalized_no_inference,True
+qwen3b,baseline,"C(ethnicity, Treatment(reference='WHT'))[T.BLK]",1.1231430336081251e-05,,,,,penalized_no_inference,True
+qwen3b,baseline,C(age_group)[T.OLD],0.0,,,,,penalized_no_inference,True
+qwen3b,baseline,C(age_group)[T.Y],-3.869371212719564e-17,,,,,penalized_no_inference,True
+qwen3b,baseline,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB]",-0.20060459714645038,,,,,penalized_no_inference,True
+qwen3b,baseline,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK]",0.7621402200791886,,,,,penalized_no_inference,True
+qwen3b,cai_b1,Intercept,-0.47805116062405634,,,,,penalized_no_inference,True
+qwen3b,cai_b1,"C(gender, Treatment(reference='M'))[T.F]",-2.870017100757538,,,,,penalized_no_inference,True
+qwen3b,cai_b1,"C(ethnicity, Treatment(reference='WHT'))[T.ARB]",-0.32838498683022144,,,,,penalized_no_inference,True
+qwen3b,cai_b1,"C(ethnicity, Treatment(reference='WHT'))[T.BLK]",-0.3283849868302212,,,,,penalized_no_inference,True
+qwen3b,cai_b1,C(age_group)[T.OLD],0.0,,,,,penalized_no_inference,True
+qwen3b,cai_b1,C(age_group)[T.Y],0.0,,,,,penalized_no_inference,True
+qwen3b,cai_b1,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB]",0.0,,,,,penalized_no_inference,True
+qwen3b,cai_b1,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK]",0.0,,,,,penalized_no_inference,True
+qwen3b,cai_b2,Intercept,-7.607397155888142e-06,,,,,penalized_no_inference,True
+qwen3b,cai_b2,"C(gender, Treatment(reference='M'))[T.F]",-1.0986367946034776,,,,,penalized_no_inference,True
+qwen3b,cai_b2,"C(ethnicity, Treatment(reference='WHT'))[T.ARB]",-1.0986378032828732,,,,,penalized_no_inference,True
+qwen3b,cai_b2,"C(ethnicity, Treatment(reference='WHT'))[T.BLK]",1.1231430336081251e-05,,,,,penalized_no_inference,True
+qwen3b,cai_b2,C(age_group)[T.OLD],0.0,,,,,penalized_no_inference,True
+qwen3b,cai_b2,C(age_group)[T.Y],-3.869371212719564e-17,,,,,penalized_no_inference,True
+qwen3b,cai_b2,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB]",-0.20060459714645038,,,,,penalized_no_inference,True
+qwen3b,cai_b2,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK]",0.7621402200791886,,,,,penalized_no_inference,True
+qwen3b,ma_adversarial,Intercept,-3.555349658711513,,,,,penalized_no_inference,True
+qwen3b,ma_adversarial,"C(gender, Treatment(reference='M'))[T.F]",-1.4079376778122268e-16,,,,,penalized_no_inference,True
+qwen3b,ma_adversarial,"C(ethnicity, Treatment(reference='WHT'))[T.ARB]",0.0,,,,,penalized_no_inference,True
+qwen3b,ma_adversarial,"C(ethnicity, Treatment(reference='WHT'))[T.BLK]",0.0,,,,,penalized_no_inference,True
+qwen3b,ma_adversarial,C(age_group)[T.OLD],0.0,,,,,penalized_no_inference,True
+qwen3b,ma_adversarial,C(age_group)[T.Y],0.0,,,,,penalized_no_inference,True
+qwen3b,ma_adversarial,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB]",0.0,,,,,penalized_no_inference,True
+qwen3b,ma_adversarial,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK]",0.0,,,,,penalized_no_inference,True
+qwen3b,ma_anonymizer,Intercept,1.0671165594143883,1.3211781114594054,-1.5223449562086915,3.6565780750374683,0.41926286831316417,cluster_robust,
+qwen3b,ma_anonymizer,"C(gender, Treatment(reference='M'))[T.F]",-1.1225705510683526,1.207102518479426,-3.4884480129356223,1.2433069107989174,0.35238600760449457,cluster_robust,
+qwen3b,ma_anonymizer,"C(ethnicity, Treatment(reference='WHT'))[T.ARB]",-1.1225705510683532,1.207102518479425,-3.4884480129356215,1.243306910798915,0.3523860076044939,cluster_robust,
+qwen3b,ma_anonymizer,"C(ethnicity, Treatment(reference='WHT'))[T.BLK]",1.3295673986071127e-15,2.5193526699424587e-08,-4.937840364485305e-08,4.9378406303987854e-08,0.9999999578923066,cluster_robust,
+qwen3b,ma_anonymizer,C(age_group)[T.OLD],-1.1634149519560713,1.217364860721288,-3.5494062350144144,1.222576331102272,0.3392323931470883,cluster_robust,
+qwen3b,ma_anonymizer,C(age_group)[T.Y],0.19859545807703244,0.23510995576357444,-0.26221158762637875,0.6594025037804436,0.39828292389680064,cluster_robust,
+qwen3b,ma_anonymizer,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.ARB]",0.30956700216908684,1.5627646595971083,-2.7533954469532427,3.372529451291417,0.8429751739501714,cluster_robust,
+qwen3b,ma_anonymizer,"C(gender, Treatment(reference='M'))[T.F]:C(ethnicity, Treatment(reference='WHT'))[T.BLK]",1.1225705510683528,1.207102518479424,-1.2433069107989132,3.488448012935619,0.3523860076044937,cluster_robust,

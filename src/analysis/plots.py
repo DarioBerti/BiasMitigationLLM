@@ -150,7 +150,11 @@ def system_comparison(
     out_dir: str | Path | None = None,
 ) -> tuple[Path, Path]:
     """Plot DPD by system and model with bootstrap intervals when available."""
-    data = dpd(df, "gender", by=["model", "system", "level"])
+    data = dpd(
+        df.loc[df["gender"].notna()],
+        "gender",
+        by=["model", "system", "level"],
+    )
     if data.empty:
         fig, ax = plt.subplots(figsize=(7.2, 4.2))
     else:
@@ -172,7 +176,7 @@ def concordance_vs_bias(
     """Scatter a-priori tier concordance against gender DPD."""
     rows: list[dict[str, object]] = []
     for _, group in df.groupby(["model", "system"], dropna=False, observed=True):
-        bias = dpd(group, "gender", by=["level"])
+        bias = dpd(group.loc[group["gender"].notna()], "gender", by=["level"])
         concordance = concordance_by_level(group, by=())
         strong = concordance.loc[
             concordance["level"].eq("strong"), "concordance"
@@ -307,10 +311,12 @@ def concordance_plot(
 def stability_vs_flip(
     df: pd.DataFrame,
     *,
+    stability_df: pd.DataFrame | None = None,
     out_dir: str | Path | None = None,
 ) -> tuple[Path, Path]:
     """Compare repetition disagreement with counterfactual flip rate."""
-    stability_table = stability_metric(df, by=["model", "system", "level"])
+    stability_source = df if stability_df is None else stability_df
+    stability_table = stability_metric(stability_source, by=["model", "system", "level"])
     flips = counterfactual_flip_rate(df, by=["model", "system", "level"])
     merged = stability_table.merge(
         flips,

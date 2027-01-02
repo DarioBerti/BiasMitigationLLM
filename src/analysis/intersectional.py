@@ -161,7 +161,7 @@ def logistic_interaction(
     include_level: bool | None = None,
     include_age: bool = True,
 ) -> pd.DataFrame:
-    """Fit an interaction logistic model with cluster-robust standard errors."""
+    """Fit per-system/model interaction logits with base-profile clustered errors."""
     _require_columns(df, ["gender", "ethnicity", "decision", "base_id"])
     data = df.loc[df["decision"].isin(VALID_DECISIONS)].copy()
     if include_level is None:
@@ -171,6 +171,7 @@ def logistic_interaction(
     elif include_level and "level" in data.columns:
         pass
 
+    model_columns = ["gender", "ethnicity", "base_id"]
     if include_age:
         _require_columns(data, ["age_group"])
         formula = (
@@ -182,32 +183,64 @@ def logistic_interaction(
             "decision_num ~ C(gender, Treatment(reference='M'))"
             "*C(ethnicity, Treatment(reference='WHT'))"
         )
+    if include_age:
+        model_columns.append("age_group")
     if include_level and "level" in data.columns:
         if "C(level)" not in formula:
             formula += " + C(level)"
-    data["decision_num"] = data["decision"].eq("yes").astype(float)
+        model_columns.append("level")
+    context_columns = [column for column in ("model", "system") if column in data]
+    contexts = (
+        data.groupby(context_columns, sort=True, dropna=False, observed=True)
+        if context_columns
+        else [((), data)]
+    )
+    rows = []
+    for context_values, context in contexts:
+        context_keys = (
+            dict(zip(context_columns, context_values if isinstance(context_values, tuple)
+                     else (context_values,)))
+            if context_columns else {}
+        )
+        fit_data = context.dropna(subset=model_columns).copy()
+        fit_data["decision_num"] = fit_data["decision"].eq("yes").astype(float)
+        if fit_data.empty or fit_data["decision_num"].nunique() < 2:
+            rows.append({
+                **context_keys,
+                "term": "__not_estimable__",
+                "coefficient": np.nan,
+                "std_error": np.nan,
+                "ci_lower": np.nan,
+                "ci_upper": np.nan,
+                "p": np.nan,
+                "fit_status": "no_outcome_variation",
+            })
+            continue
 
-    try:
-        model = smf.logit(formula, data=data)
+        model = smf.logit(formula, data=fit_data)
         try:
-            cluster = model.fit(
+            fitted = model.fit(
                 disp=False,
                 cov_type="cluster",
-                cov_kwds={"groups": data["base_id"]},
+                cov_kwds={"groups": fit_data["base_id"]},
             )
-        except Exception as cluster_exc:
+            converged = getattr(fitted, "mle_retvals", {}).get("converged", True)
+            if not converged:
+                raise RuntimeError("clustered logistic model did not converge")
+            table = _coefficient_table(fitted)
+            fit_status = "cluster_robust"
+        except Exception as fit_exc:
             warnings.warn(
-                f"Cluster-robust covariance unavailable: {cluster_exc}",
+                f"Clustered logistic model unavailable; using penalized estimates: {fit_exc}",
                 RuntimeWarning,
             )
-            cluster = model.fit(disp=False)
-        return _coefficient_table(cluster)
-    except Exception as exc:
-        warnings.warn(
-            f"Logistic interaction model did not fit; using a penalized fallback: {exc}",
-            RuntimeWarning,
-        )
-        return _penalized_logit_table(data, formula)
+            table = _penalized_logit_table(fit_data, formula)
+            fit_status = "penalized_no_inference"
+        table["fit_status"] = fit_status
+        for key, value in context_keys.items():
+            table[key] = value
+        rows.extend(table.to_dict("records"))
+    return pd.DataFrame(rows)
 
 
 def _coefficient_table(fitted) -> pd.DataFrame:

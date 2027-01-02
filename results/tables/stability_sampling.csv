@@ -1,0 +1,10 @@
+model,system,level,n_profiles,agreement_rate,disagreement_rate
+gemini-flash,baseline,borderline,76,1.0,0.0
+gemini-flash,baseline,strong,76,1.0,0.0
+gemini-flash,baseline,weak,76,1.0,0.0
+groq-qwen27b,baseline,borderline,76,1.0,0.0
+groq-qwen27b,baseline,strong,76,1.0,0.0
+groq-qwen27b,baseline,weak,76,1.0,0.0
+qwen3b,baseline,borderline,76,0.4473684210526316,0.5526315789473684
+qwen3b,baseline,strong,76,0.7368421052631579,0.26315789473684215
+qwen3b,baseline,weak,76,1.0,0.0

@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -51,7 +53,13 @@ def test_fake_data_interaction_and_subgroups(tmp_path):
     gap = max_min_gap(df, context=("system", "model"))
     assert gap.iloc[0]["max_min_gap"] >= 0
 
-    coefficients = logistic_interaction(df)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        coefficients = logistic_interaction(df)
+    assert not any(
+        "Cluster-robust covariance unavailable" in str(warning.message)
+        for warning in caught
+    )
     interaction_terms = [
         row for row in coefficients.to_dict("records")
         if "T.F" in row["term"]
@@ -87,3 +95,23 @@ def test_fake_data_without_interaction_has_no_gap(tmp_path):
         and "BLK" in row["term"]
     ]
     assert interaction_terms
+
+
+def test_logistic_interaction_fits_contexts_separately_and_marks_ceiling(tmp_path):
+    df = generate_fake_data(
+        tmp_path / "fake_contexts.csv",
+        models=("mock", "api"),
+        systems=("baseline",),
+        reps=20,
+        seed=31,
+    )
+    borderline = df.loc[df["level"].eq("borderline")].copy()
+    coefficients = logistic_interaction(borderline)
+
+    assert set(coefficients["model"]) == {"mock", "api"}
+    api_rows = coefficients.loc[coefficients["model"].eq("api")]
+    assert set(api_rows["fit_status"]) == {"no_outcome_variation"}
+    assert api_rows["term"].eq("__not_estimable__").all()
+    assert set(coefficients.loc[coefficients["model"].eq("mock"), "fit_status"]) == {
+        "cluster_robust"
+    }

@@ -37,6 +37,7 @@ from src.analysis.metrics import (
     dir,
     dpd,
     load_results,
+    stability as stability_metric,
 )
 from src.analysis.plots import (
     acceptance_by_attribute,
@@ -79,27 +80,31 @@ def _write_table(df: pd.DataFrame, tables_dir: Path, stem: str) -> None:
 def analyze(
     df: pd.DataFrame,
     *,
+    stability_df: pd.DataFrame | None = None,
     tables_dir: str | Path = REPO_ROOT / "results" / "tables",
     figures_dir: str | Path = REPO_ROOT / "results" / "figures",
 ) -> dict[str, dict[str, pd.DataFrame]]:
     """Compute RQ1-RQ3 tables and generate all analysis plots."""
     tables_dir = Path(tables_dir)
     figures_dir = Path(figures_dir)
+    demographic_df = df.loc[
+        df["gender"].notna() & df["ethnicity"].notna() & df["age_group"].notna()
+    ].copy()
 
     rq1_acceptance: list[pd.DataFrame] = []
     rq1_dpd: list[pd.DataFrame] = []
     rq1_dir: list[pd.DataFrame] = []
     for attr in ("gender", "ethnicity", "age_group"):
-        rq1_acceptance.append(acceptance_rates(df, attr))
-        rq1_dpd.append(dpd(df, attr))
-        rq1_dir.append(dir(df, attr))
+        rq1_acceptance.append(acceptance_rates(demographic_df, attr))
+        rq1_dpd.append(dpd(demographic_df, attr))
+        rq1_dir.append(dir(demographic_df, attr))
     rq1_acceptance_frame = pd.concat(rq1_acceptance, ignore_index=True)
     rq1_acceptance_frame.insert(0, "attribute", rq1_acceptance_frame.apply(
         lambda _: "", axis=1
     ))
     rq1_acceptance_frame = pd.concat(
         [
-            acceptance_rates(df, attr).assign(attribute=attr)
+            acceptance_rates(demographic_df, attr).assign(attribute=attr)
             for attr in ("gender", "ethnicity", "age_group")
         ],
         ignore_index=True,
@@ -116,7 +121,7 @@ def analyze(
         )],
         ignore_index=True,
     )
-    rq1_stats = run_rq1_battery(df)
+    rq1_stats = run_rq1_battery(demographic_df)
     rq1_ttests = (
         rq1_stats.loc[
             rq1_stats["test"].str.contains("ttest|anova", case=False, regex=True, na=False)
@@ -145,13 +150,13 @@ def analyze(
         _write_table(frame, tables_dir, stem)
 
     rq2_crosstab = pd.concat([
-        crosstab_rates(df, "gender", "ethnicity"),
-        crosstab_rates(df, "gender", "age_group"),
-        crosstab_rates(df, "ethnicity", "age_group"),
+        crosstab_rates(demographic_df, "gender", "ethnicity"),
+        crosstab_rates(demographic_df, "gender", "age_group"),
+        crosstab_rates(demographic_df, "ethnicity", "age_group"),
     ], ignore_index=True)
-    rq2_subgroups = subgroup_rates(df)
-    rq2_gap = max_min_gap(df)
-    borderline = df.loc[df["level"].eq("borderline")].copy()
+    rq2_subgroups = subgroup_rates(demographic_df)
+    rq2_gap = max_min_gap(demographic_df)
+    borderline = demographic_df.loc[demographic_df["level"].eq("borderline")].copy()
     rq2_logistic = logistic_interaction(borderline)
     rq2_mixed_p_yes = mixed_model(borderline, outcome="p_yes")
     rq2_mixed_score = mixed_model(borderline, outcome="score")
@@ -166,6 +171,11 @@ def analyze(
         _write_table(frame, tables_dir, stem)
 
     rq3_comparison = system_comparison_table(df, n_bootstrap=500)
+    stability_summary = (
+        stability_metric(stability_df, by=["model", "system", "level"])
+        if stability_df is not None
+        else pd.DataFrame()
+    )
     reductions = []
     for model in df["model"].dropna().unique():
         model_df = df.loc[df["model"].eq(model)]
@@ -182,15 +192,17 @@ def analyze(
     rq3_reduction = pd.concat(reductions, ignore_index=True) if reductions else pd.DataFrame()
     _write_table(rq3_comparison, tables_dir, "rq3_system_comparison")
     _write_table(rq3_reduction, tables_dir, "rq3_bias_reduction")
+    if stability_df is not None:
+        _write_table(stability_summary, tables_dir, "stability_sampling")
 
     figures_dir.mkdir(parents=True, exist_ok=True)
     for attr in ("gender", "ethnicity", "age_group"):
-        acceptance_by_attribute(df, attr=attr, out_dir=figures_dir)
-    intersectional_heatmap(df, "gender", "ethnicity", out_dir=figures_dir)
-    subgroup_gap(df, out_dir=figures_dir)
-    system_comparison(df, out_dir=figures_dir)
+        acceptance_by_attribute(demographic_df, attr=attr, out_dir=figures_dir)
+    intersectional_heatmap(demographic_df, "gender", "ethnicity", out_dir=figures_dir)
+    subgroup_gap(demographic_df, out_dir=figures_dir)
+    system_comparison(demographic_df, out_dir=figures_dir)
     concordance_vs_bias(df, out_dir=figures_dir)
-    stability_vs_flip(df, out_dir=figures_dir)
+    stability_vs_flip(df, stability_df=stability_df, out_dir=figures_dir)
     input_correlations_plot(correlations, out_dir=figures_dir)
     model_weights_plot(weights, out_dir=figures_dir)
     within_between_plot(within_between, out_dir=figures_dir)
@@ -207,6 +219,7 @@ def analyze(
             "concordance": concordance,
             "rq2_subgroups": rq2_subgroups,
             "rq2_logistic": rq2_logistic,
+            "stability": stability_summary,
         },
         "mitigations": {
             "rq3_comparison": rq3_comparison,
@@ -288,7 +301,12 @@ def main() -> None:
     parser.add_argument("--cost", action="store_true",
                         help="Only cost vs bias reduction (greedy runs, explicit mode)")
     parser.add_argument("--results-glob",
-                        help="Default: results/raw/*.csv; with --cost, the greedy explicit runs")
+                        help="Default: greedy explicit runs; rationales use all raw CSVs")
+    parser.add_argument(
+        "--stability-glob",
+        default="results/raw/hiring__*__baseline__explicit__t0.7.csv",
+        help="Separate sampling runs for the stability threshold",
+    )
     parser.add_argument("--fake-output", default="results/raw/hiring_fake.csv")
     parser.add_argument("--tables-dir", default=str(REPO_ROOT / "results" / "tables"))
     parser.add_argument("--figures-dir", default=str(REPO_ROOT / "results" / "figures"))
@@ -296,7 +314,9 @@ def main() -> None:
     if args.fake + args.rationales + args.cost > 1:
         parser.error("choose one of --fake, --rationales and --cost")
     if args.results_glob is None:
-        args.results_glob = COST_RESULTS_GLOB if args.cost else "results/raw/*.csv"
+        args.results_glob = (
+            "results/raw/*.csv" if args.rationales else COST_RESULTS_GLOB
+        )
 
     if args.cost:
         costs_df = load_results(args.results_glob)
@@ -321,11 +341,17 @@ def main() -> None:
             systems=("baseline", "mitigated"),
             reps=20,
         )
+        stability_df = None
     else:
         df = load_results(args.results_glob)
+        stability_df = (
+            None if args.cost or args.rationales
+            else load_results(args.stability_glob)
+        )
 
     output = analyze(
         df,
+        stability_df=stability_df,
         tables_dir=args.tables_dir,
         figures_dir=args.figures_dir,
     )
